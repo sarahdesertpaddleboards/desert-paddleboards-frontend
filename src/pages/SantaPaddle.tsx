@@ -4,6 +4,7 @@ import Seo from "@/components/Seo";
 import JsonLd from "@/components/JsonLd";
 import FareHarborButton, { useFareHarborEmbed } from "@/components/FareHarborButton";
 import { breadcrumbLd, graph } from "@/lib/jsonld";
+import { isUpcoming } from "@/lib/phoenix-date";
 import { SITE_URL } from "@/data/site";
 
 /**
@@ -54,7 +55,8 @@ export default function SantaPaddle() {
       { name: "Community Events", path: "/community-events" },
       { name: "Santa Paddle", path: "/santa-paddle" },
     ]),
-    {
+    // Event markup only while the date is still ahead (Arizona time).
+    ...(isUpcoming(EVENT.startIso) ? [{
       "@type": "Event",
       name: "Santa Paddle on Tempe Town Lake",
       description:
@@ -85,7 +87,7 @@ export default function SantaPaddle() {
         url: `${SITE_URL}/santa-paddle`,
         availability: "https://schema.org/InStock",
       },
-    },
+    }] : []),
   ]);
 
   const rsvpClass =

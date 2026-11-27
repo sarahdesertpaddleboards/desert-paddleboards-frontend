@@ -7,7 +7,7 @@ import DirectionsButton from "@/components/DirectionsButton";
 import { experiences, type Experience } from "@/data/locations";
 import { cityClassVenues, type CityClass } from "@/data/city-classes";
 import type { UpcomingSession } from "@/lib/experiencesApi";
-import { useUpcomingSessions } from "@/lib/sessions";
+import { isUpcoming, useUpcomingSessions } from "@/lib/sessions";
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms } from "@/lib/utm";
 import { venueImageAlt } from "@/data/location-seo";
@@ -88,12 +88,12 @@ function venueInfoHtml(exp: Experience, next?: UpcomingSession): string {
   </div>`;
 }
 
-/** Soonest still-upcoming session for a city class, if any. */
+/** Soonest session dated today or later (Arizona) for a city class, if any. */
 function nextCityIso(c: CityClass): string | undefined {
   const now = Date.now();
   return c.sessions
     .map((s) => s.startAt)
-    .filter((iso) => Date.parse(iso) > now)
+    .filter((iso) => isUpcoming(iso, now))
     .sort()[0];
 }
 
@@ -187,7 +187,7 @@ export default function LocationFinder({
     const now = Date.now();
     const map = new Map<number, string[]>();
     for (const s of sessions) {
-      if (Date.parse(s.startAt) <= now) continue;
+      if (!isUpcoming(s.startAt, now)) continue;
       const arr = map.get(s.itemId) ?? [];
       arr.push(s.startAt);
       map.set(s.itemId, arr);
@@ -266,7 +266,7 @@ export default function LocationFinder({
         const now = Date.now();
         const dates = c.sessions
           .map((s) => s.startAt)
-          .filter((iso) => Date.parse(iso) > now)
+          .filter((iso) => isUpcoming(iso, now))
           .sort((a, b) => a.localeCompare(b));
         return {
           key: c.id,

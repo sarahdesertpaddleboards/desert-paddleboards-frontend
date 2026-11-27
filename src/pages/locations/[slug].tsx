@@ -23,7 +23,7 @@ import Seo from "@/components/Seo";
 import NotFound from "@/pages/NotFound";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbLd, fareHarborEventsLd, graph } from "@/lib/jsonld";
-import { fmtDateHeader, fmtTime, useUpcomingSessions } from "@/lib/sessions";
+import { fmtDateHeader, fmtTime, isUpcoming, useUpcomingSessions } from "@/lib/sessions";
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
@@ -80,7 +80,7 @@ export default function LocationDetail() {
         bookingLabel: city!.bookingLabel,
         note: city!.note,
         sessions: city!.sessions
-          .filter((s) => Date.parse(s.startAt) > Date.now())
+          .filter((s) => isUpcoming(s.startAt))
           .slice(0, 8),
       };
 
@@ -111,7 +111,7 @@ export default function LocationDetail() {
   // instead of only after opening the booking lightframe.
   const fhDates = exp
     ? upcomingSessions
-        .filter((s) => s.itemId === exp.itemId && Date.parse(s.startAt) > Date.now())
+        .filter((s) => s.itemId === exp.itemId && isUpcoming(s.startAt))
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
         .slice(0, 8)
     : [];

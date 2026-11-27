@@ -2,6 +2,7 @@ import { SITE_URL, business } from "@/data/site";
 import { experiences, fareHarborBookUrl, type Experience } from "@/data/locations";
 import type { UpcomingSession } from "@/lib/experiencesApi";
 import upcoming from "@/data/upcoming.generated.json";
+import { isUpcoming } from "@/lib/phoenix-date";
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
@@ -127,7 +128,7 @@ export function fareHarborEventsLd({ itemId, limit }: { itemId?: number; limit?:
   const byId = new Map(experiences.map((e) => [e.itemId, e]));
   const now = Date.now();
   return (upcoming.sessions as UpcomingSession[])
-    .filter((s) => (itemId === undefined || s.itemId === itemId) && Date.parse(s.startAt) > now)
+    .filter((s) => (itemId === undefined || s.itemId === itemId) && isUpcoming(s.startAt, now))
     .filter((s) => byId.has(s.itemId))
     .sort((a, b) => a.startAt.localeCompare(b.startAt))
     .slice(0, limit)

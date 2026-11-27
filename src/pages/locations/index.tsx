@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { experiences } from "@/data/locations";
 import { cityClasses } from "@/data/city-classes";
-import { useMergedSessions, TZ } from "@/lib/sessions";
+import { useMergedSessions, isUpcoming, TZ } from "@/lib/sessions";
 import buildTimeUpcoming from "@/data/upcoming.generated.json";
 import Seo from "@/components/Seo";
 import JsonLd from "@/components/JsonLd";
@@ -53,7 +53,7 @@ export default function LocationsIndex() {
     const bySlug = new Map<string, string>();
     const now = Date.now();
     for (const s of (buildTimeUpcoming.sessions ?? []) as { itemId: number; startAt: string }[]) {
-      if (Date.parse(s.startAt) <= now) continue;
+      if (!isUpcoming(s.startAt, now)) continue;
       const cur = byItem.get(s.itemId);
       if (!cur || s.startAt < cur) byItem.set(s.itemId, s.startAt);
     }

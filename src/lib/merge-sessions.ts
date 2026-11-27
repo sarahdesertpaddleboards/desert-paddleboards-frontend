@@ -8,6 +8,9 @@
 import { experiences } from "../data/locations";
 import { cityClasses } from "../data/city-classes";
 import type { UpcomingSession } from "./experiencesApi";
+import { dateKey, isUpcoming } from "./phoenix-date";
+
+export { TZ, dateKey } from "./phoenix-date";
 
 /** A single bookable session merged from FareHarbor + city-run classes. */
 export interface CalSession {
@@ -40,24 +43,9 @@ export interface CalSession {
   note?: string;
 }
 
-export const TZ = "America/Phoenix";
-
-const dateKeyFmt = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TZ,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** YYYY-MM-DD key in Arizona time. */
-export function dateKey(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : dateKeyFmt.format(d);
-}
-
 const byItemId = new Map(experiences.map((e) => [e.itemId, e]));
 
-/** Merge live FareHarbor sessions with city classes, future only, sorted by start. */
+/** Merge live FareHarbor sessions with city classes, today onward (Arizona), sorted by start. */
 export function mergeSessions(fhSessions: UpcomingSession[], now: number = Date.now()): CalSession[] {
   const out: CalSession[] = [];
 
@@ -126,6 +114,6 @@ export function mergeSessions(fhSessions: UpcomingSession[], now: number = Date.
   }
 
   return out
-    .filter((s) => Date.parse(s.startAt) > now)
+    .filter((s) => isUpcoming(s.startAt, now))
     .sort((a, b) => a.startAt.localeCompare(b.startAt));
 }
