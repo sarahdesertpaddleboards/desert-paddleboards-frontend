@@ -125,10 +125,10 @@ export const CITY_PAGES: CityPage[] = [
     city: "Mesa",
     title: "Floating Sound Bath in Mesa | Desert Paddleboards",
     description:
-      "Floating sound bath in Mesa at Skyline Pool, Kino Aquatic Center, Revel Surf Park and Mulberry. Live sound on the water. See dates and book.",
+      "Floating sound bath in Mesa at Skyline Pool, Kino Aquatic Center and Revel Surf Park. Live sound on the water. See dates and book.",
     image: "/venues/skyline-pool.jpg",
     intro: [
-      "Mesa is where the Floating Nap™ took off. City pools, a neighborhood pool and even a surf park lagoon all host floating sound baths here, so it's one of the easiest places in the Valley to try one for the first time.",
+      "Mesa is where the Floating Nap™ took off. City pools and even a surf park lagoon host floating sound baths here, so it's one of the easiest places in the Valley to try one for the first time.",
     ],
     sections: [
       { heading: "What is a floating sound bath?", paragraphs: [WHAT_IT_IS] },
@@ -136,7 +136,7 @@ export const CITY_PAGES: CityPage[] = [
         heading: "Where to float in Mesa",
         paragraphs: [
           "Skyline Pool in east Mesa is where the Floating Nap™ went viral on TikTok, with the Superstition Mountains lighting up at sunset. Kino Aquatic Center is a recently renovated pool near downtown Mesa, tucked away from busy roads, so it gets surprisingly quiet once the music starts.",
-          "A few select nights a year, the lagoon at Revel Surf Park swaps surf waves for sound waves, and beach access comes with your ticket. Mulberry, a neighborhood pool in southeast Mesa, is open to the public for its community sound baths. Every venue and its next dates are listed below.",
+          "A few select nights a year, the lagoon at Revel Surf Park swaps surf waves for sound waves, and beach access comes with your ticket. Every venue and its next dates are listed below.",
           "Mesa's city pools are our most affordable floating sound baths, which makes them a good first try, a fun night with friends or an easy thing to bring a skeptical partner to.",
         ],
       },
@@ -144,7 +144,7 @@ export const CITY_PAGES: CityPage[] = [
       { heading: "What to bring", paragraphs: [WHAT_TO_BRING] },
       {
         heading: "Arrival and parking",
-        // TODO(Sarah): confirm parking at Skyline, Kino, Revel and Mulberry
+        // TODO(Sarah): confirm parking at Skyline, Kino and Revel
         // (free lot? where to enter?). The site doesn't say yet.
         paragraphs: [ARRIVAL, "Leave a few extra minutes to park and walk to the pool."],
       },

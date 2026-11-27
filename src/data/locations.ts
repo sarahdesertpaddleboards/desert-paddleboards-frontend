@@ -119,6 +119,10 @@ const EXCLUDED_ITEM_IDS = new Set<number>([
   642745, // Westin Kierland Resort & Spa — pulled Nov 2026 (Sarah). Its Dec 3
   //         date was already gone from FareHarbor; Nov 19 was the last one.
   //         Sarah is cancelling that date in FareHarbor so it stops booking.
+  648798, // Mulberry Community sound bath (Mesa) — taken off the site Nov 2026 (Sarah)
+  746500, // Mulberry paddleboard yoga (Mesa) — taken off with it. Both overlays
+  //         and their copy stay below; delete these two lines (and their
+  //         redirects in public/_redirects) to bring Mulberry back.
   // (Arizona Grand Resort & Spa, 714583, was hidden Jun 2026 but is running
   //  again as of Jul 2026 — restored.)
 ]);

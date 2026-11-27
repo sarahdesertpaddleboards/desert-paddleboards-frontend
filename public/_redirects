@@ -45,7 +45,6 @@
 /locations/hotel-solaya-floating-soundbath-scottsdale /locations/hotel-solaya-floating-sound-bath-scottsdale 301
 /locations/indoor-floating-soundbath-kiwanis-tempe /locations/indoor-floating-sound-bath-kiwanis-tempe 301
 /locations/lazy-river-floating-soundbath-queen-creek /locations/lazy-river-floating-sound-bath-queen-creek 301
-/locations/mulberry-community-floating-soundbath-mesa /locations/mulberry-community-floating-sound-bath-mesa 301
 /locations/resort-floating-soundbath-arizona-grand-phoenix /locations/resort-floating-sound-bath-arizona-grand-phoenix 301
 /locations/rooftop-floating-soundbath-omni-tempe /locations/rooftop-floating-sound-bath-omni-tempe 301
 /locations/rooftop-floating-soundbath-skysill-westin-tempe /locations/rooftop-floating-sound-bath-skysill-westin-tempe 301
@@ -59,6 +58,10 @@
 # IMPORTANT: if a venue here is ever restored in locations.ts, DELETE its line
 # below — otherwise the rebuilt page is unreachable behind this redirect.
 /locations/floating-soundbath-at-westin-kierland-resort-spa-scottsdale /locations 301
+# Mulberry Community (sound bath + paddleboard yoga), off the site Nov 2026.
+/locations/mulberry-community-floating-soundbath-mesa /mesa-sound-bath 301
+/locations/mulberry-community-floating-sound-bath-mesa /mesa-sound-bath 301
+/locations/paddleboard-yoga-mulberry-mesa /locations 301
 
 # --- Retired ----------------------------------------------------------------
 /sarah-for-us-senate          /                 301

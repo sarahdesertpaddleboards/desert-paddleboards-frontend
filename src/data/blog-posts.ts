@@ -186,7 +186,7 @@ Whether you prefer the controlled environment of a pool or the open, natural set
 
 ### Where to Float in Mesa
 
-Ready to try one? Our public floating sound baths in Mesa run at [Kino Aquatic Center](/locations/floating-sound-bath-kino-aquatics-mesa), the TikTok-famous [sunset floating sound bath at Skyline Pool](/locations/sunset-floating-sound-bath-skyline-pool-mesa), the [Mulberry community pool](/locations/mulberry-community-floating-sound-bath-mesa) and pop-up nights at [Revel Surf Park](/locations/floating-sound-bath-revel-surf-park). Every upcoming date is on the [floating sound bath calendar](/calendar), and new dates are added all the time.
+Ready to try one? Our public floating sound baths in Mesa run at [Kino Aquatic Center](/locations/floating-sound-bath-kino-aquatics-mesa), the TikTok-famous [sunset floating sound bath at Skyline Pool](/locations/sunset-floating-sound-bath-skyline-pool-mesa) and pop-up nights at [Revel Surf Park](/locations/floating-sound-bath-revel-surf-park). Every upcoming date is on the [floating sound bath calendar](/calendar), and new dates are added all the time.
 
 Embrace the serene bliss of a floating sound bath and discover the profound benefits of sound therapy in the most tranquil of settings.`,
   },
