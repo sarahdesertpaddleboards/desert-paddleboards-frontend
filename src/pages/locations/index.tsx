@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { experiences } from "@/data/locations";
+import { experiences, fromPriceLabel } from "@/data/locations";
 import { cityClasses } from "@/data/city-classes";
 import { useMergedSessions, isUpcoming, TZ } from "@/lib/sessions";
 import buildTimeUpcoming from "@/data/upcoming.generated.json";
@@ -35,6 +35,8 @@ interface VenueCard {
   image: string;
   /** Soonest upcoming session (ISO), if known. */
   next?: string;
+  /** Per-person price in USD, if known (0 = free). */
+  price?: number;
 }
 
 export default function LocationsIndex() {
@@ -80,6 +82,7 @@ export default function LocationsIndex() {
       city: e.city,
       image: e.image,
       next: nextByItem.get(e.itemId),
+      price: e.price,
     }));
 
     // City-run sound baths (Avondale, Queen Creek, Sedona). Featured events that
@@ -96,6 +99,7 @@ export default function LocationsIndex() {
         city: c.city,
         image: c.image || CITY_FALLBACK_IMAGE,
         next: nextBySlug.get(c.slug),
+        price: c.isFree ? 0 : c.price,
       }));
 
     // Only surface venues that are actually bookable — a card with no date is a
@@ -172,6 +176,11 @@ export default function LocationsIndex() {
                 {v.next ? (
                   <p className="pt-1 text-sm font-medium text-brand">
                     Next: {fmtNext(v.next)}
+                  </p>
+                ) : null}
+                {typeof v.price === "number" ? (
+                  <p className="text-sm font-semibold text-foreground">
+                    {fromPriceLabel(v.price)}
                   </p>
                 ) : null}
               </div>

@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { QRCodeSVG } from "qrcode.react";
 import { MapPin, Navigation } from "lucide-react";
-import { getExperienceBySlug, fareHarborBookUrl } from "@/data/locations";
+import { getExperienceBySlug, fareHarborBookUrl, fromPriceLabel } from "@/data/locations";
 import { getCityClassBySlug } from "@/data/city-classes";
 import {
   directionsUrl,
@@ -59,6 +59,7 @@ export default function LocationDetail() {
         isCity: false,
         address: exp.address || undefined,
         isFree: false,
+        price: exp.price,
         bookingUrl: undefined as string | undefined,
         bookingLabel: undefined as string | undefined,
         note: undefined as string | undefined,
@@ -76,6 +77,7 @@ export default function LocationDetail() {
         isCity: true,
         address: city!.address,
         isFree: Boolean(city!.isFree),
+        price: city!.isFree ? 0 : city!.price,
         bookingUrl: city!.bookingUrl,
         bookingLabel: city!.bookingLabel,
         note: city!.note,
@@ -171,7 +173,9 @@ export default function LocationDetail() {
             // Google's free-event rich results.
             ...(view.isFree
               ? { price: "0", priceCurrency: "USD", validFrom: new Date().toISOString().slice(0, 10) }
-              : {}),
+              : typeof view.price === "number"
+                ? { price: view.price.toFixed(2), priceCurrency: "USD" }
+                : {}),
           },
         }))
       : [];
@@ -213,6 +217,11 @@ export default function LocationDetail() {
               {view.venue ? `${view.venue} · ` : ""}
               {view.city}
             </p>
+            {typeof view.price === "number" ? (
+              <p className="mt-1 text-lg font-semibold text-white">
+                {fromPriceLabel(view.price)}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>
@@ -395,6 +404,9 @@ export default function LocationDetail() {
             ) : fhItemId ? (
               <>
                 <h2 className="text-xl font-bold">Book this experience</h2>
+                {typeof view.price === "number" ? (
+                  <p className="text-lg font-semibold">{fromPriceLabel(view.price)}</p>
+                ) : null}
                 <p className="text-sm text-muted-foreground">
                   Live dates, availability and pricing are shown when you book.
                 </p>
@@ -408,6 +420,9 @@ export default function LocationDetail() {
             ) : (
               <>
                 <h2 className="text-xl font-bold">Register for this class</h2>
+                {typeof view.price === "number" ? (
+                  <p className="text-lg font-semibold">{fromPriceLabel(view.price)}</p>
+                ) : null}
                 <p className="text-sm text-muted-foreground">
                   This class is run with the city and booked through their
                   registration system. Tap below to reserve your spot.

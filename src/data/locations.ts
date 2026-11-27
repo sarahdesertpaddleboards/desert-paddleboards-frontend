@@ -20,8 +20,9 @@
  * IMPORTANT — content model:
  *  - `blurb` is EVERGREEN copy and is currently DRAFT. Sarah should
  *    review/refine. Do NOT paste FareHarbor's date-specific headlines here
- *    ("Join us June 6th!") — those go stale weekly. Live dates/availability/
- *    pricing come from the FareHarbor embed at booking time, not this file.
+ *    ("Join us June 6th!") — those go stale weekly. Live dates/availability
+ *    come from the FareHarbor embed at booking time. The "From $X" price is
+ *    kept here (TIER_PRICES_USD) because FareHarbor's API doesn't expose it.
  *  - `image` defaults to FareHarbor's CDN (via the catalog). An overlay
  *    `image` overrides it when we have a deliberately chosen shot.
  *    TODO (pre-launch): self-host these for performance + reliability.
@@ -73,7 +74,7 @@ export interface Experience {
   featured?: boolean;
   /** True when this venue has no editorial overlay yet (auto-surfaced from FareHarbor). */
   needsCuration?: boolean;
-  /** Per-person ticket price in USD, for Event JSON-LD offers (see TICKET_PRICES_USD). */
+  /** Per-person ticket price in USD (see TIER_PRICES_USD). Undefined when unpriced. */
   price?: number;
 }
 
@@ -150,6 +151,10 @@ interface Overlay {
   /** Override the catalog image with a deliberately chosen shot. */
   image?: string;
   featured?: boolean;
+  /** Which TIER_PRICES_USD row sets this venue's price. Omit when unpriced. */
+  priceTier?: PriceTier;
+  /** Per-venue price (USD per person), when it differs from its tier. */
+  price?: number;
 }
 
 /**
@@ -176,6 +181,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "resort-floating-soundbath-arizona-grand-phoenix",
     title: "Resort Floating Sound Bath",
     venue: "Arizona Grand Resort",
+    priceTier: "resort",
     blurb:
       "A resort floating sound bath at the Arizona Grand in Phoenix — drift on the water while live sound carries you.",
   },
@@ -184,6 +190,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-canopy-hilton-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Canopy by Hilton",
+    priceTier: "hotel",
     blurb:
       "Float weightlessly on the water as live sound washes over you, high above the city on the Canopy by Hilton rooftop pool in Tempe.",
     image: "/venues/canopy-hilton.jpg",
@@ -194,6 +201,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "sunset-floating-soundbath-skyline-pool-mesa",
     title: "Floating Sound Bath",
     venue: "Skyline Pool",
+    priceTier: "cityPool",
     blurb:
       "The Floating Nap™ — as seen on TikTok. A sunset soundbath on the water at Skyline Pool in Mesa.",
     image: "/venues/skyline-pool.jpg",
@@ -204,6 +212,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-hotel-adeline-scottsdale",
     title: "Floating Sound Bath",
     venue: "Hotel Adeline",
+    priceTier: "hotel",
     blurb:
       "A floating meditation set to live music at Hotel Adeline in Scottsdale — drift, breathe, and let go.",
     image: "/venues/hotel-adeline.jpg",
@@ -213,6 +222,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-doubletree-gilbert",
     title: "Floating Sound Bath",
     venue: "DoubleTree by Hilton",
+    priceTier: "hotel",
     blurb:
       "Unwind on the water with a floating meditation and live music at the DoubleTree by Hilton in Gilbert.",
     image: "/venues/doubletree.jpg",
@@ -222,6 +232,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-jw-marriott-desert-ridge-phoenix",
     title: "Resort Floating Sound Bath",
     venue: "JW Marriott Desert Ridge — Revive Spa",
+    priceTier: "resort",
     blurb:
       "A spa-day sound bath at the Revive Spa pool, JW Marriott Desert Ridge in Phoenix. Float, restore, and reset.",
     image: "/venues/jw-marriott.jpg",
@@ -231,6 +242,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-aji-spa-sheraton-grand-chandler",
     title: "Resort Floating Sound Bath",
     venue: "Aji Spa — Sheraton Grand at Wild Horse Pass",
+    priceTier: "resort",
     city: "Chandler",
     // FareHarbor has no coords for Aji; set manually (Wild Horse Pass).
     lat: 33.266258,
@@ -244,6 +256,8 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-lemonds-spa-wigwam-litchfield-park",
     title: "Resort Floating Sound Bath",
     venue: "LeMonds Spa — The Wigwam",
+    priceTier: "resort",
+    price: 80, // the Wigwam is $80
     blurb:
       "A floating sound bath at the historic Wigwam resort's LeMonds Spa in Litchfield Park.",
     image: "/venues/wigwam.jpg",
@@ -271,6 +285,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-grand-hyatt-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "Grand Hyatt Scottsdale",
+    priceTier: "resort",
     blurb:
       "A floating sound bath with live music at the Grand Hyatt Scottsdale — sink into the water and let the desert evening settle.",
   },
@@ -279,6 +294,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "rooftop-floating-soundbath-skysill-westin-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Skysill Rooftop Lounge — The Westin Tempe",
+    priceTier: "hotel",
     blurb:
       "A rooftop floating sound bath at the Skysill Lounge atop The Westin Tempe — live music and city skyline above the water.",
   },
@@ -287,6 +303,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "rooftop-floating-soundbath-omni-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Omni Tempe Hotel",
+    priceTier: "hotel",
     blurb:
       "A rooftop floating sound bath at the Omni Tempe Hotel — float beneath the open sky as live sound washes over you.",
   },
@@ -295,6 +312,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-kino-aquatics-mesa",
     title: "Floating Sound Bath",
     venue: "Kino Aquatic Center",
+    priceTier: "cityPool",
     blurb:
       "A floating sound bath at the Kino Aquatic Center in Mesa — weightless on the water while live sound surrounds you.",
   },
@@ -303,6 +321,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-revel-surf-park",
     title: "Floating Sound Bath",
     venue: "Revel Surf Park",
+    price: 50, // Revel Surf Park: not a hotel, same price
     blurb:
       "A floating sound bath on the still water at Revel Surf Park — a one-of-a-kind setting for live sound and deep rest.",
   },
@@ -319,6 +338,8 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "indoor-floating-soundbath-kiwanis-tempe",
     title: "Indoor Floating Sound Bath",
     venue: "Kiwanis Recreation Center",
+    priceTier: "cityPool",
+    price: 40, // city pools vary $35–50; midpoint until the exact price is known
     city: "Tempe",
     blurb:
       "An indoor floating sound bath at the Kiwanis Recreation Center in Tempe — climate-controlled calm on the water, any time of year.",
@@ -337,6 +358,8 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "lazy-river-water-aerobics-floating-yoga-mesa",
     title: "Lazy River Water Aerobics and Paddleboard Yoga/Pilates",
     venue: "Mesa Aquatics Complex",
+    priceTier: "cityPool",
+    price: 40, // city pools vary $35–50; midpoint until the exact price is known
     kind: "class",
     blurb:
       "A 90-minute high-energy aquatic workout — pool pilates, water aerobics, floating yoga and surf fitness at the Mesa Aquatics Complex.",
@@ -347,6 +370,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-soundbath-at-westin-kierland-resort-spa-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "Westin Kierland Resort & Spa",
+    priceTier: "resort",
     blurb:
       "Float weightlessly on the water as live sound washes over you at the Westin Kierland Resort & Spa pool in Scottsdale.",
   },
@@ -355,6 +379,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "hotel-solaya-floating-soundbath-scottsdale",
     title: "Floating Sound Bath",
     venue: "Hotel Solaya",
+    priceTier: "hotel",
     blurb:
       "A floating sound bath on the water at Hotel Solaya in Scottsdale — drift, breathe, and let the live sound carry you into deep rest.",
   },
@@ -363,6 +388,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "hilton-phoenix-resort-at-the-peak-phoenix",
     title: "Resort Floating Sound Bath",
     venue: "Hilton Phoenix Resort at the Peak",
+    priceTier: "resort",
     blurb:
       "A resort floating sound bath at Hilton Phoenix Resort at the Peak — float on the water with live sound at the foot of Piestewa Peak.",
   },
@@ -372,6 +398,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "floating-sound-bath-spa-camelback-inn-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "The Spa at Camelback Inn",
+    priceTier: "resort",
     city: "Scottsdale",
     blurb:
       "A resort floating sound bath at The Spa at JW Marriott Camelback Inn in Scottsdale — float on the water while live sound bath musicians play.",
@@ -381,6 +408,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     slug: "hilton-villas-scottsdale-floating-sound-bath-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "Hilton Scottsdale Resort & Villas",
+    priceTier: "resort",
     blurb:
       "A resort floating sound bath at Hilton Scottsdale Resort & Villas — drift on the water while live sound bath musicians play.",
   },
@@ -391,46 +419,35 @@ const LOCATION_OVERLAYS: Overlay[] = [
 // ---------------------------------------------------------------------------
 
 /**
- * Per-person ticket price (USD) by FareHarbor item id — feeds `offers.price`
- * in the Event JSON-LD on /calendar and /locations/*.
+ * Per-person ticket price (USD) by venue tier. The one place prices are set:
+ * each venue in LOCATION_OVERLAYS names its `priceTier`, and sets its own
+ * `price` only when it differs from the tier. The result is shown on the venue
+ * page and /locations cards ("From $75 per person") and feeds `offers.price`
+ * in the Event JSON-LD.
  *
- * Lives here because FareHarbor's public API doesn't expose prices: every
+ * Kept by hand because FareHarbor's public API doesn't expose prices: every
  * rate field in the item, calendar and availability responses comes back
- * null. Dates, times and sold-out status still come live from the API at
- * build; only the price is hand-kept. A venue missing from this map still
- * gets its Event markup, just without a price — so when a price changes in
- * FareHarbor, change it here too.
+ * null. When a price changes in FareHarbor, change it here too. A venue with no
+ * tier or price shows no price line, and its Event markup has no price.
+ *
+ * Tiers per Sarah, Nov 2026: resorts $75, hotels and rooftop pools $50, city
+ * pools $35. Community pools (Mulberry, PebbleCreek, Superstition Shadows)
+ * aren't priced yet.
  */
-// Tiers per Sarah, Nov 2026: resorts $75 (Wigwam $80); rooftop pools, hotels
-// and Revel Surf Park $50; city pools vary $35–50, so $40 unless the exact
-// price is known (Kino and Skyline are $35). Community pools (Mulberry, PebbleCreek, Superstition
-// Shadows) aren't priced yet.
-const TICKET_PRICES_USD: Record<number, number> = {
-  // Resorts
-  714583: 75, // Arizona Grand Resort
-  578969: 75, // JW Marriott Desert Ridge
-  626146: 75, // Aji Spa at Sheraton Grand
-  712901: 75, // Grand Hyatt Scottsdale
-  642745: 75, // Westin Kierland
-  762421: 75, // Hilton Phoenix Resort at the Peak
-  770167: 75, // The Spa at Camelback Inn
-  762628: 75, // Hilton Scottsdale Resort & Villas
-  636156: 80, // LeMonds Spa at the Wigwam
-  // Rooftop pools
-  709135: 50, // Canopy by Hilton, Tempe
-  698585: 50, // Skysill Rooftop, Westin Tempe
-  708584: 50, // Omni Tempe
-  // Hotels + Revel
-  722096: 50, // Hotel Solaya
-  725981: 50, // Hotel Adeline
-  728366: 50, // DoubleTree by Hilton, Gilbert
-  612512: 50, // Revel Surf Park
-  // City pools
-  171055: 35, // Kino Aquatics — "$35 includes Floating Board", FareHarbor description
-  627535: 35, // Skyline Pool, Mesa — per Sarah, Nov 2026
-  578505: 40, // Kiwanis Recreation Center, Tempe (midpoint)
-  146434: 40, // Mesa Aquatics Complex lazy river class (midpoint)
-};
+export const TIER_PRICES_USD = {
+  resort: 75,
+  hotel: 50,
+  cityPool: 35,
+} as const;
+
+export type PriceTier = keyof typeof TIER_PRICES_USD;
+
+/** Visible price line: "From $75 per person", or "Free" for a free event. */
+export function fromPriceLabel(price: number): string {
+  if (price === 0) return "Free";
+  const amount = Number.isInteger(price) ? String(price) : price.toFixed(2);
+  return `From $${amount} per person`;
+}
 
 function slugify(s: string): string {
   return s
@@ -480,7 +497,7 @@ function toExperience(cat: CatalogItem, o?: Overlay): Experience {
     image: o?.image || cat.image,
     featured: o?.featured,
     needsCuration: o ? undefined : true,
-    price: TICKET_PRICES_USD[cat.itemId],
+    price: o?.price ?? (o?.priceTier ? TIER_PRICES_USD[o.priceTier] : undefined),
   };
 }
 

@@ -43,6 +43,11 @@ export interface CityClass {
    * near me" and similar).
    */
   isFree?: boolean;
+  /**
+   * Per-person price in USD, shown as "From $X per person" and used in the
+   * Event schema. Leave unset when the city sets the price and we don't know it.
+   */
+  price?: number;
   /** Venue photo (path under /public or absolute URL). */
   image?: string;
   sessions: CityClassSession[];
