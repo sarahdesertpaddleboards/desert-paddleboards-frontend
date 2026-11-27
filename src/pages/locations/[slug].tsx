@@ -27,6 +27,7 @@ import { fmtDateHeader, fmtTime, isUpcoming, useUpcomingSessions } from "@/lib/s
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
+import { cityPageFor } from "@/data/city-pages";
 
 const CITY_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
 
@@ -133,6 +134,7 @@ export default function LocationDetail() {
     ...cityClasses.filter((c) => nextCitySessionIso(c)).map((c) => c.slug),
   ]);
   const nearby = nearbySoundBaths(view.slug, scheduledSlugs);
+  const cityPage = cityPageFor(view.city);
 
   // Structured data: one Event per upcoming date — from the build-time
   // FareHarbor feed for venues, or the static dates for city classes.
@@ -319,6 +321,16 @@ export default function LocationDetail() {
           <nav aria-label="Nearby floating sound baths" className="space-y-3 border-t border-border pt-6">
             <h2 className="text-xl font-bold">More floating sound baths near {view.city}</h2>
             <ul className="space-y-2">
+              {cityPage ? (
+                <li>
+                  <Link
+                    to={`/${cityPage.path}`}
+                    className="font-medium text-brand hover:text-brand-dark hover:underline"
+                  >
+                    Every floating sound bath in {cityPage.city}
+                  </Link>
+                </li>
+              ) : null}
               {nearby.map((n) => (
                 <li key={n.slug}>
                   <Link
