@@ -120,7 +120,7 @@ export default function Coaching() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 to-black/35 z-10" />
         <img
           src="/about-sarah-class.webp"
-          alt="Sarah Williams leading a floating soundbath class on the water"
+          alt="Sarah Williams leading a floating sound bath class on the water"
           className="absolute inset-0 w-full h-full object-cover object-top"
         />
         <div className="relative z-20 container text-center text-white">
@@ -152,7 +152,7 @@ export default function Coaching() {
             schedule, in someone else&rsquo;s space.
           </p>
           <p className="mt-5 text-lg text-muted-foreground">
-            I built Desert Paddleboards from one instructor into floating soundbaths at 21+ Arizona venues,
+            I built Desert Paddleboards from one instructor into floating sound baths at 21+ Arizona venues,
             resort partnerships, corporate contracts and our own board manufacturing. I&rsquo;ll show you how
             to build your own signature experience.
           </p>

@@ -132,7 +132,7 @@ const SLOT_PROMO = {
   eyebrow: "This Saturday",
   title: "Floating Sound Bath at Kino Aquatic Center",
   body: "Saturday, Aug 8 at 7:30 PM in Mesa — float under the summer night sky while live sound carries you. Spots are open, and evening on the water is the coolest place in town.",
-  learnMoreHref: "/locations/floating-soundbath-kino-aquatics-mesa",
+  learnMoreHref: "/locations/floating-sound-bath-kino-aquatics-mesa",
 };
 
 /**

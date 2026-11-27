@@ -2,7 +2,7 @@
   "cityClasses": [
     {
       "title": "Lazy River Floating Sound Bath",
-      "slug": "lazy-river-floating-soundbath-queen-creek",
+      "slug": "lazy-river-floating-sound-bath-queen-creek",
       "venue": "Queen Creek Recreation Pool",
       "city": "Queen Creek",
       "state": "AZ",
@@ -22,7 +22,7 @@
     },
     {
       "title": "Sedona Floating Sound Bath",
-      "slug": "floating-soundbath-sedona",
+      "slug": "floating-sound-bath-sedona",
       "venue": "Sedona Community Pool",
       "city": "Sedona",
       "state": "AZ",
@@ -53,7 +53,7 @@
     },
     {
       "title": "Avondale Floating Sound Bath",
-      "slug": "floating-soundbath-avondale",
+      "slug": "floating-sound-bath-avondale",
       "venue": "City of Avondale",
       "city": "Avondale",
       "state": "AZ",

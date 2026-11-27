@@ -178,7 +178,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 714583,
-    slug: "resort-floating-soundbath-arizona-grand-phoenix",
+    slug: "resort-floating-sound-bath-arizona-grand-phoenix",
     title: "Resort Floating Sound Bath",
     venue: "Arizona Grand Resort",
     priceTier: "resort",
@@ -187,7 +187,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 709135,
-    slug: "floating-soundbath-canopy-hilton-tempe",
+    slug: "floating-sound-bath-canopy-hilton-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Canopy by Hilton",
     priceTier: "hotel",
@@ -198,18 +198,18 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 627535,
-    slug: "sunset-floating-soundbath-skyline-pool-mesa",
+    slug: "sunset-floating-sound-bath-skyline-pool-mesa",
     title: "Floating Sound Bath",
     venue: "Skyline Pool",
     priceTier: "cityPool",
     blurb:
-      "The Floating Nap™ — as seen on TikTok. A sunset soundbath on the water at Skyline Pool in Mesa.",
+      "The Floating Nap™ — as seen on TikTok. A sunset sound bath on the water at Skyline Pool in Mesa.",
     image: "/venues/skyline-pool.jpg",
     featured: true,
   },
   {
     itemId: 725981,
-    slug: "floating-soundbath-hotel-adeline-scottsdale",
+    slug: "floating-sound-bath-hotel-adeline-scottsdale",
     title: "Floating Sound Bath",
     venue: "Hotel Adeline",
     priceTier: "hotel",
@@ -219,7 +219,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 728366,
-    slug: "floating-soundbath-doubletree-gilbert",
+    slug: "floating-sound-bath-doubletree-gilbert",
     title: "Floating Sound Bath",
     venue: "DoubleTree by Hilton",
     priceTier: "hotel",
@@ -229,7 +229,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 578969,
-    slug: "floating-soundbath-jw-marriott-desert-ridge-phoenix",
+    slug: "floating-sound-bath-jw-marriott-desert-ridge-phoenix",
     title: "Resort Floating Sound Bath",
     venue: "JW Marriott Desert Ridge — Revive Spa",
     priceTier: "resort",
@@ -239,7 +239,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 626146,
-    slug: "floating-soundbath-aji-spa-sheraton-grand-chandler",
+    slug: "floating-sound-bath-aji-spa-sheraton-grand-chandler",
     title: "Resort Floating Sound Bath",
     venue: "Aji Spa — Sheraton Grand at Wild Horse Pass",
     priceTier: "resort",
@@ -253,7 +253,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 636156,
-    slug: "floating-soundbath-lemonds-spa-wigwam-litchfield-park",
+    slug: "floating-sound-bath-lemonds-spa-wigwam-litchfield-park",
     title: "Resort Floating Sound Bath",
     venue: "LeMonds Spa — The Wigwam",
     priceTier: "resort",
@@ -264,7 +264,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 344396,
-    slug: "superstition-shadows-floating-soundbath-apache-junction",
+    slug: "superstition-shadows-floating-sound-bath-apache-junction",
     title: "Floating Sound Bath",
     venue: "Superstition Shadows",
     blurb:
@@ -273,7 +273,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 648798,
-    slug: "mulberry-community-floating-soundbath-mesa",
+    slug: "mulberry-community-floating-sound-bath-mesa",
     title: "Floating Sound Bath",
     venue: "Mulberry Community",
     blurb:
@@ -282,7 +282,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 712901,
-    slug: "floating-soundbath-grand-hyatt-scottsdale",
+    slug: "floating-sound-bath-grand-hyatt-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "Grand Hyatt Scottsdale",
     priceTier: "resort",
@@ -291,7 +291,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 698585,
-    slug: "rooftop-floating-soundbath-skysill-westin-tempe",
+    slug: "rooftop-floating-sound-bath-skysill-westin-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Skysill Rooftop Lounge — The Westin Tempe",
     priceTier: "hotel",
@@ -300,7 +300,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 708584,
-    slug: "rooftop-floating-soundbath-omni-tempe",
+    slug: "rooftop-floating-sound-bath-omni-tempe",
     title: "Rooftop Floating Sound Bath",
     venue: "Omni Tempe Hotel",
     priceTier: "hotel",
@@ -309,7 +309,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 171055,
-    slug: "floating-soundbath-kino-aquatics-mesa",
+    slug: "floating-sound-bath-kino-aquatics-mesa",
     title: "Floating Sound Bath",
     venue: "Kino Aquatic Center",
     priceTier: "cityPool",
@@ -318,7 +318,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 612512,
-    slug: "floating-soundbath-revel-surf-park",
+    slug: "floating-sound-bath-revel-surf-park",
     title: "Floating Sound Bath",
     venue: "Revel Surf Park",
     price: 50, // Revel Surf Park: not a hotel, same price
@@ -327,7 +327,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 655636,
-    slug: "indoor-floating-soundbath-swimhaus-gilbert",
+    slug: "indoor-floating-sound-bath-swimhaus-gilbert",
     title: "Floating Sound Bath",
     venue: "SwimHaus Swim School",
     blurb:
@@ -335,7 +335,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 578505,
-    slug: "indoor-floating-soundbath-kiwanis-tempe",
+    slug: "indoor-floating-sound-bath-kiwanis-tempe",
     title: "Indoor Floating Sound Bath",
     venue: "Kiwanis Recreation Center",
     priceTier: "cityPool",
@@ -347,7 +347,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 692276,
-    slug: "floating-soundbath-pebblecreek-goodyear",
+    slug: "floating-sound-bath-pebblecreek-goodyear",
     title: "Community Floating Sound Bath",
     venue: "PebbleCreek",
     blurb:
@@ -367,7 +367,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 642745,
-    slug: "floating-soundbath-at-westin-kierland-resort-spa-scottsdale",
+    slug: "floating-sound-bath-at-westin-kierland-resort-spa-scottsdale",
     title: "Resort Floating Sound Bath",
     venue: "Westin Kierland Resort & Spa",
     priceTier: "resort",
@@ -376,7 +376,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
   },
   {
     itemId: 722096,
-    slug: "hotel-solaya-floating-soundbath-scottsdale",
+    slug: "hotel-solaya-floating-sound-bath-scottsdale",
     title: "Floating Sound Bath",
     venue: "Hotel Solaya",
     priceTier: "hotel",
@@ -452,6 +452,7 @@ export function fromPriceLabel(price: number): string {
 function slugify(s: string): string {
   return s
     .toLowerCase()
+    .replace(/soundbath/g, "sound bath") // our URLs say "sound-bath"
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }

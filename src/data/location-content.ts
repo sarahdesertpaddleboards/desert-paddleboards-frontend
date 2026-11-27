@@ -20,7 +20,7 @@ Since 2017, witches and warlocks have cast their spell flying east and then west
 
 Bring your costume (the wilder the better) and your sense of fun.
 `,
-  "floating-soundbath-grand-hyatt-scottsdale": `
+  "floating-sound-bath-grand-hyatt-scottsdale": `
 Join us for a one-of-a-kind Floating Sound Bath in the adults-only pool at the newly renovated Grand Hyatt Scottsdale Resort.
 
 Float comfortably on the water while an award-winning Native American flutist and live sound bath practitioner perform from the resort's stunning tiered waterfall, creating an immersive experience as the sun sets surrounded by palm trees and the beauty of the Sonoran Desert.
@@ -52,7 +52,7 @@ No experience is necessary. Simply lay back, float, and let the water do the res
 *Stay after the event, enjoy dinner or drinks, and make an evening of it at the Grand Hyatt Scottsdale Resort.*
 `,
 
-  "rooftop-floating-soundbath-skysill-westin-tempe": `
+  "rooftop-floating-sound-bath-skysill-westin-tempe": `
 **The best way to float above the city.**
 
 Join us 18 stories above Tempe at Arizona's highest open-air rooftop bar, atop The Westin Tempe. As the sun sets over the Valley, settle onto your floating mat and experience a live sound bath surrounded by panoramic views stretching from Downtown Phoenix to Camelback Mountain and beyond.
@@ -89,7 +89,7 @@ Unlike a traditional sound bath, you'll be floating on water beneath the open sk
 No experience necessary. Just lay back, float, and watch the city lights come alive below you.
 `,
 
-  "rooftop-floating-soundbath-omni-tempe": `
+  "rooftop-floating-sound-bath-omni-tempe": `
 **Float, relax, and watch the city slow down around you.**
 
 Join us at the rooftop pool of Omni Tempe Hotel at ASU, one of Tempe's most stylish luxury hotels. Surrounded by skyline views, this elevated oasis offers a unique setting for a Floating Sound Bath in the heart of downtown Tempe — an urban retreat with panoramic views of the city, ASU campus, and surrounding mountains.
@@ -118,7 +118,7 @@ Join us at the rooftop pool of Omni Tempe Hotel at ASU, one of Tempe's most styl
 No experience necessary. Just lay back, float, and let the sounds carry you away above the city lights.
 `,
 
-  "floating-soundbath-kino-aquatics-mesa": `
+  "floating-sound-bath-kino-aquatics-mesa": `
 Experience one of Mesa's most peaceful Floating Sound Baths at Kino Aquatic Center.
 
 Tucked away from busy roads and city noise, Kino offers a surprisingly quiet setting to relax beneath the Arizona sky. This recently renovated aquatic facility is the perfect environment to slow down, disconnect, and experience a meditative concert on the water.
@@ -151,7 +151,7 @@ No experience is necessary. Simply lay back, float, and allow the music, water, 
 *Part meditation. Part concert. Entirely unforgettable.*
 `,
 
-  "floating-soundbath-revel-surf-park": `
+  "floating-sound-bath-revel-surf-park": `
 One of Arizona's most unique wellness experiences returns to Revel Surf for a special pop-up Floating Sound Bath.
 
 For one evening, the surf lagoon transforms from a wave park into a peaceful floating sanctuary. Instead of surf waves, you'll be immersed in sound waves as live musicians and holistic wellness practitioners guide you through a meditative concert on the water.
@@ -188,7 +188,7 @@ No experience is necessary. Just lay back, float, and let the sound vibrations c
 **Please note:** Revel Surf events are limited pop-up experiences, offered only on select dates throughout the year.
 `,
 
-  "indoor-floating-soundbath-swimhaus-gilbert": `
+  "indoor-floating-sound-bath-swimhaus-gilbert": `
 **When the temperatures drop, the floating continues.**
 
 SwimHaus Gilbert is our signature indoor winter location, letting you enjoy a Floating Sound Bath year-round in a warm, comfortable environment. Unlike an outdoor pool, the acoustics inside SwimHaus create a completely different experience as sound vibrations echo throughout the space, surrounding you from every direction.
@@ -222,7 +222,7 @@ No experience is necessary. Simply lay back, float, and let the sounds wash over
 *Part meditation. Part concert. A winter floating experience unlike anything else in Arizona.*
 `,
 
-  "floating-soundbath-pebblecreek-goodyear": `
+  "floating-sound-bath-pebblecreek-goodyear": `
 **Float effortlessly and experience a meditative concert on the water.**
 
 Join us at PebbleCreek in Goodyear for a unique Floating Sound Bath designed to help you relax, recharge, and unwind, with the sounds and vibrations surrounding you as you drift.
@@ -248,7 +248,7 @@ No experience is necessary. Simply lay back, float, and enjoy a peaceful evening
 *Beautiful music. Deep relaxation.*
 `,
 
-  "floating-soundbath-canopy-hilton-tempe": `
+  "floating-sound-bath-canopy-hilton-tempe": `
 **Float above the city and experience one of Tempe's most unique nights out.**
 
 Set atop the stylish Canopy by Hilton Tempe, this rooftop Floating Sound Bath combines skyline views, warm Arizona evenings, and a live meditative concert on the water. As the sun sets and the city lights begin to glow, you'll float comfortably in the rooftop pool while local sound practitioners guide you through breathwork, meditation, and immersive sound healing.
@@ -281,7 +281,7 @@ No experience is necessary. Simply lay back, float, and let the sounds carry you
 *Part rooftop lounge. Part meditation. Entirely unforgettable.*
 `,
 
-  "sunset-floating-soundbath-skyline-pool-mesa": `
+  "sunset-floating-sound-bath-skyline-pool-mesa": `
 **Think of it as a floating nap with live music.**
 
 Join us at Skyline Aquatic Center for a one-of-a-kind meditative concert on the water, set against beautiful views of the Superstition Mountains. Relax on a literal water bed while local musicians and sound practitioners guide you through breathwork, meditation, and an immersive sound experience.
@@ -308,7 +308,7 @@ No experience is necessary. Simply lay back, float, and let the water and music 
 *Part floating nap. Part live concert. One of Arizona's most unique ways to relax.*
 `,
 
-  "floating-soundbath-hotel-adeline-scottsdale": `
+  "floating-sound-bath-hotel-adeline-scottsdale": `
 Hotel Adeline is known for pool parties, cocktails, and one of Scottsdale's liveliest social scenes. For one evening, we're taking things down a few notches.
 
 Trade the party vibes for a floating nap and experience a meditative concert on the water at one of Scottsdale's coolest boutique hotels. Float comfortably in Adeline's signature pool while live musicians and sound bath practitioners guide you through breathwork, meditation, and immersive sound experiences beneath the Arizona sky.
@@ -342,7 +342,7 @@ No experience is necessary. Simply lay back, float, and let the music, water, an
 *The same pool. Completely different energy.*
 `,
 
-  "floating-soundbath-doubletree-gilbert": `
+  "floating-sound-bath-doubletree-gilbert": `
 **Yes, the warm chocolate chip cookie is included.**
 
 Join us for a Floating Sound Bath at the newly renovated pool at DoubleTree by Hilton Gilbert, where relaxation begins with DoubleTree's famous signature cookie and ends with a meditative concert on the water.
@@ -370,7 +370,7 @@ No experience is necessary. Simply lay back, float, and let the music and water 
 *Come for the cookie. Stay for the floating nap. (Or maybe the other way around.)*
 `,
 
-  "floating-soundbath-jw-marriott-desert-ridge-phoenix": `
+  "floating-sound-bath-jw-marriott-desert-ridge-phoenix": `
 **Our most popular Floating Sound Bath experience — and for good reason.**
 
 For over two years, guests have joined us at the beautiful Revive Spa at JW Marriott Desert Ridge for a truly unique wellness experience that consistently sells out. Tucked away from the resort's main pools, the spa offers a peaceful, private setting designed for relaxation and renewal.
@@ -409,7 +409,7 @@ No experience is necessary. Simply lay back, float, and allow the music, water, 
 *The closest thing to being pampered while floating on a cloud.*
 `,
 
-  "floating-soundbath-aji-spa-sheraton-grand-chandler": `
+  "floating-sound-bath-aji-spa-sheraton-grand-chandler": `
 **Float beneath the stars in the heart of the Sonoran Desert.**
 
 One of our most popular locations, Aji Spa at Sheraton Grand at Wild Horse Pass offers a peaceful desert setting unlike anywhere else in the Valley. Surrounded by native desert landscape, you'll float comfortably on a literal water bed while being guided through a live meditative sound journey featuring Native American flute, crystal singing bowls, gongs, chimes, drums, and other therapeutic instruments.

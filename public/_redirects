@@ -27,6 +27,31 @@
 # --- Blog (GoDaddy used /blog/f/<slug>; new site uses /blog/<slug>) ----------
 /blog/f/*                     /blog/:splat      301
 
+# --- "soundbath" → "sound-bath" location URLs (Nov 2026) --------------------
+# Pages render only at the new slug. Keep these lines so old links and
+# indexed URLs land on the new pages.
+/locations/floating-soundbath-aji-spa-sheraton-grand-chandler /locations/floating-sound-bath-aji-spa-sheraton-grand-chandler 301
+/locations/floating-soundbath-avondale /locations/floating-sound-bath-avondale 301
+/locations/floating-soundbath-canopy-hilton-tempe /locations/floating-sound-bath-canopy-hilton-tempe 301
+/locations/floating-soundbath-doubletree-gilbert /locations/floating-sound-bath-doubletree-gilbert 301
+/locations/floating-soundbath-grand-hyatt-scottsdale /locations/floating-sound-bath-grand-hyatt-scottsdale 301
+/locations/floating-soundbath-hotel-adeline-scottsdale /locations/floating-sound-bath-hotel-adeline-scottsdale 301
+/locations/floating-soundbath-jw-marriott-desert-ridge-phoenix /locations/floating-sound-bath-jw-marriott-desert-ridge-phoenix 301
+/locations/floating-soundbath-kino-aquatics-mesa /locations/floating-sound-bath-kino-aquatics-mesa 301
+/locations/floating-soundbath-lemonds-spa-wigwam-litchfield-park /locations/floating-sound-bath-lemonds-spa-wigwam-litchfield-park 301
+/locations/floating-soundbath-pebblecreek-goodyear /locations/floating-sound-bath-pebblecreek-goodyear 301
+/locations/floating-soundbath-revel-surf-park /locations/floating-sound-bath-revel-surf-park 301
+/locations/floating-soundbath-sedona /locations/floating-sound-bath-sedona 301
+/locations/hotel-solaya-floating-soundbath-scottsdale /locations/hotel-solaya-floating-sound-bath-scottsdale 301
+/locations/indoor-floating-soundbath-kiwanis-tempe /locations/indoor-floating-sound-bath-kiwanis-tempe 301
+/locations/lazy-river-floating-soundbath-queen-creek /locations/lazy-river-floating-sound-bath-queen-creek 301
+/locations/mulberry-community-floating-soundbath-mesa /locations/mulberry-community-floating-sound-bath-mesa 301
+/locations/resort-floating-soundbath-arizona-grand-phoenix /locations/resort-floating-sound-bath-arizona-grand-phoenix 301
+/locations/rooftop-floating-soundbath-omni-tempe /locations/rooftop-floating-sound-bath-omni-tempe 301
+/locations/rooftop-floating-soundbath-skysill-westin-tempe /locations/rooftop-floating-sound-bath-skysill-westin-tempe 301
+/locations/sunset-floating-soundbath-skyline-pool-mesa /locations/sunset-floating-sound-bath-skyline-pool-mesa 301
+/locations/superstition-shadows-floating-soundbath-apache-junction /locations/superstition-shadows-floating-sound-bath-apache-junction 301
+
 # --- Retired venues ---------------------------------------------------------
 # A venue removed via EXCLUDED_ITEM_IDS in src/data/locations.ts stops building
 # its page, so an indexed URL would start 404ing. Send it to the venue index to

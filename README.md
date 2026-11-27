@@ -29,7 +29,7 @@ started from.
 | -------------- | ----------------------------------------- | ----------------------------------------- |
 | `utm_source`   | always `desertpaddleboards.com`           | `desertpaddleboards.com`                  |
 | `utm_medium`   | always `website`                          | `website`                                 |
-| `utm_campaign` | the page the link is on (path, `/` → `_`) | `calendar`, `locations_floating-soundbath-kino-aquatics-mesa`, `home` |
+| `utm_campaign` | the page the link is on (path, `/` → `_`) | `calendar`, `locations_floating-sound-bath-kino-aquatics-mesa`, `home` |
 | `utm_content`  | which link on the page                    | `book_button`, `calendar`, `finder`, `session_list`, `featured_event`, `top_banner`, `gift_section`, `buy_button`, `content_link` |
 
 **Visitors who arrive with their own UTMs keep them.** If someone lands from a

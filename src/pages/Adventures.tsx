@@ -473,12 +473,12 @@ export default function Adventures() {
           <Mountain className="h-10 w-10 mx-auto mb-4 opacity-90" />
           <h2 className="text-2xl md:text-3xl font-bold mb-4">Prefer something calmer?</h2>
           <p className="text-lg opacity-90 mb-8">
-            Find a floating soundbath near you, grab a paddleboard, or pick up one of our river guides for
+            Find a floating sound bath near you, grab a paddleboard, or pick up one of our river guides for
             your own trip.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" variant="secondary" asChild>
-              <Link to="/locations">Floating soundbaths</Link>
+              <Link to="/locations">Floating sound baths</Link>
             </Button>
             <Button
               size="lg"
