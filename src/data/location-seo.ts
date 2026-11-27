@@ -10,10 +10,11 @@
  * still gets a unique "Floating Sound Bath at [Venue], [City]" title + H1 from
  * the template in `locationSeoFor` — add an entry when you write its copy.
  *
- * Rules of thumb: "floating sound bath" (two words) leads; titles ≤ ~60 chars
- * (the " | Desert Paddleboards" suffix is added only when it fits);
- * descriptions ~120–160 chars, naming the venue, the city and one real detail.
- * No emojis. Non-sound-bath pages keep their own keywords.
+ * Rules of thumb: sound bath titles read "Floating Sound Bath in <City> –
+ * <Short venue>", aiming for ≤ 60 chars (the " | Desert Paddleboards" suffix is
+ * added only when it still fits); every H1 names the city (`locationSeoFor`
+ * appends it when missing); descriptions under 155 chars, naming the venue, the
+ * city and "sound bath". No emojis. Non-sound-bath pages keep their own keywords.
  */
 import { experiences } from "./locations";
 import { cityClasses } from "./city-classes";
@@ -38,23 +39,23 @@ export function seoTitle(title: string): string {
 export const LOCATION_SEO: Record<string, LocationSeo> = {
   // --- Phoenix -------------------------------------------------------------
   "floating-soundbath-jw-marriott-desert-ridge-phoenix": {
-    title: "Floating Sound Bath at JW Marriott Desert Ridge, Phoenix",
+    title: "Floating Sound Bath in Phoenix – JW Marriott Desert Ridge",
     h1: "Resort Floating Sound Bath at JW Marriott Desert Ridge",
     description:
-      "Floating sound bath at the Revive Spa pool, JW Marriott Desert Ridge in Phoenix, with live Native American flute and sound healing. Our most popular class.",
+      "Floating sound bath at the Revive Spa pool, JW Marriott Desert Ridge in Phoenix, with Native American flute and sound healing. Our most popular class.",
     intro:
       "Our most popular floating sound bath happens at the Revive Spa pool at JW Marriott Desert Ridge in north Phoenix, and it sells out often, so plan ahead. Award-winning Native American flutist Cody Blackbird joins a sound bath practitioner while you float, tucked under a blanket. Spa lovers, couples and anyone overdue for a serious reset: this is your spot.",
   },
   "resort-floating-soundbath-arizona-grand-phoenix": {
-    title: "Resort Floating Sound Bath at Arizona Grand, Phoenix",
+    title: "Floating Sound Bath in Phoenix – Arizona Grand Resort",
     h1: "Resort Floating Sound Bath at Arizona Grand Resort",
     description:
-      "Resort floating sound bath at Arizona Grand Resort in Phoenix, beside South Mountain. Float on the water as live sound bath musicians play into the evening.",
+      "Resort floating sound bath at Arizona Grand Resort in Phoenix, beside South Mountain. Float on the water as live sound bath musicians play.",
     intro:
       "Arizona Grand Resort sits at the edge of South Mountain in Phoenix, which makes it a pretty dreamy place to lie on your back and do absolutely nothing. You'll settle onto a floating water bed (okay, it's a paddleboard, but we're sticking with water bed) while live musicians fill the pool with sound. Great for resort guests, staycationers and locals who need a night off from adulting.",
   },
   "hilton-phoenix-resort-at-the-peak-phoenix": {
-    title: "Floating Sound Bath at Hilton at the Peak, Phoenix",
+    title: "Floating Sound Bath in Phoenix – Hilton at the Peak",
     h1: "Resort Floating Sound Bath at Hilton Phoenix Resort at the Peak",
     description:
       "Resort floating sound bath at Hilton Phoenix Resort at the Peak, at the foot of Piestewa Peak in Phoenix. Float on the water with live sound healing.",
@@ -64,7 +65,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- Scottsdale ----------------------------------------------------------
   "floating-soundbath-at-westin-kierland-resort-spa-scottsdale": {
-    title: "Floating Sound Bath at Westin Kierland Resort, Scottsdale",
+    title: "Floating Sound Bath in Scottsdale – Westin Kierland",
     h1: "Resort Floating Sound Bath at Westin Kierland Resort & Spa",
     description:
       "Floating sound bath at Westin Kierland Resort & Spa in north Scottsdale. Float in the resort pool while live sound bath musicians play. Open to everyone.",
@@ -72,15 +73,15 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Westin Kierland is a north Scottsdale favorite, right by Kierland Commons, and its resort pool is a gorgeous place to float while live musicians play. You don't need to be a hotel guest: anyone can book. It's made for resort guests, girls' nights and couples who want a fancy evening that doesn't involve heels.",
   },
   "floating-soundbath-grand-hyatt-scottsdale": {
-    title: "Floating Sound Bath at Grand Hyatt Scottsdale",
+    title: "Floating Sound Bath in Scottsdale – Grand Hyatt",
     h1: "Resort Floating Sound Bath at Grand Hyatt Scottsdale",
     description:
-      "Floating sound bath in the adults-only pool at Grand Hyatt Scottsdale, with live Native American flute played from the tiered waterfall. Stay for dinner after.",
+      "Floating sound bath in the adults-only pool at Grand Hyatt Scottsdale, with live Native American flute from the tiered waterfall. Stay for dinner.",
     intro:
       "Grand Hyatt Scottsdale's newly renovated adults-only pool comes with palm trees, a tiered waterfall and, for one evening, a live Native American flutist playing from it. Float through the sunset, then stay for cocktails or dinner on property. Date night, girls' night or a very smug staycation: all covered.",
   },
   "floating-soundbath-hotel-adeline-scottsdale": {
-    title: "Floating Sound Bath at Hotel Adeline, Scottsdale",
+    title: "Floating Sound Bath in Scottsdale – Hotel Adeline",
     h1: "Floating Sound Bath at Hotel Adeline",
     description:
       "Floating sound bath at Hotel Adeline in Scottsdale. Swap the pool-party scene for a floating nap with live sound bath musicians, then stay for a cocktail.",
@@ -88,7 +89,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Hotel Adeline is better known for pool parties than deep breathing, which is exactly why we love it. For one evening its signature pool becomes a floating sound bath, a short hop from Old Town Scottsdale, so you can float first and grab a cocktail at the hotel bar after. Made for girls' nights, staycations and couples who like a little fun with their calm.",
   },
   "hotel-solaya-floating-soundbath-scottsdale": {
-    title: "Floating Sound Bath at Hotel Solaya, Scottsdale",
+    title: "Floating Sound Bath in Scottsdale – Hotel Solaya",
     h1: "Floating Sound Bath at Hotel Solaya",
     description:
       "Floating sound bath at Hotel Solaya in Scottsdale, close to Old Town. Drift in the hotel pool as live sound bath musicians carry you into deep rest.",
@@ -96,7 +97,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Hotel Solaya is a stylish stay a few minutes from Old Town Scottsdale, and its pool is a lovely, low-key setting for a floating sound bath. Float, breathe and let the live sound do its thing, then wander into Old Town for dinner. A great pick for couples, girls' nights and Scottsdale visitors.",
   },
   "floating-sound-bath-spa-camelback-inn-scottsdale": {
-    title: "Floating Sound Bath, JW Marriott Camelback Inn Scottsdale",
+    title: "Floating Sound Bath in Scottsdale – Camelback Inn",
     h1: "Resort Floating Sound Bath at The Spa at Camelback Inn",
     description:
       "Floating sound bath at The Spa at JW Marriott Camelback Inn, Scottsdale. Float in the spa pool under Camelback Mountain while live musicians play.",
@@ -104,7 +105,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "The Spa at Camelback Inn, at the JW Marriott Scottsdale Camelback Inn Resort & Spa, is one of Scottsdale's classic resort spas, tucked right in the heart of town with Camelback Mountain looking on. Float in the spa pool on a floating water bed (okay, it's a paddleboard, but we're sticking with water bed) while live musicians fill the evening with sound healing. Made for spa lovers, couples and anyone who'd like a resort night without booking a room.",
   },
   "hilton-villas-scottsdale-floating-sound-bath-scottsdale": {
-    title: "Floating Sound Bath at Hilton Scottsdale Resort & Villas",
+    title: "Floating Sound Bath in Scottsdale – Hilton Resort & Villas",
     h1: "Resort Floating Sound Bath at Hilton Scottsdale Resort & Villas",
     description:
       "Resort floating sound bath at Hilton Scottsdale Resort & Villas on Scottsdale Road. Float in the resort pool while live sound bath musicians play.",
@@ -114,7 +115,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- Tempe ---------------------------------------------------------------
   "rooftop-floating-soundbath-skysill-westin-tempe": {
-    title: "Rooftop Floating Sound Bath at The Westin Tempe",
+    title: "Floating Sound Bath in Tempe – Skysill at The Westin",
     h1: "Rooftop Floating Sound Bath at Skysill, The Westin Tempe",
     description:
       "Rooftop floating sound bath at Skysill Rooftop Lounge, 18 stories up at The Westin Tempe. Float with 360° Valley views while live sound bath music plays.",
@@ -122,7 +123,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Skysill sits 18 stories above Tempe on top of The Westin, with views that run from Downtown Phoenix to Camelback Mountain. You float in the rooftop pool as the city lights come on, while a Native American flutist and a sound bath practitioner play. Meditation with a view, and a seriously good date night.",
   },
   "floating-soundbath-canopy-hilton-tempe": {
-    title: "Rooftop Floating Sound Bath at Canopy by Hilton, Tempe",
+    title: "Floating Sound Bath in Tempe – Canopy by Hilton",
     h1: "Rooftop Floating Sound Bath at Canopy by Hilton Tempe",
     description:
       "Rooftop floating sound bath at Canopy by Hilton in downtown Tempe. Float in the rooftop pool with city views while live musicians play a sound bath.",
@@ -130,7 +131,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "This one's a rooftop pool above downtown Tempe, so you get city lights, a warm Arizona evening and live sound healing without ever leaving your floating water bed. It's an easy pick for date nights, girls' nights and locals who want a night out that ends calmer than it started.",
   },
   "rooftop-floating-soundbath-omni-tempe": {
-    title: "Rooftop Floating Sound Bath at Omni Tempe Hotel",
+    title: "Floating Sound Bath in Tempe – Omni Tempe Hotel",
     h1: "Rooftop Floating Sound Bath at Omni Tempe Hotel",
     description:
       "Rooftop floating sound bath at Omni Tempe Hotel at ASU. Float above downtown Tempe with skyline and mountain views while live sound bath musicians play.",
@@ -138,7 +139,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "The rooftop pool at Omni Tempe Hotel at ASU serves up skyline, campus and mountain views from your floating water bed. Downtown Tempe's restaurants and nightlife are steps away, so it's easy to turn into a full night out with friends or a date.",
   },
   "indoor-floating-soundbath-kiwanis-tempe": {
-    title: "Indoor Floating Sound Bath at Kiwanis Rec Center, Tempe",
+    title: "Floating Sound Bath in Tempe – Kiwanis Rec Center",
     h1: "Indoor Floating Sound Bath at Kiwanis Recreation Center",
     description:
       "Indoor floating sound bath at Kiwanis Recreation Center in Tempe. Float on the indoor wave pool in climate-controlled comfort with live sound healing.",
@@ -148,7 +149,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- Mesa ----------------------------------------------------------------
   "floating-soundbath-kino-aquatics-mesa": {
-    title: "Floating Sound Bath at Kino Aquatic Center, Mesa",
+    title: "Floating Sound Bath in Mesa – Kino Aquatic Center",
     h1: "Floating Sound Bath at Kino Aquatic Center",
     description:
       "Floating sound bath at Kino Aquatic Center in Mesa: a live sound bath class held on the water by Desert Paddleboards. No experience needed. Book online.",
@@ -156,7 +157,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Kino Aquatic Center is a recently renovated pool near downtown Mesa, tucked away from busy roads, so it gets surprisingly quiet once the music starts. This page is for our floating sound bath class held at the pool (for pool hours and swim programs, check with the City of Mesa). It's an affordable, first-timer-friendly pick, and dinner downtown afterwards is never a bad idea.",
   },
   "sunset-floating-soundbath-skyline-pool-mesa": {
-    title: "Sunset Floating Sound Bath at Skyline Pool, Mesa",
+    title: "Floating Sound Bath in Mesa – Skyline Pool",
     h1: "Sunset Floating Sound Bath at Skyline Pool",
     description:
       "Sunset floating sound bath at Skyline Aquatic Center in Mesa, with Superstition Mountain views. The TikTok-famous Floating Nap™ with live sound bath music.",
@@ -164,7 +165,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Skyline Aquatic Center in east Mesa is where the Floating Nap™ went viral on TikTok, and the Superstition Mountains still steal the show at sunset. It's a city pool, so the price is friendly and the vibe is pure community night: neighbors, first-timers and a few people who swear they didn't fall asleep.",
   },
   "mulberry-community-floating-soundbath-mesa": {
-    title: "Floating Sound Bath at Mulberry Community, Mesa",
+    title: "Floating Sound Bath in Mesa – Mulberry",
     h1: "Community Floating Sound Bath at Mulberry, Mesa",
     description:
       "Community floating sound bath at the Mulberry neighborhood pool in southeast Mesa, now open to the public. Float on the water while live musicians play.",
@@ -172,7 +173,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Mulberry is a neighborhood pool in southeast Mesa, and its floating sound bath is now open to everyone, not just the folks who live next door. Expect a friendly community-night crowd, a floating water bed (okay, it's a paddleboard, but we're sticking with water bed) and live sound healing. Bring a neighbor.",
   },
   "floating-soundbath-revel-surf-park": {
-    title: "Floating Sound Bath at Revel Surf Park, Mesa",
+    title: "Floating Sound Bath in Mesa – Revel Surf Park",
     h1: "Floating Sound Bath at Revel Surf Park",
     description:
       "Floating sound bath in the surf lagoon at Revel Surf Park in Mesa. A pop-up night of sound waves instead of surf waves, offered on select dates only.",
@@ -182,7 +183,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- Chandler / Gilbert / Queen Creek / East Valley ----------------------
   "floating-soundbath-aji-spa-sheraton-grand-chandler": {
-    title: "Floating Sound Bath at Aji Spa, Wild Horse Pass, Chandler",
+    title: "Floating Sound Bath in Chandler – Aji Spa, Wild Horse Pass",
     h1: "Resort Floating Sound Bath at Aji Spa, Sheraton Grand at Wild Horse Pass",
     description:
       "Floating sound bath at Aji Spa, Sheraton Grand at Wild Horse Pass in Chandler. Float under desert stars with live Native American flute and sound healing.",
@@ -190,7 +191,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Aji Spa sits in open Sonoran Desert at Sheraton Grand at Wild Horse Pass, far from traffic and city glow. You'll float under the stars with Native American flute and singing bowls, and every so often a coyote adds a solo. Perfect for resort guests, couples and anyone who wants a desert night without the camping.",
   },
   "floating-soundbath-doubletree-gilbert": {
-    title: "Floating Sound Bath at DoubleTree by Hilton, Gilbert",
+    title: "Floating Sound Bath in Gilbert – DoubleTree by Hilton",
     h1: "Floating Sound Bath at DoubleTree by Hilton Gilbert",
     description:
       "Floating sound bath at DoubleTree by Hilton in Gilbert. Float in the newly renovated pool with live sound healing, and yes, the warm cookie is included.",
@@ -198,7 +199,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Gilbert's floating sound bath comes with a warm DoubleTree chocolate chip cookie, which we consider a wellness practice. The newly renovated pool is tucked behind the hotel, away from the noise, so East Valley locals can float, breathe and be home in time for bed. Lovely for friends, families and first-timers.",
   },
   "lazy-river-floating-soundbath-queen-creek": {
-    title: "Lazy River Floating Sound Bath in Queen Creek",
+    title: "Floating Sound Bath in Queen Creek – Recreation Pool",
     h1: "Lazy River Floating Sound Bath at Queen Creek Recreation Pool",
     description:
       "Lazy river floating sound bath at Queen Creek Recreation Pool. The current is switched off, so you drift on still water while live sound healing plays.",
@@ -206,7 +207,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "Yes, a floating sound bath in a lazy river. At Queen Creek Recreation Pool the current is switched off for the session, so you drift on calm, still water while the music plays. It's a Friday-night favorite for Queen Creek neighbors and friends, and it's booked through the Town of Queen Creek.",
   },
   "superstition-shadows-floating-soundbath-apache-junction": {
-    title: "Floating Sound Bath at Superstition Shadows, Apache Junction",
+    title: "Floating Sound Bath in Apache Junction – Superstition Shadows",
     h1: "Floating Sound Bath at Superstition Shadows",
     description:
       "Floating sound bath at Superstition Shadows in Apache Junction. Float beneath the Superstition Mountains as the desert light fades and live sound plays.",
@@ -216,7 +217,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- West Valley ---------------------------------------------------------
   "floating-soundbath-lemonds-spa-wigwam-litchfield-park": {
-    title: "Floating Sound Bath at The Wigwam, Litchfield Park",
+    title: "Floating Sound Bath in Litchfield Park – The Wigwam",
     h1: "Resort Floating Sound Bath at LeMonds Spa, The Wigwam",
     description:
       "Floating sound bath at LeMonds Spa at The Wigwam, the historic resort in Litchfield Park. Float on the water while live sound bath musicians play.",
@@ -224,7 +225,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "The Wigwam is one of the West Valley's historic resorts, and its LeMonds Spa pool is a quiet, old-school-glam home for a floating sound bath. It's a handy one for West Valley locals tired of driving to Scottsdale for nice things, and for resort guests who want an evening that's actually relaxing.",
   },
   "floating-soundbath-pebblecreek-goodyear": {
-    title: "Floating Sound Bath at PebbleCreek, Goodyear",
+    title: "Floating Sound Bath in Goodyear – PebbleCreek",
     h1: "Community Floating Sound Bath at PebbleCreek",
     description:
       "Community floating sound bath at PebbleCreek in Goodyear. Float on the water with guided breathwork and live sound bath music. No experience needed.",
@@ -232,7 +233,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "PebbleCreek brings the floating sound bath to Goodyear, so West Valley locals can skip the cross-Valley drive and go straight to the floating part. Expect guided breathwork, live singing bowls and gongs, and a floating water bed (okay, it's a paddleboard, but we're sticking with water bed). Great for neighbors, friends and first-timers. Check back for new dates.",
   },
   "floating-soundbath-avondale": {
-    title: "Floating Sound Bath in Avondale, Arizona",
+    title: "Floating Sound Bath in Avondale – Parks & Recreation",
     h1: "Floating Sound Bath in Avondale",
     description:
       "Floating sound bath in Avondale with City of Avondale Parks & Recreation. A West Valley night of live sound healing on the water. Register with the city.",
@@ -242,7 +243,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
 
   // --- Sedona --------------------------------------------------------------
   "floating-soundbath-sedona": {
-    title: "Floating Sound Bath at Sedona Community Pool",
+    title: "Floating Sound Bath in Sedona – Community Pool",
     h1: "Floating Sound Bath at Sedona Community Pool",
     description:
       "Floating sound bath at Sedona Community Pool, with red rock views as the sun goes down. Float while live musicians play. Booked via the City of Sedona.",
@@ -263,7 +264,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
     title: "Lazy River Water Aerobics & Paddleboard Yoga, Mesa",
     h1: "Lazy River Water Aerobics & Paddleboard Yoga at Mesa Aquatics Complex",
     description:
-      "Lazy river water aerobics, pool pilates and paddleboard yoga at the Mesa Aquatics Complex. A 90-minute, high-energy water workout that's easy on the joints.",
+      "Lazy river water aerobics, pool pilates and paddleboard yoga at the Mesa Aquatics Complex. A 90-minute water workout that's easy on the joints.",
     intro:
       "This is the high-energy cousin of our floating sound bath: 90 minutes of water aerobics, pool pilates, floating yoga and surf fitness at the Mesa Aquatics Complex. The water takes the pressure off your joints, which we think is only fair. A fun one to drag a friend to.",
   },
@@ -271,7 +272,7 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
     title: "Salt River Paddleboarding Outing near Mesa, Arizona",
     h1: "Salt River Paddleboarding Outing",
     description:
-      "Paddleboard the lower Salt River near Mesa: saguaros, cottonwoods and wild horses on calm desert water. About 2.5 hours, boards included, all levels welcome.",
+      "Paddleboard the lower Salt River near Mesa: saguaros, cottonwoods and wild horses on desert water. About 2.5 hours, boards included, all levels welcome.",
     intro:
       "Leave the city behind for a paddleboard float down the lower Salt River, past saguaros, cottonwoods and, if they're feeling social, the wild horses. We carpool from northeast Mesa and float downstream for about two and a half hours, and you're welcome to stay seated the whole way. Our golden retriever comes too, so you'll have at least one very good friend on the water.",
   },
@@ -317,14 +318,27 @@ function trimTo(s: string, max: number): string {
 
 /** SEO for a location page — the curated entry, or a unique templated fallback. */
 export function locationSeoFor(v: SeoInput): LocationSeo {
-  const curated = LOCATION_SEO[v.slug];
-  if (curated) return curated;
+  const seo = LOCATION_SEO[v.slug] ?? templatedSeo(v);
+  return { ...seo, h1: withCity(seo.h1, v.city) };
+}
+
+/** Unique fallback for a venue with no curated entry yet (e.g. auto-surfaced). */
+function templatedSeo(v: SeoInput): LocationSeo {
   const at = v.venue ? ` at ${v.venue}` : "";
+  const isSoundBath = /sound bath/i.test(v.title);
   return {
-    title: `${v.title}${at}, ${v.city}`,
+    title:
+      isSoundBath && v.venue
+        ? `Floating Sound Bath in ${v.city} – ${v.venue}`
+        : `${v.title}${at}, ${v.city}`,
     h1: `${v.title}${at}`,
-    description: trimTo(`${v.title}${at} in ${v.city}, Arizona. ${v.blurb}`, 160),
+    description: trimTo(`${v.title}${at} in ${v.city}, Arizona. ${v.blurb}`, 154),
   };
+}
+
+/** Every H1 names the city: "… at Revel Surf Park" → "… at Revel Surf Park in Mesa". */
+function withCity(h1: string, city: string): string {
+  return h1.toLowerCase().includes(city.toLowerCase()) ? h1 : `${h1} in ${city}`;
 }
 
 /** Descriptive alt text for a venue photo (finder cards, grids, page hero). */

@@ -130,7 +130,7 @@ export default function LocationsIndex() {
   return (
     <main className="container py-16">
       <Seo
-        title="Floating Sound Bath Locations in Phoenix, Scottsdale & Mesa"
+        title="Floating Sound Baths in Phoenix, Scottsdale, Mesa & Tempe | Desert Paddleboards"
         description="Every floating sound bath location in Arizona: resort, rooftop and city pools in Phoenix, Scottsdale, Mesa, Tempe, Chandler, Gilbert and Sedona."
       />
       <JsonLd
