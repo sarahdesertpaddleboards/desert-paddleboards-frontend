@@ -6,6 +6,7 @@ import FareHarborButton, { useFareHarborEmbed } from "@/components/FareHarborBut
 import { breadcrumbLd, graph } from "@/lib/jsonld";
 import { isUpcoming } from "@/lib/phoenix-date";
 import { SITE_URL } from "@/data/site";
+import { fareHarborBookUrl } from "@/data/locations";
 
 /**
  * /santa-paddle — our free December community paddle on Tempe Town Lake.
@@ -79,12 +80,14 @@ export default function SantaPaddle() {
           addressCountry: "US",
         },
       },
-      organizer: { "@type": "Organization", name: "Desert Paddleboards", url: SITE_URL },
+      url: `${SITE_URL}/santa-paddle`,
+      organizer: { "@id": `${SITE_URL}/#organization` },
       offers: {
         "@type": "Offer",
-        price: 0,
+        price: "0",
         priceCurrency: "USD",
-        url: `${SITE_URL}/santa-paddle`,
+        // Untagged: clicks on this URL come from Google, not our pages.
+        url: fareHarborBookUrl(SANTA_ITEM_ID),
         availability: "https://schema.org/InStock",
       },
     }] : []),

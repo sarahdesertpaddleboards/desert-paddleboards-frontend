@@ -24,10 +24,7 @@ export function organizationLd() {
     email: business.email,
     telephone: business.telephone,
     priceRange: business.priceRange,
-    areaServed: [
-      ...business.areaServed.map((name) => ({ "@type": "City", name })),
-      { "@type": "State", name: "Arizona" },
-    ],
+    areaServed: business.coreCities.map((name) => ({ "@type": "City", name })),
     knowsAbout: ["Floating sound bath", "Sound bath", "Sound healing", "Paddleboard yoga"],
     sameAs: business.sameAs,
   };
@@ -133,6 +130,83 @@ export function fareHarborEventsLd({ itemId, limit }: { itemId?: number; limit?:
     .sort((a, b) => a.startAt.localeCompare(b.startAt))
     .slice(0, limit)
     .map((s) => eventLd(byId.get(s.itemId)!, s));
+}
+
+/**
+ * Split a one-line address ("22343 E Ryan Rd, Queen Creek, AZ 85142") into
+ * schema.org PostalAddress parts. The street is the segment just before the
+ * city, which skips a leading place name ("Tempe Town Lake Boat Marina (north
+ * shore), 550 Tempe Town Lake, Tempe, AZ 85281").
+ */
+export function postalAddressLd(address: string | undefined, city: string, state: string) {
+  const parts = (address ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const cityAt = parts.findIndex((p) => p.toLowerCase() === city.toLowerCase());
+  const street = cityAt > 0 ? parts[cityAt - 1] : parts.length > 0 && /^\d/.test(parts[0]) ? parts[0] : "";
+  const zip = (address ?? "").match(/\b(\d{5})(?:-\d{4})?\s*$/)?.[1];
+  return {
+    "@type": "PostalAddress",
+    ...(street ? { streetAddress: street } : {}),
+    addressLocality: city,
+    addressRegion: state,
+    ...(zip ? { postalCode: zip } : {}),
+    addressCountry: "US",
+  };
+}
+
+export interface DatedClassInput {
+  slug: string;
+  title: string;
+  venue: string;
+  city: string;
+  state: string;
+  address?: string;
+  description: string;
+  /** Site-relative or absolute. */
+  image: string;
+  isFree: boolean;
+  /** Per-person price in USD, if known. */
+  price?: number;
+  /** Where to book: the FareHarbor link, or the city's registration page. */
+  offerUrl: string;
+  sessions: { startAt: string; endAt?: string; bookingUrl?: string }[];
+}
+
+/**
+ * One Event per upcoming date of a city-run class or featured event
+ * (city-classes.json). Callers pass only the dates still on the schedule.
+ */
+export function datedClassEventsLd(c: DatedClassInput) {
+  return c.sessions.map((s) => ({
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `${c.title} at ${c.venue} — ${c.city}`,
+    description: c.description,
+    url: `${SITE_URL}/locations/${c.slug}`,
+    startDate: s.startAt,
+    ...(s.endAt ? { endDate: s.endAt } : {}),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...(c.isFree ? { isAccessibleForFree: true } : {}),
+    location: {
+      "@type": "Place",
+      name: c.venue,
+      address: postalAddressLd(c.address, c.city, c.state),
+    },
+    image: [c.image.startsWith("http") ? c.image : `${SITE_URL}${c.image}`],
+    organizer: { "@id": ORG_ID },
+    offers: {
+      "@type": "Offer",
+      url: s.bookingUrl ?? c.offerUrl,
+      availability: "https://schema.org/InStock",
+      // A free event must state price 0 explicitly to qualify for Google's
+      // free-event rich results.
+      ...(c.isFree
+        ? { price: "0", priceCurrency: "USD" }
+        : typeof c.price === "number"
+          ? { price: c.price.toFixed(2), priceCurrency: "USD" }
+          : {}),
+    },
+  }));
 }
 
 /** FAQPage — enables rich Q&A results in search. */

@@ -22,17 +22,13 @@ import VolunteerSignup from "@/components/VolunteerSignup";
 import Seo from "@/components/Seo";
 import NotFound from "@/pages/NotFound";
 import JsonLd from "@/components/JsonLd";
-import { breadcrumbLd, fareHarborEventsLd, graph } from "@/lib/jsonld";
+import { breadcrumbLd, datedClassEventsLd, fareHarborEventsLd, graph } from "@/lib/jsonld";
 import { fmtDateHeader, fmtTime, isUpcoming, useUpcomingSessions } from "@/lib/sessions";
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
 
 const CITY_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
-
-function absoluteImage(src: string): string {
-  return src.startsWith("http") ? src : `${SITE_URL}${src}`;
-}
 
 export default function LocationDetail() {
   const params = useParams();
@@ -81,9 +77,7 @@ export default function LocationDetail() {
         bookingUrl: city!.bookingUrl,
         bookingLabel: city!.bookingLabel,
         note: city!.note,
-        sessions: city!.sessions
-          .filter((s) => isUpcoming(s.startAt))
-          .slice(0, 8),
+        sessions: city!.sessions.filter((s) => isUpcoming(s.startAt)),
       };
 
   // Booking flips to FareHarbor whenever an item id exists — a real FareHarbor
@@ -133,52 +127,16 @@ export default function LocationDetail() {
   const seo = locationSeoFor(view);
   const nearby = nearbySoundBaths(view.slug);
 
-  // Structured data (Event markup) — from the build-time FareHarbor feed for
-  // venues, or the static city-class dates for city classes.
-  const fhEvents = exp ? fareHarborEventsLd({ itemId: exp.itemId, limit: 6 }) : [];
-  const cityEventOfferUrl = view.isCity
-    ? (view.bookingUrl ?? (fhItemId ? fareHarborBookUrl(fhItemId) : SITE_URL))
-    : SITE_URL;
-  const cityEvents =
-    view.isCity && view.sessions.length > 0
-      ? view.sessions.map((s) => ({
-          "@context": "https://schema.org",
-          "@type": "Event",
-          name: `${view.title} at ${view.venue} — ${view.city}`,
-          description: view.blurb,
-          startDate: s.startAt,
-          eventStatus: "https://schema.org/EventScheduled",
-          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-          ...(s.endAt ? { endDate: s.endAt } : {}),
-          location: {
-            "@type": "Place",
-            name: view.venue,
-            address: {
-              "@type": "PostalAddress",
-              // Full street line when we have one — Google needs it to place the
-              // event in local "things to do" results.
-              ...(view.address ? { streetAddress: view.address } : {}),
-              addressLocality: view.city,
-              addressRegion: view.state,
-              addressCountry: "US",
-            },
-          },
-          image: [absoluteImage(view.image)],
-          organizer: { "@id": `${SITE_URL}/#organization` },
-          offers: {
-            "@type": "Offer",
-            url: s.bookingUrl ?? cityEventOfferUrl,
-            availability: "https://schema.org/InStock",
-            // A free event must state price 0 explicitly to qualify for
-            // Google's free-event rich results.
-            ...(view.isFree
-              ? { price: "0", priceCurrency: "USD", validFrom: new Date().toISOString().slice(0, 10) }
-              : typeof view.price === "number"
-                ? { price: view.price.toFixed(2), priceCurrency: "USD" }
-                : {}),
-          },
-        }))
-      : [];
+  // Structured data: one Event per upcoming date — from the build-time
+  // FareHarbor feed for venues, or the static dates for city classes.
+  const fhEvents = exp ? fareHarborEventsLd({ itemId: exp.itemId }) : [];
+  const cityEvents = view.isCity
+    ? datedClassEventsLd({
+        ...view,
+        description: view.blurb,
+        offerUrl: view.bookingUrl ?? (fhItemId ? fareHarborBookUrl(fhItemId) : `${SITE_URL}/locations/${view.slug}`),
+      })
+    : [];
 
   const structuredData = graph([
     breadcrumbLd([
@@ -300,7 +258,7 @@ export default function LocationDetail() {
             <div className="space-y-3">
               <h2 className="text-xl font-bold">Upcoming dates</h2>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
-                {view.sessions.map((s, i) => (
+                {view.sessions.slice(0, 8).map((s, i) => (
                   <li
                     key={i}
                     className="flex items-center justify-between gap-3 bg-card px-4 py-3"
