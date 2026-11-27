@@ -14,6 +14,7 @@
  * Lines marked TODO(Sarah) are unconfirmed and need a review before launch.
  */
 import type { FaqItem } from "./sound-bath-faq";
+import { ARRIVAL, NO_SWIMMING, WHAT_IT_IS, WHAT_TO_BRING } from "./visit-info";
 
 export interface CityPage {
   /** Route path, no leading slash. */
@@ -30,19 +31,6 @@ export interface CityPage {
   sections: { heading: string; paragraphs: string[] }[];
   faq: FaqItem[];
 }
-
-// Shared copy — the same facts as the main FAQ (src/data/sound-bath-faq.ts).
-const WHAT_IT_IS =
-  "A floating sound bath is a sound bath on the water. You lie back on an extra-wide paddleboard in a pool (we call it a floating water bed, and we're sticking with it) while live musicians play crystal singing bowls, gongs, chimes, flute and more. The session runs about 55 minutes: a guided meditation to help you settle in, then live sound, then a few gentle stretches to wake you back up. You don't paddle, you don't stand up, and nobody asks you to do anything except lie there.";
-
-const NO_SWIMMING =
-  "No experience is needed, whether that's meditation, yoga or paddleboarding. You lie down the whole time on a very stable board, and plenty of guests stay almost completely dry. Basic swimming ability is recommended but not required, life vests are available on request, and our instructors are trained in water safety and always nearby.";
-
-const WHAT_TO_BRING =
-  "Wear whatever you're comfortable lying down in: a swimsuit works, and so do quick-drying workout or yoga clothes. Bring a towel, a water bottle and a layer for evening sessions. We bring the floating water beds, a blanket and lavender eye mask for every guest, and all the instruments. Phones and jewelry are happiest left at home or in the car.";
-
-const ARRIVAL =
-  "Plan to arrive 10–15 minutes early to check in and get comfortable. Your confirmation email has the exact meeting spot for your venue, and if you have trouble finding us, call the number in that email.";
 
 const FAQ_SWIM: FaqItem = {
   question: "Do I need to know how to swim?",

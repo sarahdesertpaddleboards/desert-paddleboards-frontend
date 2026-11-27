@@ -19,6 +19,7 @@ import {
 } from "@/data/location-seo";
 import FareHarborButton from "@/components/FareHarborButton";
 import VolunteerSignup from "@/components/VolunteerSignup";
+import VisitInfo from "@/components/VisitInfo";
 import Seo from "@/components/Seo";
 import NotFound from "@/pages/NotFound";
 import JsonLd from "@/components/JsonLd";
@@ -30,6 +31,15 @@ import { SITE_URL } from "@/data/site";
 import { cityPageFor } from "@/data/city-pages";
 
 const CITY_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
+
+/**
+ * A sound bath page whose own copy (intro + long description or blurb) is
+ * under this many words also gets the shared What to expect / What to bring /
+ * Arrival sections, so no location page is thin.
+ */
+const THIN_PAGE_WORDS = 300;
+
+const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 export default function LocationDetail() {
   const params = useParams();
@@ -122,6 +132,7 @@ export default function LocationDetail() {
   const showDirections = dest ? hasRoutableLocation(dest) : false;
 
   const longDescription = locationContent[view.slug];
+  const isSoundBath = exp ? exp.kind === "soundbath" : /sound bath/i.test(view.title);
 
   // Title / H1 / meta description / intro — curated per page in
   // src/data/location-seo.ts, with a unique templated fallback for new venues.
@@ -134,6 +145,8 @@ export default function LocationDetail() {
     ...cityClasses.filter((c) => nextCitySessionIso(c)).map((c) => c.slug),
   ]);
   const nearby = nearbySoundBaths(view.slug, scheduledSlugs);
+  const isThin =
+    isSoundBath && wordCount(`${seo.intro ?? ""} ${longDescription ?? view.blurb}`) < THIN_PAGE_WORDS;
   const cityPage = cityPageFor(view.city);
 
   // Structured data: one Event per upcoming date — from the build-time
@@ -214,6 +227,8 @@ export default function LocationDetail() {
               {view.blurb}
             </p>
           )}
+
+          {isThin ? <VisitInfo venue={view.venue} /> : null}
 
           {/* Upcoming dates for FareHarbor venues — live feed (seeded from the
               build-time snapshot, so they're in the prerendered HTML too). */}
