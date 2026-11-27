@@ -160,9 +160,9 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
     title: "Floating Sound Bath in Mesa – Skyline Pool",
     h1: "Sunset Floating Sound Bath at Skyline Pool",
     description:
-      "Sunset floating sound bath at Skyline Aquatic Center in Mesa, with Superstition Mountain views. The TikTok-famous Floating Nap™ with live sound bath music.",
+      "Sunset floating sound bath at Skyline Pool in Mesa, with Superstition Mountain views. The TikTok-famous Floating Nap™ with live sound bath music.",
     intro:
-      "Skyline Aquatic Center in east Mesa is where the Floating Nap™ went viral on TikTok, and the Superstition Mountains still steal the show at sunset. It's a city pool, so the price is friendly and the vibe is pure community night: neighbors, first-timers and a few people who swear they didn't fall asleep.",
+      "Skyline Pool in east Mesa is where the Floating Nap™ went viral on TikTok, and the Superstition Mountains still steal the show at sunset. It's a city pool, so the price is friendly and the vibe is pure community night: neighbors, first-timers and a few people who swear they didn't fall asleep.",
   },
   "mulberry-community-floating-sound-bath-mesa": {
     title: "Floating Sound Bath in Mesa – Mulberry",
@@ -405,11 +405,19 @@ function milesBetween(a: { lat: number; lng: number }, b: { lat: number; lng: nu
   return 3958.8 * 2 * Math.asin(Math.sqrt(h));
 }
 
-/** The `n` closest OTHER floating sound bath pages to this one. */
-export function nearbySoundBaths(slug: string, n = 3): { slug: string; label: string }[] {
+/**
+ * The `n` closest OTHER floating sound bath pages to this one, counting only
+ * pages in `scheduled` (slugs with upcoming dates), so the links never lead
+ * to a venue with nothing to book.
+ */
+export function nearbySoundBaths(
+  slug: string,
+  scheduled: ReadonlySet<string>,
+  n = 3,
+): { slug: string; label: string }[] {
   const here = PLACES.find((p) => p.slug === slug);
   if (!here) return [];
-  return PLACES.filter((p) => p.isSoundBath && p.slug !== slug)
+  return PLACES.filter((p) => p.isSoundBath && p.slug !== slug && scheduled.has(p.slug))
     .map((p) => ({ p, d: milesBetween(here, p) }))
     .sort((a, b) => a.d - b.d)
     .slice(0, n)

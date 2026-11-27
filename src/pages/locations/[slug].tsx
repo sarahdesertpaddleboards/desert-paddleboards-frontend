@@ -2,8 +2,8 @@ import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { QRCodeSVG } from "qrcode.react";
 import { MapPin, Navigation } from "lucide-react";
-import { getExperienceBySlug, fareHarborBookUrl, fromPriceLabel } from "@/data/locations";
-import { getCityClassBySlug } from "@/data/city-classes";
+import { experiences, getExperienceBySlug, fareHarborBookUrl, fromPriceLabel } from "@/data/locations";
+import { cityClasses, getCityClassBySlug, nextCitySessionIso } from "@/data/city-classes";
 import {
   directionsUrl,
   hasRoutableLocation,
@@ -125,7 +125,14 @@ export default function LocationDetail() {
   // Title / H1 / meta description / intro — curated per page in
   // src/data/location-seo.ts, with a unique templated fallback for new venues.
   const seo = locationSeoFor(view);
-  const nearby = nearbySoundBaths(view.slug);
+  // Slugs with upcoming dates (FareHarbor feed + city classes) — the nearby
+  // links only point at venues someone can actually book.
+  const scheduledItems = new Set(upcomingSessions.map((s) => s.itemId));
+  const scheduledSlugs = new Set([
+    ...experiences.filter((e) => scheduledItems.has(e.itemId)).map((e) => e.slug),
+    ...cityClasses.filter((c) => nextCitySessionIso(c)).map((c) => c.slug),
+  ]);
+  const nearby = nearbySoundBaths(view.slug, scheduledSlugs);
 
   // Structured data: one Event per upcoming date — from the build-time
   // FareHarbor feed for venues, or the static dates for city classes.

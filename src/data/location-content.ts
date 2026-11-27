@@ -165,7 +165,7 @@ Float beneath the open sky in Revel's crystal-clear lagoon while enjoying breath
 - Blanket and lavender eye mask
 - Guided breathwork and meditation
 - Live sound healing performance
-- Beach class access included with your ticket
+- Beach access included with your ticket
 
 **Make a night of it:**
 
@@ -284,7 +284,7 @@ No experience is necessary. Simply lay back, float, and let the sounds carry you
   "sunset-floating-sound-bath-skyline-pool-mesa": `
 **Think of it as a floating nap with live music.**
 
-Join us at Skyline Aquatic Center for a one-of-a-kind meditative concert on the water, set against beautiful views of the Superstition Mountains. Relax on a literal water bed while local musicians and sound practitioners guide you through breathwork, meditation, and an immersive sound experience.
+Join us at Skyline Pool for a one-of-a-kind meditative concert on the water, set against beautiful views of the Superstition Mountains. Relax on a literal water bed while local musicians and sound practitioners guide you through breathwork, meditation, and an immersive sound experience.
 
 Featuring instruments such as crystal singing bowls, gongs, chimes, flutes, drums, and more, this experience is designed to help you slow down, unplug, and leave feeling refreshed.
 

@@ -74,10 +74,10 @@ export default function GoogleReviews({
           <div className="flex items-center justify-center gap-3">
             <span className="text-2xl font-bold text-foreground">
               {data.rating.toFixed(1)}
-            </span>
-            <Stars value={data.rating} />
+            </span>{" "}
+            <Stars value={data.rating} />{" "}
             <span className="text-sm text-muted-foreground">
-              {data.userRatingCount} Google reviews
+              ({data.userRatingCount} Google reviews)
             </span>
           </div>
         </div>
