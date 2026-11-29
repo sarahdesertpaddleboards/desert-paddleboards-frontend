@@ -32,6 +32,7 @@ import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import NotFound from "./pages/NotFound";
 
+import RouteError from "./components/RouteError";
 import StaffLayout from "./staff/StaffLayout";
 import StaffHome from "./staff/pages/Home";
 import StaffLogin from "./staff/pages/Login";
@@ -55,6 +56,7 @@ export const routes: RouteRecord[] = [
   {
     path: "/",
     element: <Layout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
       { path: "locations", element: <LocationsIndex /> },
@@ -123,6 +125,7 @@ export const routes: RouteRecord[] = [
   {
     path: "/staff",
     element: <StaffLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <StaffHome /> },
       { path: "login", element: <StaffLogin /> },
