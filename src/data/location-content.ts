@@ -14,7 +14,7 @@ export const locationContent: Record<string, string> = {
   "witches-regatta-tempe-town-lake": `
 The **Witches Regatta** is our most bewitching event of the year — an annual Halloween paddleboard gathering that haunts Tempe Town Lake every October. Wear your best witch or warlock cloak, trade your broom for a paddle, and float the lake as a coven while crowds gather on the banks to watch.
 
-**Saturday, October 24, 2026 · 4:00 PM — Tempe Town Lake, Tempe.**
+**Back in October 2027 · date coming soon — Tempe Town Lake, Tempe.**
 
 Since 2017, witches and warlocks have cast their spell flying east and then west around the reclaimed waters of this urban lake. It's free and open to anyone. Sign up through the booking button — choose **"just notifications"** to join for free, or add a board rental if you need one — so we can let you know if the weather moves anything. Every board on the lake, including rentals, needs a $10 [City of Tempe boat permit](https://anc.apm.activecommunities.com/tempeopportunities/membership/search/detail/242?onlineSiteId=0&locale=en-US).
 
