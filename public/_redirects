@@ -42,6 +42,8 @@
 # item link survives time changes and new dates. 302 so the target can change.
 /mountainbridge   https://fareharbor.com/embeds/book/desertpaddleboards/items/722107/?full-items=yes 302
 /mountain-bridge  https://fareharbor.com/embeds/book/desertpaddleboards/items/722107/?full-items=yes 302
+/pebblecreek      https://fareharbor.com/embeds/book/desertpaddleboards/items/692276/?full-items=yes 302
+/pebble-creek     https://fareharbor.com/embeds/book/desertpaddleboards/items/692276/?full-items=yes 302
 
 # --- Retired ----------------------------------------------------------------
 /sarah-for-us-senate          /                 301
