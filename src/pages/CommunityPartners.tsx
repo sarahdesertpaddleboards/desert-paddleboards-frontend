@@ -37,7 +37,7 @@ const perfectFor = [
 
 const included = [
   "Two live musicians — a meditative concert, not a recording",
-  "Floating boards for everyone, set up and ready",
+  "Floating waterbeds for everyone, set up and ready",
   "Lavender eye masks",
   "In-water assistants helping guests on and off the boards",
   "Full setup and teardown — we handle everything",
