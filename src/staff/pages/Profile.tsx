@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError, PAYOUT_HANDLE_HINT, PAYOUT_METHOD_LABELS, staffApi, type PayoutMethod, type Skill } from "../api";
 import { ROLE_GUIDE, SKILLS, SKILL_HINTS, SKILL_LABELS } from "../roles";
 import { useStaff } from "../StaffContext";
+import SmsConsentText, { SMS_CONSENT_TITLE } from "../components/SmsConsentText";
 
 export default function StaffProfile() {
   const { staff, setStaff } = useStaff();
@@ -125,18 +126,9 @@ export default function StaffProfile() {
                   onChange={(e) => setSmsOptIn(e.target.checked)}
                 />
                 <span>
-                  <span className="font-medium">Text me shift updates</span>
+                  <span className="font-medium">{SMS_CONSENT_TITLE}</span>
                   <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                    I agree to get automated texts from Desert Paddleboards at this number about my shifts: confirmations,
-                    changes, reminders and pay. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out,
-                    HELP for help. Agreeing isn't a condition of working with us.{" "}
-                    <Link to="/sms-terms" className="text-brand underline" target="_blank">
-                      Text terms
-                    </Link>{" "}
-                    ·{" "}
-                    <Link to="/privacy" className="text-brand underline" target="_blank">
-                      Privacy
-                    </Link>
+                    <SmsConsentText />
                   </span>
                 </span>
               </label>
