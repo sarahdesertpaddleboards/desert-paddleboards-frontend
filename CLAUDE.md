@@ -83,6 +83,56 @@ happen on FareHarbor**, merch checkout on **Stripe**.
 - **Local dev shows only city classes** on the calendar (the FareHarbor feed is
   a deployed Cloudflare Function) — that's expected, not a bug.
 
+## Day-to-day operations: staffing, FareHarbor, emails
+Sarah uses Claude for business ops, not just code. These rules come from real
+mistakes. Follow them before answering.
+
+**Staff tool (who's working)**
+- **Live data = D1 `dpb-staff`** (id `7801177c-5e8f-4679-b0dd-319df6027cfe`).
+  `dpb-staff-preview` is a stale copy from before go-live. **Never** use it
+  for rosters, lists or edits. Or call the admin API from Sarah's logged-in
+  tab on `desertpaddleboards.com/staff`.
+- Pull a fresh roster every time you give Sarah a list. If she says someone is
+  on a shift and your data disagrees, re-check the source. Don't argue from
+  stale data.
+- Confirming someone emails them, and their pay locks. To change pay:
+  `decline {notify:false}`, then `confirm` again at the new pay (that sends a
+  fresh confirmation). Never guess a pay amount. Ask.
+- Editing a shift (PATCH) sends no email.
+- **Texting (Twilio) isn't working.** All staff notices go by email.
+
+**FareHarbor**
+- Real headcounts come from the dashboard manifest API, called from Sarah's
+  logged-in FareHarbor tab:
+  `/api/v1/companies/desertpaddleboards/manifest/availabilities/date/YYYY-MM-DD/`.
+  Use `customer_count` and `capacity`. Add `show_empty_tables=yes` to see
+  sessions with 0 booked.
+- The public calendar's `approximate_available_capacity` (our feed's
+  `spotsLeft`) reads **0 for everything**, so ignore it. Real open spots are
+  `bookable_capacity` on `/items/<id>/availabilities/<pk>/`.
+- **Discount codes:** the API's `status` field says "inactive" even for active
+  codes. Check **Settings → Discount Codes** in the dashboard for real status.
+  Also check each code's item list covers the events being promoted. For
+  example, FLOAT5, the website sign-up code, doesn't include Camelback.
+- Sarah's Chrome is signed in to FareHarbor, so booking pages show "Please log
+  out". To test what a customer sees, use a signed-out browser. Never log her
+  out, and never complete a booking.
+
+**Checking links (website, Facebook, Flodesk emails)**
+- A link that loads isn't enough. Check that **each button goes where its
+  label says**. In the Dec 1, 2026 email, "BOOK MONDAY AT REVEL" went to the
+  Hotel Solaya page.
+- Flodesk: sent emails have a public view at
+  `view.flodesk.com/emails/<id>` (Emails → card ⋯ → View in browser). Pull
+  every `href`, test each, and match it to the text and event next to it.
+- Check that promo codes in the copy exist, are active, give the discount the
+  copy promises, and cover every event mentioned.
+
+**Accuracy**
+- If a result looks surprising (every code off, zero spots everywhere, someone
+  missing from a shift), confirm it in the real dashboard or UI **before**
+  telling Sarah. Say "I haven't verified" rather than state a guess as fact.
+
 ## Working style
 - After edits: build to verify, then commit + push to `main` to deploy.
 - If unsure about a live account/secret/state, ask rather than guess.
