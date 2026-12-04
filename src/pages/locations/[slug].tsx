@@ -188,7 +188,13 @@ export default function LocationDetail() {
 
   return (
     <main>
-      <Seo title={seoTitle(seo.title)} description={seo.description} image={view.image} />
+      <Seo
+        title={seoTitle(seo.title)}
+        description={seo.description}
+        image={view.image}
+        // The Santa Paddle event page is the main one; this venue page duplicates it.
+        canonicalPath={city?.id === "santa-paddle" ? "/santa-paddle" : undefined}
+      />
       <JsonLd data={structuredData} />
 
       {/* Hero */}
@@ -339,6 +345,17 @@ export default function LocationDetail() {
               </Link>
               <VolunteerSignup />
             </>
+          ) : null}
+
+          {/* Santa Paddle: the full event page (FAQ, permit, rentals, RSVP) is /santa-paddle. */}
+          {city?.id === "santa-paddle" ? (
+            <Link
+              to="/santa-paddle"
+              className="block rounded-2xl bg-brand-dark p-6 text-white hover:bg-brand-dark/90"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80">Santa Paddle 2026</p>
+              <p className="mt-1 text-xl italic">Full details, what to bring and free RSVP →</p>
+            </Link>
           ) : null}
 
           {/* Internal links: the closest other floating sound baths + the FAQ. */}

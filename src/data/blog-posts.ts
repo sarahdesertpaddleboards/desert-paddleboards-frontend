@@ -31,6 +31,84 @@ export interface BlogPost {
 
 const posts: BlogPost[] = [
   {
+    slug: "santa-paddle",
+    title: "Santa Paddle 2026: Santas on Paddleboards on Tempe Town Lake",
+    date: "2026-12-03",
+    seoTitle: "Santa Paddle 2026 | Free Christmas Paddleboard Event, Tempe AZ",
+    seoDescription:
+      "Santas, elves and dogs in antlers paddle Tempe Town Lake every December since 2021. Free to join, Sat Dec 12, 2026. Permit, rentals, dogs, parking.",
+    excerpt:
+      "Every December since 2021, about 50 Santas, elves and dogs in antlers paddle Tempe Town Lake. Free to join, Saturday December 12, 2026.",
+    image: "/santa-paddle/santas-under-bridge.jpg",
+    imageAlt:
+      "Paddlers dressed as Santa on paddleboards under the Mill Avenue bridge during the free Santa Paddle on Tempe Town Lake in Tempe, Arizona",
+    body: `**Sat, Dec 12 · arrive 9:30 AM, launch 10 AM · Tempe Town Lake Marina, Tempe**
+**Free to join. Bring a board or rent one from us for $40.**
+
+Arizona doesn't get snow. Arizona gets this.
+
+Back in 2021, a handful of us put on Santa suits, got on paddleboards, and floated across a lake in the middle of the desert. It has happened every December since. These days it's about 50 Santas, elves and reindeer, plus a pug in a red tutu who has been to more Santa Paddles than most of the people. Nobody can fully explain why it works. It just does.
+
+![Sarah in a Santa dress on her paddleboard with her golden retriever in a Santa suit on Tempe Town Lake](/santa-paddle/sarah-and-dog-santa.webp)
+
+## What it actually is
+
+A slow, social group paddle around Tempe Town Lake, in costume, on paddleboards and kayaks. We meet on the hill by Tempe Town Lake Marina on the north side of the lake, launch together at 10, paddle under the Mill Avenue bridge, and drift back by about noon. It's not a race. There's no prize. There is a lot of tinsel getting wet.
+
+It's the smaller, cozier sibling of our [Witches Regatta](/blog/witches-regatta), and one of the few Christmas events in the Phoenix area that isn't at a mall, doesn't need a ticket, and puts you on the water in December.
+
+## The details
+
+**When:** Saturday, December 12, 2026. Arrive at 9:30 AM; we launch at 10:00 AM and are back by about noon.
+**Where:** Tempe Town Lake Marina, 550 E. Tempe Town Lake, Tempe, AZ 85281, on the north side of the lake. Park at the marina.
+**Cost:** Free to join. The City of Tempe's $10 lake permit is the only cost, and you can buy it by scanning the QR code at the lake.
+**Who:** Anyone. All ages, all abilities. You don't need to be a good paddleboarder. You can kneel or sit the whole way.
+
+## What to bring
+
+**A board, kayak or canoe, and a paddle.** No board? Rent one from us for $40: text 602.456.0884.
+
+**A Coast Guard-approved life jacket.** Required for every paddler. Anyone 12 or under wears theirs the whole time.
+
+**A Tempe Town Lake permit.** Every board and kayak on the lake needs one, rentals included: $10 for a day pass. Scan the QR code at the lake, or [buy it online from the City of Tempe](https://anc.apm.activecommunities.com/tempeopportunities/membership/search/detail/242?onlineSiteId=0&locale=en-US), ideally before forty Santas start launching around you.
+
+**A costume.** Santa, elf, reindeer, Mrs. Claus, a very large bow. The sillier the better.
+
+**Your dog, on a leash, ideally in antlers.** A dog life jacket is recommended if they're riding the board.
+
+## Bringing your dog
+
+Dogs are a big part of Santa Paddle. Most ride on the front of a board; some ride a giant floating board with five of their friends; one golden retriever decided last year that swimming over to visit the pugs was a better plan. (Swimming isn't allowed for people, so leave that to the dogs.) Bring treats. Getting a pug onto a paddleboard is a three-step process, and all three steps are treats.
+
+![A golden retriever in tinsel and a Santa vest riding a paddleboard at the Santa Paddle on Tempe Town Lake](/santa-paddle/dog-in-tinsel.webp)
+
+## Just want to watch?
+
+Come anyway. The hill by Tempe Town Lake Marina is the best view of the 10 AM launch.
+
+## A few lake rules
+
+Swimming isn't allowed in Tempe Town Lake, so plan to stay on your board. Paddle counter-clockwise, keep it wakeless, and give other boats room. The rules are the City's, not ours.
+
+## RSVP free
+
+It's free and takes a minute. It helps us plan, and it's how we let you know if the weather changes anything.
+
+**[RSVP for the Santa Paddle →](/santa-paddle)**
+
+Questions: sarah@desertpaddleboards.com or 602.456.0884.
+
+## If you liked this, you'll like October
+
+Santa Paddle's spooky older sibling is the [Witches Regatta](/blog/witches-regatta): same lake, pointy hats instead of beards, every October since 2017.
+
+## The rest of the year
+
+Most of what we do is the opposite of a costume paddle. Desert Paddleboards runs floating sound baths across the Phoenix area: you lie back on a floating water bed (fine, an extra-wide paddleboard) in a heated pool while live musicians play crystal bowls, gongs and flute. They're at places like Aji Spa at the Sheraton Grand at Wild Horse Pass in Chandler, Revel Surf in Mesa, and The Spa at Camelback Inn and Hilton Scottsdale Resort & Villas in Scottsdale, and new dates are added all the time. Gift certificates work for any date.
+
+[See the schedule →](/calendar)`,
+  },
+  {
     slug: "simple-ways-to-lower-cortisol-this-summer",
     title: "Simple Ways to Lower Cortisol This Summer",
     date: "2026-05-27",

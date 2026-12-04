@@ -29,6 +29,11 @@ interface SeoProps {
    * unknown URL and has no address of its own to point at.
    */
   canonical?: boolean;
+  /**
+   * Point canonical + og:url at a different page (site-relative, e.g.
+   * "/santa-paddle") when this page duplicates a main one.
+   */
+  canonicalPath?: string;
 }
 
 function absoluteImage(image?: string): string {
@@ -44,9 +49,11 @@ export default function Seo({
   type = "website",
   noindex = false,
   canonical = true,
+  canonicalPath,
 }: SeoProps) {
   const { pathname } = useLocation();
-  const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  const current = canonicalPath ?? pathname;
+  const path = current === "/" ? "/" : current.replace(/\/+$/, "");
   const url = `${SITE_URL}${path}`;
   const img = absoluteImage(image);
 

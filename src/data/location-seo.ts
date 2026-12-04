@@ -292,12 +292,12 @@ export const LOCATION_SEO: Record<string, LocationSeo> = {
       "No board, no problem. This bundle gets you an inflatable paddleboard rental plus a Witches Regatta t-shirt, so you can join the coven on Tempe Town Lake in style. Spots are limited, and you'll still need a $10 City of Tempe boat permit for the rental board.",
   },
   "santa-paddle-tempe-town-lake": {
-    title: "Santa Paddle: Free Holiday Paddle on Tempe Town Lake",
+    title: "Santa Paddle: Free Christmas Paddle on Tempe Town Lake",
     h1: "Santa Paddle on Tempe Town Lake",
     description:
-      "The Santa Paddle: our free holiday paddleboard and kayak meetup on Tempe Town Lake. Costumes encouraged, dogs in antlers welcome. Bring your own board.",
+      "Santa Paddle: our free Christmas paddle on Tempe Town Lake, Sat Dec 12. Arrive 9:30, launch 10 am. Costumes encouraged, dogs in antlers welcome.",
     intro:
-      "Santas, elves, reindeer and the occasional dog in antlers take over Tempe Town Lake for our free holiday paddle. Bring your own board or kayak, put on your silliest costume, and meet us on the hill by the boat marina. It's festive, slightly ridiculous and the best kind of holiday tradition.",
+      "Every December since 2021, Santas, elves, reindeer and the occasional dog in antlers take over Tempe Town Lake for our free holiday paddle. Arrive at 9:30 at Tempe Town Lake Marina on the north side of the lake; we launch at 10. Bring your own board or kayak (or rent one from us for $40), a life jacket and your silliest costume. Full details, what to bring and free RSVP are on the Santa Paddle page.",
   },
 };
 
