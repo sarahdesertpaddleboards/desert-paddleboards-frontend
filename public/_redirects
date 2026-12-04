@@ -34,6 +34,17 @@
 # IMPORTANT: if a venue here is ever restored in locations.ts, DELETE its line
 # below — otherwise the rebuilt page is unreachable behind this redirect.
 /locations/floating-soundbath-at-westin-kierland-resort-spa-scottsdale /locations 301
+/locations/indoor-floating-soundbath-swimhaus-gilbert /locations 301
+
+# --- Old URLs Google still crawls (Search Console 404 / soft 404, Dec 3 2026) ---
+/home.html                    /                 301
+/locations/arizona-grand-resort-phoenix /locations/resort-floating-soundbath-arizona-grand-phoenix 301
+/blog/wellness-event-for-groups /blog/floating-sound-baths-the-ultimate-corporate-wellness-event 301
+/shop/ols/*                   /shop             301
+/float-fitness                /community-events 301
+/san-diego-floating           /locations        301
+/sound-                       /locations        301
+/whitefish                    /adventures       301
 
 # --- Community (unlisted) class short links ---------------------------------
 # Easy-to-share links for private/community classes that are Unlisted in
