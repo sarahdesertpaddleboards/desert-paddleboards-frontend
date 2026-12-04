@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, Camera, Clock, Dog, MapPin, Shirt, Sticker, Users } from "lucide-react";
 import Seo from "@/components/Seo";
@@ -25,6 +26,27 @@ const EVENT = {
   startIso: "2026-12-12T10:00:00-07:00",
   endIso: "2026-12-12T12:00:00-07:00",
 };
+
+/**
+ * Sarah's 12 News (KPNX) segment about Santa Paddle. Before it airs the page
+ * says "Catch Sarah on 12 News…"; after, "As seen on 12 News". The prerendered
+ * HTML uses the build-time wording and the browser re-checks the clock.
+ * Add the clip URL to TV.clipUrl once 12 News posts it.
+ */
+const TV = {
+  airsIso: "2026-12-11T13:00:00-07:00",
+  clipUrl: "" as string,
+};
+
+function useHasAired(iso: string) {
+  // Start false so the first browser render matches the prerendered HTML
+  // (no hydration mismatch), then switch once mounted.
+  const [aired, setAired] = useState(false);
+  useEffect(() => {
+    setAired(Date.now() >= Date.parse(iso));
+  }, [iso]);
+  return aired;
+}
 
 const PERMIT_URL =
   "https://anc.apm.activecommunities.com/tempeopportunities/membership/search/detail/242?onlineSiteId=0&locale=en-US";
@@ -99,6 +121,7 @@ const faqs: { q: string; a: string }[] = [
 
 export default function SantaPaddle() {
   useFareHarborEmbed();
+  const tvAired = useHasAired(TV.airsIso);
 
   const structuredData = graph([
     breadcrumbLd([
@@ -177,6 +200,19 @@ export default function SantaPaddle() {
             <p className="mt-3 max-w-2xl text-base text-white/90 md:text-lg">
               A free Christmas paddle on Tempe Town Lake. Dress up, hop on your board and fly
               across the lake like Santa's sleigh.
+            </p>
+            <p className="mt-3 inline-block rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold text-white">
+              {tvAired ? (
+                TV.clipUrl ? (
+                  <a href={TV.clipUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                    As seen on 12 News: watch the segment
+                  </a>
+                ) : (
+                  "As seen on 12 News"
+                )
+              ) : (
+                "Catch Sarah on 12 News, Friday Dec 11 at 1 PM"
+              )}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <FareHarborButton itemId={SANTA_ITEM_ID} className={rsvpClass}>
