@@ -314,6 +314,31 @@ export function removedFromShiftEmail({ name, event, url }) {
   };
 }
 
+/** The whole shift was cancelled. Sent to everyone confirmed (Sarah can untick it). */
+export function shiftCancelledEmail({ name, event, note, url }) {
+  const first = name ? name.split(" ")[0] : null;
+  const hi = first ? `Hi ${escapeHtml(first)},` : "Hi,";
+  const when = formatWhen(event.start_at, event.end_at);
+  const where = [event.venue, event.city].filter(Boolean).join(", ");
+  const noteHtml = note
+    ? `<p style="margin:12px 0;padding:12px 14px;background:#f4f6f7;border-radius:10px;"><strong>Note from Sarah:</strong> ${escapeHtml(note)}</p>`
+    : "";
+  return {
+    subject: `Cancelled: ${event.title}, ${shortDateOf(event)}`,
+    html: layout({
+      heading: "Shift cancelled",
+      bodyHtml: `<p>${hi}</p><p>This event has been cancelled, so you don't need to come:</p>
+        <p style="margin:12px 0;padding:12px 14px;background:#f4f6f7;border-radius:10px;"><strong>${escapeHtml(event.title)}</strong><br>${escapeHtml(when)}${where ? `<br>${escapeHtml(where)}` : ""}</p>
+        ${noteHtml}<p>Questions? Reply to this email or text Sarah.</p>`,
+      buttonLabel: "View my shifts",
+      buttonUrl: url,
+    }),
+    text:
+      `${first ? `Hi ${first},` : "Hi,"}\n\nThis event has been cancelled, so you don't need to come:\n\n${event.title}\n${when}${where ? `\n${where}` : ""}\n` +
+      `${note ? `\nNote from Sarah: ${note}\n` : ""}\nQuestions? Reply to this email or text Sarah.\n\nYour shifts: ${url}`,
+  };
+}
+
 /**
  * Day-before reminder. Everyone confirmed gets the when/where/notes; the
  * person in charge (event lead, or the artist if there's no lead) also gets

@@ -77,6 +77,7 @@ the public session calendar, but is fully separate from the marketing site.
 | GET / PATCH / DELETE | `/staff-api/admin/events/:id` (delete only with nobody applied/confirmed) | admin |
 | POST | `/staff-api/admin/events/:id/confirm` `{staffId, pay}` (locks pay, emails confirmation) | admin |
 | POST | `/staff-api/admin/events/:id/decline` `{staffId}` (decline or remove; no email) | admin |
+| POST | `/staff-api/admin/events/:id/cancel` `{notify?, note?}` (cancels; emails everyone confirmed unless `notify:false`; on an already-cancelled shift just sends the notice; never emails the same person twice) | admin |
 
 UI: staff home `/staff`; admin `/staff/admin/shifts` (Schedule), `/staff/admin/shifts/new`
 (post, with a picker of the next 60 days of public-calendar sessions not yet posted),
@@ -231,8 +232,9 @@ Most staff check their phone, not email, so the key emails also go out as texts.
 - Staff see "x of y spots open", never other applicants' names. Full shifts can't be
   applied for. A declined person can't re-apply; Sarah can still confirm them.
 - Confirmed staff can't withdraw in the app; they reply to the email or text Sarah.
-- No emails for applications, declines, removals, cancellations or time changes yet
-  (phase 4 candidates). Cancelling warns Sarah to tell confirmed people herself.
+- No emails for applications or time changes yet. Cancelling a shift emails everyone
+  confirmed (tick on by default, optional note); a shift cancelled without the notice shows
+  "Email confirmed staff it's cancelled" to send it later. Applicants aren't emailed.
 - Posting dedupes by FareHarbor availability pk, else by title + start time.
 
 ## Local development
