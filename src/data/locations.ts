@@ -72,6 +72,8 @@ export interface Experience {
   /** Image URL (FareHarbor CDN by default; TODO: self-host) */
   image: string;
   featured?: boolean;
+  /** Show this venue's next date in the "Featured event" card (Home, /community-events). */
+  featuredEvent?: boolean;
   /** True when this venue has no editorial overlay yet (auto-surfaced from FareHarbor). */
   needsCuration?: boolean;
   /** Per-person ticket price in USD (see TIER_PRICES_USD). Undefined when unpriced. */
@@ -155,6 +157,8 @@ interface Overlay {
   /** Override the catalog image with a deliberately chosen shot. */
   image?: string;
   featured?: boolean;
+  /** Feature this venue's next date in the FeaturedEvent card (src/components/FeaturedEvent.tsx). */
+  featuredEvent?: boolean;
   /** Which TIER_PRICES_USD row sets this venue's price. Omit when unpriced. */
   priceTier?: PriceTier;
   /** Per-venue price (USD per person), when it differs from its tier. */
@@ -348,6 +352,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     blurb:
       "An indoor floating sound bath at the Kiwanis Recreation Center in Tempe — climate-controlled calm on the water, any time of year.",
     image: "https://cdn.filestackcontent.com/Xt429UiQLy2eDICcGtFn",
+    featuredEvent: true,
   },
   {
     itemId: 692276,
@@ -501,6 +506,7 @@ function toExperience(cat: CatalogItem, o?: Overlay): Experience {
       `A floating sound bath${venue ? ` at ${venue}` : ""}${city ? ` in ${city}` : ""}.`,
     image: o?.image || cat.image,
     featured: o?.featured,
+    featuredEvent: o?.featuredEvent,
     needsCuration: o ? undefined : true,
     price: o?.price ?? (o?.priceTier ? TIER_PRICES_USD[o.priceTier] : undefined),
   };
