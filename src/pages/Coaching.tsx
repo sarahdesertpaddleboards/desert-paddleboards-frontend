@@ -247,8 +247,8 @@ export default function Coaching() {
             <p>
               Looking for an inspirational and entertaining speaker to energize your team, ignite their
               passion, and help them reach their full potential? Sarah Williams is the owner, instructor and
-              adventure guide at Desert Paddleboards and AZ Goat Yoga, with a passion for helping others push
-              their boundaries and try new things.
+              adventure guide at Desert Paddleboards, and she owned Arizona Goat Yoga for 10 years before
+              selling it. She has a passion for helping others push their boundaries and try new things.
             </p>
             <p>
               With a background in synchronized swimming and a love for open water, Sarah has taken on

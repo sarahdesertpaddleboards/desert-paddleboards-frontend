@@ -171,6 +171,10 @@ export function shiftReminderText({ event, role, trailer, inCharge, contact, add
   return `${SMS_BRAND}: Reminder, ${event.title}${where}, ${shortWhen(event.start_at)} as ${roleName}${trailer ? " + trailer" : ""}.${addr}${lead} Details: ${url}`;
 }
 
+export function shiftCancelledText({ event, url }) {
+  return `${SMS_BRAND}: Cancelled - ${event.title}, ${shortWhen(event.start_at)} is cancelled. You don't need to come. Questions? Text Sarah. ${url}`;
+}
+
 export function removedFromShiftText({ event, url }) {
   return `${SMS_BRAND}: Change - Sarah has taken you off ${event.title}, ${shortWhen(event.start_at)}. You don't need to come. Questions? Text Sarah. ${url}`;
 }

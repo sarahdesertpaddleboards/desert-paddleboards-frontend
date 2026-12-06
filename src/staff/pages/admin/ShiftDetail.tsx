@@ -108,6 +108,25 @@ export default function AdminShiftDetail() {
     return ok;
   }
 
+  async function cancelShift(notify: boolean, note: string): Promise<boolean> {
+    let ok = false;
+    await run(async () => {
+      const res = await staffApi.admin.cancelEvent(event.id, { notify, note: note || undefined });
+      const parts = [event.status === "cancelled" ? "" : "Shift cancelled."];
+      if (!notify) parts.push(confirmed.length ? "Nobody was emailed, so let confirmed people know yourself." : "");
+      else {
+        if (res.notified.length) parts.push(`Told ${res.notified.join(", ")}.`);
+        if (res.skipped) parts.push(`${res.skipped} already had the notice.`);
+        if (res.failed.length) parts.push(`Couldn't reach ${res.failed.join(", ")}. Let them know directly.`);
+        if (!res.notified.length && !res.skipped && !res.failed.length && confirmed.length) parts.push("Nobody was emailed (the shift has started or passed).");
+      }
+      setNotice(parts.filter(Boolean).join(" ") || "Done.");
+      ok = true;
+      return res;
+    });
+    return ok;
+  }
+
   async function saveEdit(values: ShiftFormValues) {
     await run(async () => {
       const res = await staffApi.admin.updateEvent(event.id, shiftInputFrom(values));
@@ -167,9 +186,20 @@ export default function AdminShiftDetail() {
                 Edit details
               </Button>
               {event.status === "cancelled" ? (
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => staffApi.admin.updateEvent(event.id, { status: "open" }), "Shift reopened.")}>
-                  Reopen
-                </Button>
+                <>
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => staffApi.admin.updateEvent(event.id, { status: "open" }), "Shift reopened.")}>
+                    Reopen
+                  </Button>
+                  {!event.isPast && confirmed.length ? (
+                    <CancelShiftControl
+                      label="Email confirmed staff it's cancelled"
+                      confirmedCount={confirmed.length}
+                      alreadyCancelled
+                      disabled={busy}
+                      onSubmit={(_notify, note) => cancelShift(true, note)}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <>
                   {event.isPast && event.status !== "completed" ? (
@@ -177,20 +207,12 @@ export default function AdminShiftDetail() {
                       Mark completed
                     </Button>
                   ) : null}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-destructive"
+                  <CancelShiftControl
+                    label="Cancel shift"
+                    confirmedCount={confirmed.length}
                     disabled={busy}
-                    onClick={() => {
-                      const msg = confirmed.length
-                        ? `Cancel this shift? ${confirmed.length} confirmed ${confirmed.length === 1 ? "person isn't" : "people aren't"} emailed automatically, so let them know yourself.`
-                        : "Cancel this shift? It disappears from the staff list.";
-                      if (window.confirm(msg)) void run(() => staffApi.admin.updateEvent(event.id, { status: "cancelled" }), "Shift cancelled.");
-                    }}
-                  >
-                    Cancel shift
-                  </Button>
+                    onSubmit={(notify, note) => cancelShift(notify, note)}
+                  />
                 </>
               )}
               {confirmed.length === 0 && applied.length === 0 ? (
@@ -662,6 +684,75 @@ function RemoveControl({
       <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setOpen(false)}>
         Cancel
       </Button>
+    </div>
+  );
+}
+
+/**
+ * "Cancel shift" that opens a small panel: tick to email everyone confirmed
+ * (on by default), optional note to include. With alreadyCancelled it only
+ * sends the notice for a shift that was cancelled earlier.
+ */
+function CancelShiftControl({
+  label,
+  confirmedCount,
+  alreadyCancelled,
+  disabled,
+  onSubmit,
+}: {
+  label: string;
+  confirmedCount: number;
+  alreadyCancelled?: boolean;
+  disabled?: boolean;
+  onSubmit: (notify: boolean, note: string) => Promise<boolean>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const [note, setNote] = useState("");
+  const people = `${confirmedCount} confirmed ${confirmedCount === 1 ? "person" : "people"}`;
+
+  if (!open) {
+    return (
+      <Button size="sm" variant={alreadyCancelled ? "outline" : "ghost"} className={alreadyCancelled ? "" : "text-destructive"} disabled={disabled} onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <div className="w-full space-y-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+      <p className="font-semibold">
+        {alreadyCancelled ? `Email the ${people} that this shift is cancelled?` : "Cancel this shift?"}
+      </p>
+      {!alreadyCancelled && confirmedCount ? (
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="size-4 accent-[#1f3a4d]" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+          Email the {people} that it's cancelled
+        </label>
+      ) : null}
+      {!alreadyCancelled && !confirmedCount ? <p className="text-muted-foreground">Nobody is confirmed, so no emails go out.</p> : null}
+      {(alreadyCancelled || (notify && confirmedCount)) ? (
+        <Input placeholder="Optional note to include (e.g. the reason)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+      ) : null}
+      <p className="text-xs text-muted-foreground">Anyone who already got a cancel notice for this shift isn't emailed twice. Applicants aren't emailed.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="destructive"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            const ok = await onSubmit(alreadyCancelled ? true : notify && confirmedCount > 0, note.trim());
+            setBusy(false);
+            if (ok) setOpen(false);
+          }}
+        >
+          {busy ? "Working…" : alreadyCancelled ? "Send the notice" : notify && confirmedCount ? "Cancel and email them" : "Cancel shift"}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+          Never mind
+        </Button>
+      </div>
     </div>
   );
 }

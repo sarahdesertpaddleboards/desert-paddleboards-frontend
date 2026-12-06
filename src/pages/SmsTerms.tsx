@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
 import JsonLd from "@/components/JsonLd";
 import { graph } from "@/lib/jsonld";
+import SmsConsentText, { SMS_CONSENT_TITLE } from "@/staff/components/SmsConsentText";
 
 /**
  * Public page describing the staff shift-text program. Phone carriers (and
@@ -35,15 +36,27 @@ export default function SmsTerms() {
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" disabled className="mt-0.5 size-4 shrink-0" aria-label="Example opt-in checkbox" />
             <span>
-              <span className="font-semibold">Text me shift updates</span>
+              <span className="font-semibold">{SMS_CONSENT_TITLE}</span>
               <span className="mt-1 block leading-relaxed text-muted-foreground">
-                I agree to get automated texts from Desert Paddleboards at this number about my shifts: confirmations,
-                changes, reminders and pay. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP
-                for help. Agreeing isn't a condition of working with us. Text terms · Privacy
+                <SmsConsentText />
               </span>
             </span>
           </label>
         </div>
+        <p>Here is the whole profile form as staff see it (with example details):</p>
+        <figure className="not-prose my-6">
+          <a href="/sms-opt-in">
+            <img
+              src="/sms-opt-in-example.png"
+              alt="Desert Paddleboards staff profile form: name, mobile number and the unticked 'Text me shift updates' consent checkbox with its full wording"
+              className="w-full rounded-xl border border-border shadow-sm"
+              loading="lazy"
+            />
+          </a>
+          <figcaption className="mt-2 text-sm text-muted-foreground">
+            Screenshot of the staff profile opt-in. <a className="underline" href="/sms-opt-in">See it as a page</a>.
+          </figcaption>
+        </figure>
         <p>
           Right after opting in they receive: <em>"Desert Paddleboards: You're signed up for staff shift texts
           (confirmations, changes, pay). Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to

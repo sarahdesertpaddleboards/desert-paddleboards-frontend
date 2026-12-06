@@ -81,7 +81,7 @@ const faqs = [
   {
     question: "What is the Floating Nap™?",
     answer:
-      "The Floating Nap™ is Desert Paddleboards' floating sound bath: you lie on a floating board on the water, wrapped in a blanket with a lavender eye mask, while live musicians take you through a meditative sound journey. It launched in 2022 and sold out in 20 minutes.",
+      "The Floating Nap™ is Desert Paddleboards' floating sound bath: you lie on a floating waterbed on the water, wrapped in a blanket with a lavender eye mask, while live musicians take you through a meditative sound journey. It launched in 2022 and sold out in 20 minutes.",
   },
   {
     question: "Where do Desert Paddleboards floating sound baths take place?",
@@ -91,7 +91,7 @@ const faqs = [
   {
     question: "What makes Desert Paddleboards different from other floating sound baths?",
     answer:
-      "We design our own branded, high-end floating boards that don't sink when you lie on them, every session has live musicians, and we can make almost any body of water work. No fitness level or swimming skills are needed.",
+      "We design our own branded, high-end floating waterbeds that don't sink when you lie on them, every session has live musicians, and we can make almost any body of water work. No fitness level or swimming skills are needed.",
   },
   {
     question: "Has Desert Paddleboards been featured in the media?",

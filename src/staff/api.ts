@@ -305,6 +305,9 @@ export const staffApi = {
     createEvent: (input: ShiftInput) => call<{ event: Shift }>("POST", "/admin/events", input),
     getEvent: (id: string) => call<ShiftDetail>("GET", `/admin/events/${id}`),
     updateEvent: (id: string, patch: ShiftInput) => call<ShiftDetail>("PATCH", `/admin/events/${id}`, patch),
+    /** Cancel a shift; notify (default true) emails/texts everyone confirmed. Also re-sends for an already-cancelled shift (skips anyone already told). */
+    cancelEvent: (id: string, input: { notify: boolean; note?: string }) =>
+      call<ShiftDetail & { notified: string[]; failed: string[]; skipped: number }>("POST", `/admin/events/${id}/cancel`, input),
     deleteEvent: (id: string) => call<{ ok: true }>("DELETE", `/admin/events/${id}`),
     confirm: (id: string, input: ConfirmInput) => call<ConfirmResult>("POST", `/admin/events/${id}/confirm`, input),
     /** Decline an applicant, or take a confirmed person off (notify: tell them, default true). */

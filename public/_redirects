@@ -62,6 +62,27 @@
 /locations/mulberry-community-floating-soundbath-mesa /mesa-sound-bath 301
 /locations/mulberry-community-floating-sound-bath-mesa /mesa-sound-bath 301
 /locations/paddleboard-yoga-mulberry-mesa /locations 301
+/locations/indoor-floating-soundbath-swimhaus-gilbert /locations 301
+
+# --- Old URLs Google still crawls (Search Console 404 / soft 404, Dec 3 2026) ---
+/home.html                    /                 301
+/locations/arizona-grand-resort-phoenix /locations/resort-floating-sound-bath-arizona-grand-phoenix 301
+/blog/wellness-event-for-groups /blog/floating-sound-baths-the-ultimate-corporate-wellness-event 301
+/shop/ols/*                   /shop             301
+/float-fitness                /community-events 301
+/san-diego-floating           /locations        301
+/sound-                       /locations        301
+/whitefish                    /adventures       301
+
+# --- Community (unlisted) class short links ---------------------------------
+# Easy-to-share links for private/community classes that are Unlisted in
+# FareHarbor and have no page on the site. Point at the ITEM calendar link
+# (items/<id>/?full-items=yes), never a single-date /availability/ link — the
+# item link survives time changes and new dates. 302 so the target can change.
+/mountainbridge   https://fareharbor.com/embeds/book/desertpaddleboards/items/722107/?full-items=yes 302
+/mountain-bridge  https://fareharbor.com/embeds/book/desertpaddleboards/items/722107/?full-items=yes 302
+/pebblecreek      https://fareharbor.com/embeds/book/desertpaddleboards/items/692276/?full-items=yes 302
+/pebble-creek     https://fareharbor.com/embeds/book/desertpaddleboards/items/692276/?full-items=yes 302
 
 # --- Retired ----------------------------------------------------------------
 /sarah-for-us-senate          /                 301

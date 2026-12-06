@@ -28,6 +28,7 @@ const EXCLUDE = [
   /^404$/,
   /^mockups(\/|$)/, // temporary design mockups, never index
   /^membership$/, // not currently offered — noindexed
+  /^locations\/santa-paddle-tempe-town-lake$/, // duplicate of /santa-paddle (canonical points there)
 ];
 
 function walk(dir) {

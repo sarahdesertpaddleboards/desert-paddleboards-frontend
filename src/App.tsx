@@ -32,6 +32,8 @@ import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import NotFound from "./pages/NotFound";
 
+import RouteError from "./components/RouteError";
+import SmsOptInExample from "./pages/SmsOptInExample";
 import StaffLayout from "./staff/StaffLayout";
 import StaffHome from "./staff/pages/Home";
 import StaffLogin from "./staff/pages/Login";
@@ -57,6 +59,7 @@ export const routes: RouteRecord[] = [
   {
     path: "/",
     element: <Layout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
       { path: "locations", element: <LocationsIndex /> },
@@ -120,12 +123,17 @@ export const routes: RouteRecord[] = [
   // <Layout> and not linked from anywhere on the main site.
   { path: "/airstream", element: <Airstream /> },
 
+  // Public copy of the staff SMS opt-in, for Twilio toll-free verification
+  // reviewers (the real one is behind the staff login). Noindex, unlinked.
+  { path: "/sms-opt-in", element: <SmsOptInExample /> },
+
   // Staff scheduling tool (ConnectTeam replacement). Own shell, noindex,
   // client-rendered against /staff-api (Cloudflare Pages Functions + D1).
   // Pre-rendered only as empty shells so Pages can serve the routes directly.
   {
     path: "/staff",
     element: <StaffLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <StaffHome /> },
       { path: "login", element: <StaffLogin /> },
