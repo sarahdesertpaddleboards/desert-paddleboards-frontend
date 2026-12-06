@@ -347,7 +347,7 @@ const LOCATION_OVERLAYS: Overlay[] = [
     title: "Indoor Floating Sound Bath",
     venue: "Kiwanis Recreation Center",
     priceTier: "cityPool",
-    price: 40, // city pools vary $35–50; midpoint until the exact price is known
+    price: 40, // Sarah, Dec 6: ticket is $35 + fees; keep the listed price at $40 on purpose
     city: "Tempe",
     blurb:
       "An indoor floating sound bath at the Kiwanis Recreation Center in Tempe — climate-controlled calm on the water, any time of year.",
