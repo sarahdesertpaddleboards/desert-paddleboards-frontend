@@ -13,9 +13,9 @@ import SocialFollow from "@/components/SocialFollow";
 
 /** Main-city links from the intro — descriptive anchors, not "learn more". */
 const CITY_LINKS = [
-  { to: "/locations/floating-sound-bath-grand-hyatt-scottsdale", label: "floating sound bath in Scottsdale" },
-  { to: "/locations/floating-sound-bath-jw-marriott-desert-ridge-phoenix", label: "floating sound bath in Phoenix" },
-  { to: "/locations/sunset-floating-sound-bath-skyline-pool-mesa", label: "floating sound bath in Mesa" },
+  { to: "/scottsdale-sound-bath", label: "floating sound bath in Scottsdale" },
+  { to: "/phoenix-sound-bath", label: "floating sound bath in Phoenix" },
+  { to: "/mesa-sound-bath", label: "floating sound bath in Mesa" },
   { to: "/locations/rooftop-floating-sound-bath-skysill-westin-tempe", label: "rooftop floating sound bath in Tempe" },
   { to: "/locations/floating-sound-bath-aji-spa-sheraton-grand-chandler", label: "floating sound bath in Chandler" },
   { to: "/locations/floating-sound-bath-doubletree-gilbert", label: "floating sound bath in Gilbert" },
