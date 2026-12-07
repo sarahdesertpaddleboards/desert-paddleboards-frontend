@@ -22,6 +22,8 @@ export default defineConfig({
     // so the HttpOnly session cookie just works.
     proxy: {
       "/staff-api": { target: "http://localhost:8788", changeOrigin: false },
+      // Native booking engine Functions also run in `pnpm staff:api` on :8788.
+      "/booking-api": { target: "http://localhost:8788", changeOrigin: false },
     },
   },
   // vite-react-ssg: only pre-render the public marketing pages.
@@ -30,7 +32,7 @@ export default defineConfig({
     includedRoutes(paths: string[]) {
       return [
         ...paths.filter(
-          (path) => !path.startsWith("/admin") && path !== "/success",
+          (path) => !path.startsWith("/admin") && path !== "/success" && path !== "/book-pilot",
         ),
         // Rendered by the catch-all route into dist/404.html. Cloudflare Pages
         // serves that file with a real 404 status for any URL without its own

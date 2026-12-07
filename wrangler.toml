@@ -16,6 +16,11 @@ pages_build_output_dir = "dist"
 #   STAFF_BOOTSTRAP_ADMIN_EMAILS  — comma list; these emails become admins on first login
 #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM — shift texts (see docs/staff-tool.md)
 #   SMS_TEST_NUMBERS              — optional; when set, only these numbers get texts
+#   SQUARE_ENV                    — booking engine: "sandbox" (pilot) | "production"
+#   SQUARE_ACCESS_TOKEN           — booking engine: Square access token (sandbox for pilot)
+#   SQUARE_LOCATION_ID            — booking engine: Square location money is taken under
+#   SQUARE_WEBHOOK_SIGNATURE_KEY  — optional: verify Square webhook (checkout charges sync)
+#   (frontend uses public VITE_SQUARE_* build vars — see .dev.vars.example)
 # Vars: STAFF_EMAIL_FROM, STAFF_EMAIL_REPLY_TO (see [vars]).
 #
 # Databases live in the Desert Paddleboards Cloudflare account

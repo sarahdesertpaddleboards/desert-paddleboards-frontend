@@ -1,0 +1,244 @@
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  type BookingSession,
+  postBookingCheckout,
+  estimateTotalCents,
+  fmtUSD,
+  type CheckoutResult,
+} from "@/lib/bookingApi";
+
+/**
+ * Native booking checkout using the Square Web Payments SDK (sandbox for the
+ * pilot). SSG-safe: the SDK and all `window.Square` calls run only inside
+ * effects/handlers, never at render or module load.
+ *
+ * Public build vars (not secrets):
+ *   VITE_SQUARE_APP_ID       Square application id
+ *   VITE_SQUARE_LOCATION_ID  location id
+ *   VITE_SQUARE_ENV          "sandbox" (default) | "production"
+ */
+const ENV = (import.meta as unknown as { env: Record<string, string | undefined> }).env;
+const APP_ID = ENV.VITE_SQUARE_APP_ID;
+const LOCATION_ID = ENV.VITE_SQUARE_LOCATION_ID;
+const SQ_ENV = (ENV.VITE_SQUARE_ENV || "sandbox").toLowerCase();
+const SDK_SRC =
+  SQ_ENV === "production"
+    ? "https://web.squarecdn.com/v1/square.js"
+    : "https://sandbox.web.squarecdn.com/v1/square.js";
+
+// Minimal shape of the bits of the Square SDK we use.
+type SquareCard = {
+  attach: (el: HTMLElement) => Promise<void>;
+  tokenize: () => Promise<{ status: string; token?: string; errors?: { message: string }[] }>;
+  destroy?: () => void;
+};
+type SquarePayments = { card: () => Promise<SquareCard> };
+declare global {
+  interface Window {
+    Square?: { payments: (appId: string, locationId: string) => SquarePayments };
+  }
+}
+
+function loadSquareSdk(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.Square) return resolve();
+    const existing = document.querySelector(`script[src="${SDK_SRC}"]`) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => reject(new Error("Square SDK failed to load")));
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = SDK_SRC;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Square SDK failed to load"));
+    document.head.appendChild(s);
+  });
+}
+
+export default function BookCheckout({
+  session,
+  onSuccess,
+}: {
+  session: BookingSession;
+  onSuccess?: (r: CheckoutResult) => void;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const cardInstance = useRef<SquareCard | null>(null);
+  const [cardReady, setCardReady] = useState(false);
+
+  const [qty, setQty] = useState(1);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [waiver, setWaiver] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<CheckoutResult | null>(null);
+
+  const configured = Boolean(APP_ID && LOCATION_ID);
+  const maxQty = Math.min(10, Math.max(1, session.remaining));
+  const totals = estimateTotalCents(session, qty);
+
+  // Mount the Square card field once.
+  useEffect(() => {
+    if (!configured || result) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        await loadSquareSdk();
+        if (cancelled || !window.Square || !cardRef.current) return;
+        const payments = window.Square.payments(APP_ID as string, LOCATION_ID as string);
+        const card = await payments.card();
+        if (cancelled) return;
+        await card.attach(cardRef.current);
+        cardInstance.current = card;
+        setCardReady(true);
+      } catch {
+        if (!cancelled) setError("Couldn't load the secure card field. Please refresh and try again.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      try {
+        cardInstance.current?.destroy?.();
+      } catch {
+        /* ignore */
+      }
+      cardInstance.current = null;
+    };
+  }, [configured, result]);
+
+  async function handlePay() {
+    setError(null);
+    if (!name.trim()) return setError("Please enter your name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setError("Please enter a valid email.");
+    if (session.waiverRequired && !waiver) return setError("Please accept the waiver to continue.");
+    if (!cardInstance.current) return setError("The card field isn't ready yet.");
+
+    setSubmitting(true);
+    try {
+      const tok = await cardInstance.current.tokenize();
+      if (tok.status !== "OK" || !tok.token) {
+        throw new Error(tok.errors?.[0]?.message || "Please check your card details.");
+      }
+      const r = await postBookingCheckout({
+        sessionId: session.sessionId,
+        qty,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || undefined,
+        cardToken: tok.token,
+        waiverAccepted: waiver,
+      });
+      setResult(r);
+      onSuccess?.(r);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (result) {
+    return (
+      <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center">
+        <h3 className="text-lg font-semibold text-green-800">You're booked! 🎉</h3>
+        <p className="mt-1 text-sm text-green-700">
+          {result.qty} × {result.title} — {fmtUSD(result.amounts.total_cents)} paid.
+        </p>
+        <p className="mt-1 text-xs text-green-700">Confirmation #{result.orderId}</p>
+        {result.receiptUrl && (
+          <a className="mt-3 inline-block text-sm font-medium underline" href={result.receiptUrl} target="_blank" rel="noreferrer">
+            View Square receipt
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  if (!configured) {
+    return (
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        Payments aren't configured in this environment yet. Set <code>VITE_SQUARE_APP_ID</code> and{" "}
+        <code>VITE_SQUARE_LOCATION_ID</code>.
+      </div>
+    );
+  }
+
+  const inputCls =
+    "w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="col-span-2 text-sm font-medium">
+          Quantity
+          <select className={inputCls + " mt-1"} value={qty} onChange={(e) => setQty(Number(e.target.value))}>
+            {Array.from({ length: maxQty }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col-span-2 text-sm font-medium">
+          Name
+          <input className={inputCls + " mt-1"} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        </label>
+        <label className="text-sm font-medium">
+          Email
+          <input className={inputCls + " mt-1"} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        </label>
+        <label className="text-sm font-medium">
+          Phone (optional)
+          <input className={inputCls + " mt-1"} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+        </label>
+      </div>
+
+      <div>
+        <div className="mb-1 text-sm font-medium">Card</div>
+        <div ref={cardRef} className="rounded-md border border-input bg-background p-2 min-h-[48px]" />
+        {!cardReady && <p className="mt-1 text-xs text-muted-foreground">Loading secure card field…</p>}
+      </div>
+
+      {session.waiverRequired && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+          <span>I accept the liability waiver and participation terms.</span>
+        </label>
+      )}
+
+      <div className="rounded-lg bg-muted/50 p-3 text-sm">
+        <Row label={`${fmtUSD(session.priceCents)} × ${qty}`} value={fmtUSD(totals.subtotal)} />
+        <Row label="Sales tax (AZ TPT)" value={fmtUSD(totals.tax)} />
+        <Row label="Booking fee" value={fmtUSD(totals.fee)} />
+        <div className="mt-1 flex justify-between border-t pt-1 font-semibold">
+          <span>Total</span>
+          <span>{fmtUSD(totals.total)}</span>
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <Button className="w-full" disabled={submitting || !cardReady} onClick={handlePay}>
+        {submitting ? "Processing…" : `Pay ${fmtUSD(totals.total)}`}
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        Secure payment by Square{SQ_ENV !== "production" ? " (sandbox test mode)" : ""}.
+      </p>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between text-muted-foreground">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}

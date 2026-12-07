@@ -25,6 +25,7 @@ import BlogPost from "./pages/blog/[slug]";
 import LocationsIndex from "./pages/locations/index";
 import LocationDetail from "./pages/locations/[slug]";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
+import BookPilot from "./pages/BookPilot";
 import GuideThankYou from "./pages/GuideThankYou";
 import CustomBoards from "./pages/CustomBoards";
 import Airstream from "./pages/Airstream";
@@ -109,6 +110,9 @@ export const routes: RouteRecord[] = [
       { path: "admin-login", element: <AdminLogin /> },
       { path: "admin/login", element: <AdminLogin /> },
       { path: "success", element: <CheckoutSuccess /> },
+      // Native booking engine PILOT (mat rentals, Square sandbox). Client-only,
+      // noindex, unlinked — excluded from prerender in vite.config.ts.
+      { path: "book-pilot", element: <BookPilot /> },
       { path: "guides/black-canyon/thank-you", element: <GuideThankYou /> },
 
       { path: "*", element: <NotFound /> },

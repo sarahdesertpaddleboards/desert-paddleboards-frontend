@@ -1,7 +1,25 @@
-# Local secrets for `wrangler pages dev` (copy to .dev.vars — gitignored).
-# Local mode: when RESEND_API_KEY is empty AND STAFF_ENV=local, login links are
-# returned in the API response (shown on the login page) instead of emailed.
-STAFF_ENV=local
-RESEND_API_KEY=
-# Comma-separated emails that become admins the first time they request a login link.
-STAFF_BOOTSTRAP_ADMIN_EMAILS=you@example.com
+# Booking engine — Square sandbox configuration (TEMPLATE; copy to .dev.vars).
+# .dev.vars is gitignored (this repo is PUBLIC) — never commit real keys here.
+#
+# Two kinds of config:
+#   1. WORKER SECRETS (server-side, in this file for local dev; set as Cloudflare
+#      Pages secrets in prod via the dashboard — Nick does this, harness blocks it).
+#   2. FRONTEND BUILD VARS (VITE_*, public — safe in the build; set locally in
+#      .env.local and in the GitHub Actions deploy workflow).
+#
+# Where to get these: Square Developer Dashboard (developer.squareup.com) →
+#   your application → "Sandbox" tab. Use the SANDBOX credentials for the pilot.
+
+# --- 1. Worker secrets (server) ---------------------------------------------
+SQUARE_ENV=sandbox
+SQUARE_ACCESS_TOKEN=EAAA...your-SANDBOX-access-token...
+SQUARE_LOCATION_ID=L...your-sandbox-location-id...
+# Optional: pin the Square API version (defaults in server/booking/square.js)
+# SQUARE_VERSION=2025-01-23
+# Optional: only needed if you wire the webhook (backstop; checkout charges sync)
+# SQUARE_WEBHOOK_SIGNATURE_KEY=...from Square → Webhooks → your subscription...
+
+# --- 2. Frontend build vars (public) → put these in .env.local --------------
+# VITE_SQUARE_ENV=sandbox
+# VITE_SQUARE_APP_ID=sandbox-sq0idb-...your-sandbox-application-id...
+# VITE_SQUARE_LOCATION_ID=L...same-sandbox-location-id...
