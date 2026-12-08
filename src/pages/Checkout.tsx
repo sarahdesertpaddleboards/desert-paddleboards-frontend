@@ -21,12 +21,16 @@ export default function Checkout() {
   const qtyParam = Math.trunc(Number(params.get("qty"))) || 1;
 
   const [session, setSession] = useState<BookingSession | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "notfound">(
-    sessionId ? "loading" : "notfound",
-  );
+  // Always start in "loading" so the prerendered shell and the first client
+  // paint match (this route is client-only; branching the initial state on the
+  // query string would cause a hydration mismatch). The effect resolves it.
+  const [state, setState] = useState<"loading" | "ready" | "notfound">("loading");
 
   useEffect(() => {
-    if (!sessionId) return;
+    if (!sessionId) {
+      setState("notfound");
+      return;
+    }
     let cancelled = false;
     getBookingSession(sessionId).then((s) => {
       if (cancelled) return;
