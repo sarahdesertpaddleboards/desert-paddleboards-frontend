@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import {
   type BookingSession,
   type AppliedDiscount,
+  type AppliedGift,
   type CheckoutResult,
   postBookingCheckout,
   validateDiscount,
+  validateGift,
   estimateTotalCents,
   discountCentsFor,
   fmtUSD,
@@ -91,6 +93,11 @@ export default function BookCheckout({
   const [codeMsg, setCodeMsg] = useState<string | null>(null);
   const [applyingCode, setApplyingCode] = useState(false);
 
+  const [giftInput, setGiftInput] = useState("");
+  const [appliedGift, setAppliedGift] = useState<AppliedGift | null>(null);
+  const [giftMsg, setGiftMsg] = useState<string | null>(null);
+  const [applyingGift, setApplyingGift] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckoutResult | null>(null);
@@ -100,6 +107,10 @@ export default function BookCheckout({
   const subtotalCents = session.priceCents * qty;
   const discountCents = applied ? discountCentsFor(applied.kind, applied.value, subtotalCents) : 0;
   const totals = estimateTotalCents(session, qty, discountCents);
+  // A gift certificate is tender: it pays down the TOTAL (after discount + tax +
+  // fee). Recompute locally so it stays right if qty/discount change.
+  const giftCents = appliedGift ? Math.min(appliedGift.balanceCents, totals.total) : 0;
+  const amountDue = Math.max(0, totals.total - giftCents);
 
   // On a successful booking the form is replaced by the confirmation; scroll it
   // into view so the "You're booked" message is what the customer sees (the
@@ -167,12 +178,35 @@ export default function BookCheckout({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Validate + apply a gift certificate. Depends on the current discount (a gift
+  // pays down the discounted total), so re-apply if the discount changes.
+  async function applyGift(raw?: string) {
+    const typed = (raw ?? giftInput).trim();
+    setGiftMsg(null);
+    if (!typed) {
+      setAppliedGift(null);
+      return;
+    }
+    setApplyingGift(true);
+    try {
+      const v = await validateGift(session.sessionId, typed, qty, applied?.code);
+      if (v.ok) {
+        setAppliedGift({ code: v.code, balanceCents: v.balanceCents });
+        setGiftInput(v.code);
+      } else {
+        setAppliedGift(null);
+        setGiftMsg(v.message);
+      }
+    } finally {
+      setApplyingGift(false);
+    }
+  }
+
   async function handlePay() {
     setError(null);
     if (!name.trim()) return setError("Please enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setError("Please enter a valid email.");
     if (session.waiverRequired && !waiver) return setError("Please accept the waiver to continue.");
-    if (!cardInstance.current) return setError("The card field isn't ready yet.");
 
     setSubmitting(true);
     try {
@@ -195,19 +229,45 @@ export default function BookCheckout({
         }
       }
 
-      const tok = await cardInstance.current.tokenize();
-      if (tok.status !== "OK" || !tok.token) {
-        throw new Error(tok.errors?.[0]?.message || "Please check your card details.");
+      // Re-validate the gift certificate (if any) against the final total so we
+      // know exactly how much is left for the card — never charge full price on
+      // a gift the customer applied.
+      let effectiveGiftCode: string | undefined;
+      let dueCents = totals.total;
+      const giftTyped = giftInput.trim();
+      if (giftTyped) {
+        const v = await validateGift(session.sessionId, giftTyped, qty, effectiveCode);
+        if (!v.ok) {
+          setAppliedGift(null);
+          setGiftMsg(v.message);
+          throw new Error(v.message);
+        }
+        setAppliedGift({ code: v.code, balanceCents: v.balanceCents });
+        effectiveGiftCode = giftTyped;
+        dueCents = v.amountDueCents;
       }
+
+      // Only tokenize a card when there's a balance left to charge.
+      let cardToken: string | undefined;
+      if (dueCents > 0) {
+        if (!cardInstance.current) throw new Error("The card field isn't ready yet.");
+        const tok = await cardInstance.current.tokenize();
+        if (tok.status !== "OK" || !tok.token) {
+          throw new Error(tok.errors?.[0]?.message || "Please check your card details.");
+        }
+        cardToken = tok.token;
+      }
+
       const r = await postBookingCheckout({
         sessionId: session.sessionId,
         qty,
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim() || undefined,
-        cardToken: tok.token,
+        cardToken,
         waiverAccepted: waiver,
         code: effectiveCode,
+        giftCode: effectiveGiftCode,
       });
       setResult(r);
       onSuccess?.(r);
@@ -225,6 +285,12 @@ export default function BookCheckout({
         <p className="mt-1 text-sm text-green-700">
           {result.qty} × {result.title} — {fmtUSD(result.amounts.total_cents)} paid.
         </p>
+        {result.amounts.gift_cents > 0 && (
+          <p className="mt-1 text-xs text-green-700">
+            {fmtUSD(result.amounts.gift_cents)} covered by your gift certificate
+            {result.amountChargedCents > 0 ? `, ${fmtUSD(result.amountChargedCents)} to your card` : " — nothing charged to a card"}.
+          </p>
+        )}
         <p className="mt-1 text-xs text-green-700">Confirmation #{result.orderId}</p>
         {result.receiptUrl && (
           <a className="mt-3 inline-block text-sm font-medium underline" href={result.receiptUrl} target="_blank" rel="noreferrer">
@@ -274,11 +340,14 @@ export default function BookCheckout({
         </label>
       </div>
 
-      <div>
+      <div className={amountDue === 0 && appliedGift ? "hidden" : undefined}>
         <div className="mb-1 text-sm font-medium">Card</div>
         <div ref={cardRef} className="rounded-md border border-input bg-background p-2 min-h-[48px]" />
         {!cardReady && <p className="mt-1 text-xs text-muted-foreground">Loading secure card field…</p>}
       </div>
+      {amountDue === 0 && appliedGift && (
+        <p className="text-sm text-green-700">Your gift certificate covers this booking — no card needed.</p>
+      )}
 
       {session.waiverRequired && (
         <label className="flex items-start gap-2 text-sm">
@@ -322,6 +391,43 @@ export default function BookCheckout({
         {codeMsg && <p className="mt-1 text-xs text-red-600">{codeMsg}</p>}
       </div>
 
+      <div>
+        <div className="mb-1 text-sm font-medium">Gift certificate</div>
+        <div className="flex gap-2">
+          <input
+            className={inputCls}
+            value={giftInput}
+            placeholder="XXXX-XXXX-XXXX"
+            autoCapitalize="characters"
+            onChange={(e) => {
+              setGiftInput(e.target.value);
+              setAppliedGift(null);
+              setGiftMsg(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyGift();
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => applyGift()}
+            disabled={applyingGift || !giftInput.trim()}
+            className="shrink-0 rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+          >
+            {applyingGift ? "Checking…" : "Apply"}
+          </button>
+        </div>
+        {appliedGift && giftCents > 0 && (
+          <p className="mt-1 text-xs text-green-700">
+            Gift certificate {appliedGift.code} applied — {fmtUSD(giftCents)} off ({fmtUSD(appliedGift.balanceCents)} balance).
+          </p>
+        )}
+        {giftMsg && <p className="mt-1 text-xs text-red-600">{giftMsg}</p>}
+      </div>
+
       <div className="rounded-lg bg-muted/50 p-3 text-sm">
         <Row label={`${fmtUSD(session.priceCents)} × ${qty}`} value={fmtUSD(totals.subtotal)} />
         {totals.discount > 0 && (
@@ -336,12 +442,21 @@ export default function BookCheckout({
           <span>Total</span>
           <span>{fmtUSD(totals.total)}</span>
         </div>
+        {giftCents > 0 && (
+          <>
+            <Row label="Gift certificate" value={`−${fmtUSD(giftCents)}`} />
+            <div className="mt-1 flex justify-between border-t pt-1 font-semibold">
+              <span>Due now</span>
+              <span>{fmtUSD(amountDue)}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <Button className="w-full" disabled={submitting || !cardReady} onClick={handlePay}>
-        {submitting ? "Processing…" : `Pay ${fmtUSD(totals.total)}`}
+      <Button className="w-full" disabled={submitting || (amountDue > 0 && !cardReady)} onClick={handlePay}>
+        {submitting ? "Processing…" : amountDue > 0 ? `Pay ${fmtUSD(amountDue)}` : "Complete booking"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         Secure payment by Square{SQ_ENV !== "production" ? " (sandbox test mode)" : ""}.

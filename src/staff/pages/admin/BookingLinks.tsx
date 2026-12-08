@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { staffApi, type BookingLinkDiscount, type BookingLinkSession } from "../../api";
+import { staffApi, type BookingLinkDiscount, type BookingLinkGiftCert, type BookingLinkSession } from "../../api";
 import { errMessage, money, shortDay } from "../../format";
 import { fmtTime } from "@/lib/sessions";
 import { discountCentsFor } from "@/lib/bookingApi";
@@ -19,6 +19,7 @@ export default function AdminBookingLinks() {
   const { staff: me } = useStaff();
   const [sessions, setSessions] = useState<BookingLinkSession[] | null>(null);
   const [discounts, setDiscounts] = useState<BookingLinkDiscount[]>([]);
+  const [giftCerts, setGiftCerts] = useState<BookingLinkGiftCert[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
 
@@ -34,6 +35,7 @@ export default function AdminBookingLinks() {
       const res = await staffApi.admin.bookingLinks();
       setSessions(res.sessions);
       setDiscounts(res.discounts);
+      setGiftCerts(res.giftCertificates);
     } catch (err) {
       setError(errMessage(err, "Couldn't load booking links."));
     }
@@ -95,10 +97,77 @@ export default function AdminBookingLinks() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Gift certificates</CardTitle>
+          <CardDescription>
+            Share the buy-a-gift link so anyone can purchase one. Issued certificates and their balances show below.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <CopyLinkRow label="Buy-a-gift page" url={origin ? `${origin}/gift` : ""} />
+          {giftCerts.length === 0 ? (
+            <p className="text-sm text-muted-foreground">None issued yet.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-md border">
+              {giftCerts.map((g) => (
+                <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-mono font-medium">{g.code}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {g.purchaserName ? `From ${g.purchaserName}` : "—"}
+                      {g.recipientName ? ` · for ${g.recipientName}` : ""} · {shortDay(g.createdAt)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-medium">
+                      {money(g.balanceCents)} left
+                      {g.balanceCents !== g.initialCents ? (
+                        <span className="text-xs font-normal text-muted-foreground"> of {money(g.initialCents)}</span>
+                      ) : null}
+                    </p>
+                    {g.status !== "active" ? <p className="text-xs text-amber-700">Disabled</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
       <p className="text-xs text-muted-foreground">
         Discount codes are set up with your developer or by asking Claude. Expired or disabled codes aren't offered
         here, and every link is re-checked at checkout — so a customer never gets a price that isn't real.
       </p>
+    </div>
+  );
+}
+
+function CopyLinkRow({ label, url }: { label: string; url: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          readOnly
+          value={url}
+          onFocus={(e) => e.currentTarget.select()}
+          className="min-w-0 flex-1 rounded-md border border-input bg-muted/40 px-2 py-1.5 font-mono text-xs"
+        />
+        <Button size="sm" onClick={copy} disabled={!url}>
+          {copied ? "Copied!" : "Copy link"}
+        </Button>
+      </div>
     </div>
   );
 }

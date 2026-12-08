@@ -14,6 +14,7 @@
  */
 import { requireAdmin } from "../../../server/staff/auth.js";
 import { json } from "../../../server/staff/http.js";
+import { formatGiftCode } from "../../../server/booking/gift.js";
 
 const ORG_ID = "dpb";
 
@@ -21,7 +22,7 @@ export async function onRequestGet(context) {
   requireAdmin(context);
   const db = context.env.STAFF_DB;
 
-  const [sessionsRes, discountsRes] = await Promise.all([
+  const [sessionsRes, discountsRes, giftsRes] = await Promise.all([
     db
       .prepare(
         `SELECT s.id            AS sessionId,
@@ -57,6 +58,18 @@ export async function onRequestGet(context) {
            FROM discounts
           WHERE org_id = ?1 AND status = 'active'
           ORDER BY code`,
+      )
+      .bind(ORG_ID)
+      .all(),
+    db
+      .prepare(
+        `SELECT id, code, initial_cents AS initialCents, balance_cents AS balanceCents,
+                status, purchaser_name AS purchaserName, recipient_name AS recipientName,
+                created_at AS createdAt
+           FROM gift_certificates
+          WHERE org_id = ?1
+          ORDER BY created_at DESC
+          LIMIT 200`,
       )
       .bind(ORG_ID)
       .all(),
@@ -99,5 +112,16 @@ export async function onRequestGet(context) {
     };
   });
 
-  return json(200, { sessions, discounts });
+  const giftCertificates = (giftsRes.results || []).map((r) => ({
+    id: r.id,
+    code: formatGiftCode(r.code),
+    initialCents: r.initialCents,
+    balanceCents: r.balanceCents,
+    status: r.status,
+    purchaserName: r.purchaserName || null,
+    recipientName: r.recipientName || null,
+    createdAt: r.createdAt,
+  }));
+
+  return json(200, { sessions, discounts, giftCertificates });
 }

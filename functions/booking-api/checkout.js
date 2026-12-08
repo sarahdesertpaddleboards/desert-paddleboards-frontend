@@ -25,6 +25,7 @@ import {
 } from "../../server/staff/http.js";
 import { computeAmounts } from "../../server/booking/money.js";
 import { loadDiscount, evaluateDiscount, redeemDiscount } from "../../server/booking/discounts.js";
+import { loadGift, evaluateGift, reserveGift, releaseGift } from "../../server/booking/gift.js";
 import { claimSeats, releaseSeats } from "../../server/booking/inventory.js";
 import { createPayment, squareConfigured, paymentFrom } from "../../server/booking/square.js";
 
@@ -44,13 +45,15 @@ export async function onRequestPost(context) {
   const phone = cleanText(body.phone, 40);
   const cardToken = cleanText(body.cardToken, 2048);
   const discountCode = cleanText(body.code, 64);
+  const giftCode = cleanText(body.giftCode, 64);
   const waiverAccepted = body.waiverAccepted === true;
 
   if (!sessionId) throw new HttpError(400, "bad_request", "sessionId is required");
   if (qty < 1 || qty > MAX_QTY) throw new HttpError(400, "bad_qty", `qty must be 1–${MAX_QTY}`);
   if (!name) throw new HttpError(400, "bad_name", "name is required");
   if (!email) throw new HttpError(400, "bad_email", "a valid email is required");
-  if (!cardToken) throw new HttpError(400, "bad_card", "payment token is required");
+  // The card token is required only if the card is actually charged — a gift
+  // certificate that covers the whole total needs no card (checked below).
 
   if (!squareConfigured(env)) {
     throw new HttpError(503, "payments_unconfigured", "Payments are not configured yet");
@@ -102,6 +105,25 @@ export async function onRequestPost(context) {
     discountCents,
   });
 
+  // --- gift certificate (optional tender) -----------------------------------
+  // A gift certificate pays down the TOTAL (after discount + tax + fee). Load +
+  // evaluate here; it's reserved after seats are claimed, before the card.
+  let giftRow = null;
+  let giftCents = 0;
+  if (giftCode) {
+    giftRow = await loadGift(db, row.org_id, giftCode);
+    const verdict = evaluateGift(giftRow, { totalCents: amounts.total_cents });
+    if (!verdict.ok) throw new HttpError(409, "gift_invalid", verdict.reason);
+    giftCents = verdict.giftCents;
+  }
+  amounts.gift_cents = giftCents;
+  const amountDueCard = amounts.total_cents - giftCents;
+
+  // Card needed only for the part the gift doesn't cover.
+  if (amountDueCard > 0 && !cardToken) {
+    throw new HttpError(400, "bad_card", "payment token is required");
+  }
+
   // --- claim seats atomically ----------------------------------------------
   const claimed = await claimSeats(db, sessionId, qty);
   if (!claimed) throw new HttpError(409, "sold_out", "Sorry — not enough spots left for that session");
@@ -115,8 +137,8 @@ export async function onRequestPost(context) {
         `INSERT INTO orders
            (id, org_id, session_id, kind, customer_email, customer_name, customer_phone,
             qty, subtotal_cents, tax_cents, fee_cents, total_cents, status, hold_expires_at, waiver_signed_at,
-            discount_code, discount_cents)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,'pending',?13,?14,?15,?16)`,
+            discount_code, discount_cents, gift_code, gift_cents)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,'pending',?13,?14,?15,?16,?17,?18)`,
       )
       .bind(
         orderId,
@@ -135,6 +157,8 @@ export async function onRequestPost(context) {
         waiverAccepted ? nowIso() : null,
         discountRow ? discountRow.code : null,
         amounts.discount_cents,
+        giftRow ? giftRow.code : null,
+        giftCents,
       )
       .run();
   } catch (err) {
@@ -142,59 +166,75 @@ export async function onRequestPost(context) {
     throw err;
   }
 
-  // --- charge Square --------------------------------------------------------
-  const pay = await createPayment(env, {
-    sourceId: cardToken,
-    amountCents: amounts.total_cents,
-    idempotencyKey: orderId,
-    referenceId: orderId,
-    buyerEmail: email,
-    note: `${row.title} ×${qty}`,
-  });
-  const payment = paymentFrom(pay.data);
-  const succeeded = pay.ok && payment && payment.status === "COMPLETED";
-
-  if (!succeeded) {
-    // Give the seats back and mark the order cancelled; record the attempt.
-    await releaseSeats(db, sessionId, qty);
-    await db
-      .prepare(`UPDATE orders SET status='cancelled', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`)
-      .bind(orderId)
-      .run();
-    await db
-      .prepare(
-        `INSERT INTO payments (id, order_id, provider, provider_ref, kind, amount_cents, status, reason)
-         VALUES (?1,?2,'square',?3,'charge',?4,?5,?6)`,
-      )
-      .bind(
-        newId("pay"),
-        orderId,
-        payment ? payment.id : null,
-        amounts.total_cents,
-        payment ? payment.status : "failed",
-        squareError(pay.data),
-      )
-      .run();
-    throw new HttpError(402, "payment_failed", squareError(pay.data) || "Your card was not charged");
+  // --- reserve the gift certificate (before charging the card) -------------
+  // Reserving decrements the balance race-safely; if the card later fails we
+  // put it back. This stops a concurrent redemption from double-spending it.
+  if (giftRow && giftCents > 0) {
+    const reserved = await reserveGift(db, giftRow.id, giftCents);
+    if (!reserved) {
+      await releaseSeats(db, sessionId, qty);
+      await db
+        .prepare(`UPDATE orders SET status='cancelled', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`)
+        .bind(orderId)
+        .run();
+      throw new HttpError(409, "gift_unavailable", "That gift certificate balance is no longer available.");
+    }
   }
 
-  // --- success: record payment + mark order paid ---------------------------
-  await db.batch([
-    db
-      .prepare(
-        `INSERT INTO payments (id, order_id, provider, provider_ref, kind, amount_cents, status)
-         VALUES (?1,?2,'square',?3,'charge',?4,'completed')`,
-      )
-      .bind(newId("pay"), orderId, payment.id, amounts.total_cents),
-    db
-      .prepare(
-        `UPDATE orders SET status='paid', hold_expires_at=NULL, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`,
-      )
-      .bind(orderId),
-  ]);
+  // --- charge Square for the remainder (if any) ----------------------------
+  let payment = null;
+  if (amountDueCard > 0) {
+    const pay = await createPayment(env, {
+      sourceId: cardToken,
+      amountCents: amountDueCard,
+      idempotencyKey: orderId,
+      referenceId: orderId,
+      buyerEmail: email,
+      note: `${row.title} ×${qty}`,
+    });
+    payment = paymentFrom(pay.data);
+    const succeeded = pay.ok && payment && payment.status === "COMPLETED";
 
-  // Count the redemption (race-safe; honors the price already charged if it
-  // can't be counted, e.g. a cap hit concurrently).
+    if (!succeeded) {
+      // Put the gift balance and seats back, cancel, record the attempt.
+      if (giftRow && giftCents > 0) await releaseGift(db, giftRow.id, giftCents);
+      await releaseSeats(db, sessionId, qty);
+      await db
+        .prepare(`UPDATE orders SET status='cancelled', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`)
+        .bind(orderId)
+        .run();
+      await db
+        .prepare(
+          `INSERT INTO payments (id, order_id, provider, provider_ref, kind, amount_cents, status, reason)
+           VALUES (?1,?2,'square',?3,'charge',?4,?5,?6)`,
+        )
+        .bind(newId("pay"), orderId, payment ? payment.id : null, amountDueCard, payment ? payment.status : "failed", squareError(pay.data))
+        .run();
+      throw new HttpError(402, "payment_failed", squareError(pay.data) || "Your card was not charged");
+    }
+  }
+
+  // --- success: record the card payment (if any) + mark order paid ---------
+  const writes = [];
+  if (payment) {
+    writes.push(
+      db
+        .prepare(
+          `INSERT INTO payments (id, order_id, provider, provider_ref, kind, amount_cents, status)
+           VALUES (?1,?2,'square',?3,'charge',?4,'completed')`,
+        )
+        .bind(newId("pay"), orderId, payment.id, amountDueCard),
+    );
+  }
+  writes.push(
+    db
+      .prepare(`UPDATE orders SET status='paid', hold_expires_at=NULL, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`)
+      .bind(orderId),
+  );
+  await db.batch(writes);
+
+  // Count the discount redemption (race-safe). The gift balance was already
+  // spent when it was reserved above.
   if (discountRow) await redeemDiscount(db, discountRow.id);
 
   return json(200, {
@@ -204,8 +244,9 @@ export async function onRequestPost(context) {
     startAt: row.start_at,
     qty,
     amounts,
-    paymentId: payment.id,
-    receiptUrl: payment.receipt_url || null,
+    amountChargedCents: amountDueCard,
+    paymentId: payment ? payment.id : null,
+    receiptUrl: payment ? payment.receipt_url || null : null,
   });
 }
 

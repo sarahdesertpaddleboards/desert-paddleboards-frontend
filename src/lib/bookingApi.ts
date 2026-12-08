@@ -31,10 +31,13 @@ export interface CheckoutRequest {
   name: string;
   email: string;
   phone?: string;
-  cardToken: string;
+  /** Omitted when a gift certificate covers the whole total. */
+  cardToken?: string;
   waiverAccepted: boolean;
   /** Optional discount code (re-validated server-side). */
   code?: string;
+  /** Optional gift certificate code (re-validated server-side). */
+  giftCode?: string;
 }
 
 export interface AppliedDiscount {
@@ -43,6 +46,13 @@ export interface AppliedDiscount {
   value: number;
   /** What it takes off for the quantity it was validated at (preview only). */
   discountCents: number;
+}
+
+export interface AppliedGift {
+  /** Display form (dashed). */
+  code: string;
+  /** Remaining balance on the certificate (server-authoritative). */
+  balanceCents: number;
 }
 
 export interface CheckoutResult {
@@ -57,7 +67,31 @@ export interface CheckoutResult {
     tax_cents: number;
     fee_cents: number;
     total_cents: number;
+    gift_cents: number;
   };
+  /** What actually went on the card (total − gift). */
+  amountChargedCents: number;
+  paymentId: string | null;
+  receiptUrl: string | null;
+}
+
+export interface GiftPurchaseRequest {
+  amountCents: number;
+  buyerName: string;
+  buyerEmail: string;
+  recipientName?: string;
+  recipientEmail?: string;
+  message?: string;
+  cardToken: string;
+}
+
+export interface GiftPurchaseResult {
+  orderId: string;
+  status: "paid";
+  /** Display form (dashed) of the new certificate code. */
+  code: string;
+  balanceCents: number;
+  recipientEmail: string | null;
   paymentId: string;
   receiptUrl: string | null;
 }
@@ -125,6 +159,55 @@ export async function validateDiscount(
   } catch {
     return { ok: false, message: "Couldn't check that code. Please try again." };
   }
+}
+
+/**
+ * Validate a gift certificate for a session + quantity (+ any discount already
+ * applied, since a gift pays down the discounted total). Returns the balance and
+ * how much it would apply. Never throws (a bad code is a normal result).
+ */
+export async function validateGift(
+  sessionId: string,
+  code: string,
+  qty: number,
+  discountCode?: string,
+): Promise<
+  | { ok: true; code: string; balanceCents: number; giftCents: number; amountDueCents: number }
+  | { ok: false; message: string }
+> {
+  try {
+    const params: Record<string, string> = { code, session: sessionId, qty: String(qty) };
+    if (discountCode) params.discount = discountCode;
+    const qs = new URLSearchParams(params);
+    const res = await fetch(`/booking-api/gift?${qs.toString()}`, { headers: { accept: "application/json" } });
+    const data = await res.json().catch(() => ({}));
+    if (data?.ok) {
+      return {
+        ok: true,
+        code: data.code,
+        balanceCents: data.balanceCents,
+        giftCents: data.giftCents,
+        amountDueCents: data.amountDueCents,
+      };
+    }
+    return { ok: false, message: data?.message || "That gift certificate isn't valid." };
+  } catch {
+    return { ok: false, message: "Couldn't check that gift certificate. Please try again." };
+  }
+}
+
+/** Buy a gift certificate. Throws an Error with a friendly message on failure. */
+export async function postGiftPurchase(payload: GiftPurchaseRequest): Promise<GiftPurchaseResult> {
+  const res = await fetch(`/booking-api/gift-purchase`, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || "Something went wrong buying your gift certificate.");
+  }
+  return data as GiftPurchaseResult;
 }
 
 /** Throws an Error with a user-friendly message if the booking fails. */

@@ -27,6 +27,7 @@ import LocationDetail from "./pages/locations/[slug]";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import BookPilot from "./pages/BookPilot";
 import Checkout from "./pages/Checkout";
+import Gift from "./pages/Gift";
 import GuideThankYou from "./pages/GuideThankYou";
 import CustomBoards from "./pages/CustomBoards";
 import Airstream from "./pages/Airstream";
@@ -118,6 +119,8 @@ export const routes: RouteRecord[] = [
       // Deep-linkable checkout: /checkout?s=<sessionId>[&qty=n]. Date/location/
       // product/price are fed in from the session id; client-only, noindex.
       { path: "checkout", element: <Checkout /> },
+      // Buy a gift certificate. Client-only (Square SDK), noindexed.
+      { path: "gift", element: <Gift /> },
       { path: "guides/black-canyon/thank-you", element: <GuideThankYou /> },
 
       { path: "*", element: <NotFound /> },

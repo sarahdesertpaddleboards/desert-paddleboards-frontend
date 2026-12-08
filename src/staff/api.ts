@@ -378,9 +378,23 @@ export interface BookingLinkDiscount {
   live: boolean;
 }
 
+/** An issued gift certificate (admin view). */
+export interface BookingLinkGiftCert {
+  id: string;
+  /** Display form (dashed). */
+  code: string;
+  initialCents: number;
+  balanceCents: number;
+  status: "active" | "disabled";
+  purchaserName: string | null;
+  recipientName: string | null;
+  createdAt: string;
+}
+
 export interface BookingLinksData {
   sessions: BookingLinkSession[];
   discounts: BookingLinkDiscount[];
+  giftCertificates: BookingLinkGiftCert[];
 }
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
