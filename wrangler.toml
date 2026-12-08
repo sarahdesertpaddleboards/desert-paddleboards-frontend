@@ -47,6 +47,10 @@ STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
 # secrets/vars are per-environment; the production SQUARE_* secrets do NOT apply
 # to branch/preview deployments). Do NOT also declare them here — a duplicate
 # name fails the deploy with "Binding name '…' already in use".
+# SQUARE_LOCATION_ID is public (ships in client JS), so provide it here so the
+# Preview deploy always has it; leave SQUARE_ENV + SQUARE_ACCESS_TOKEN to the
+# dashboard Preview env.
+SQUARE_LOCATION_ID = "L40A7MWTB4PSW"
 
 [[env.preview.d1_databases]]
 binding = "STAFF_DB"
