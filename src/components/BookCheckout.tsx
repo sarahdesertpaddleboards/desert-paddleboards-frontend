@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   type BookingSession,
-  postBookingCheckout,
-  estimateTotalCents,
-  fmtUSD,
+  type AppliedDiscount,
   type CheckoutResult,
+  postBookingCheckout,
+  validateDiscount,
+  estimateTotalCents,
+  discountCentsFor,
+  fmtUSD,
 } from "@/lib/bookingApi";
 
 /**
@@ -61,11 +64,14 @@ function loadSquareSdk(): Promise<void> {
 export default function BookCheckout({
   session,
   initialQty = 1,
+  initialCode = "",
   onSuccess,
 }: {
   session: BookingSession;
   /** Pre-fill the ticket quantity (e.g. from a `?qty=` deep link). */
   initialQty?: number;
+  /** Pre-fill + auto-apply a discount code (e.g. from a `?code=` deep link). */
+  initialCode?: string;
   onSuccess?: (r: CheckoutResult) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -80,13 +86,20 @@ export default function BookCheckout({
   const [phone, setPhone] = useState("");
   const [waiver, setWaiver] = useState(false);
 
+  const [codeInput, setCodeInput] = useState(initialCode);
+  const [applied, setApplied] = useState<AppliedDiscount | null>(null);
+  const [codeMsg, setCodeMsg] = useState<string | null>(null);
+  const [applyingCode, setApplyingCode] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckoutResult | null>(null);
 
   const configured = Boolean(APP_ID && LOCATION_ID);
   const maxQty = qtyCap;
-  const totals = estimateTotalCents(session, qty);
+  const subtotalCents = session.priceCents * qty;
+  const discountCents = applied ? discountCentsFor(applied.kind, applied.value, subtotalCents) : 0;
+  const totals = estimateTotalCents(session, qty, discountCents);
 
   // On a successful booking the form is replaced by the confirmation; scroll it
   // into view so the "You're booked" message is what the customer sees (the
@@ -125,6 +138,35 @@ export default function BookCheckout({
     };
   }, [configured, result]);
 
+  // Validate + apply a discount code (button, or auto on mount for ?code=).
+  async function applyCode(raw?: string) {
+    const typed = (raw ?? codeInput).trim();
+    setCodeMsg(null);
+    if (!typed) {
+      setApplied(null);
+      return;
+    }
+    setApplyingCode(true);
+    try {
+      const v = await validateDiscount(session.sessionId, typed, qty);
+      if (v.ok) {
+        setApplied(v.discount);
+        setCodeInput(v.discount.code);
+      } else {
+        setApplied(null);
+        setCodeMsg(v.message);
+      }
+    } finally {
+      setApplyingCode(false);
+    }
+  }
+
+  // Auto-apply a code baked into the link (?code=…), once on mount.
+  useEffect(() => {
+    if (initialCode.trim()) applyCode(initialCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function handlePay() {
     setError(null);
     if (!name.trim()) return setError("Please enter your name.");
@@ -134,6 +176,25 @@ export default function BookCheckout({
 
     setSubmitting(true);
     try {
+      // If a code is typed but not applied (or was changed), validate it now so
+      // we never charge full price on a code the customer entered.
+      let effectiveCode: string | undefined;
+      const typed = codeInput.trim();
+      if (typed) {
+        if (applied && applied.code.toUpperCase() === typed.toUpperCase()) {
+          effectiveCode = applied.code;
+        } else {
+          const v = await validateDiscount(session.sessionId, typed, qty);
+          if (!v.ok) {
+            setApplied(null);
+            setCodeMsg(v.message);
+            throw new Error(v.message);
+          }
+          setApplied(v.discount);
+          effectiveCode = v.discount.code;
+        }
+      }
+
       const tok = await cardInstance.current.tokenize();
       if (tok.status !== "OK" || !tok.token) {
         throw new Error(tok.errors?.[0]?.message || "Please check your card details.");
@@ -146,6 +207,7 @@ export default function BookCheckout({
         phone: phone.trim() || undefined,
         cardToken: tok.token,
         waiverAccepted: waiver,
+        code: effectiveCode,
       });
       setResult(r);
       onSuccess?.(r);
@@ -225,8 +287,49 @@ export default function BookCheckout({
         </label>
       )}
 
+      <div>
+        <div className="mb-1 text-sm font-medium">Discount code</div>
+        <div className="flex gap-2">
+          <input
+            className={inputCls}
+            value={codeInput}
+            placeholder="Enter code"
+            autoCapitalize="characters"
+            onChange={(e) => {
+              setCodeInput(e.target.value);
+              setApplied(null);
+              setCodeMsg(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyCode();
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => applyCode()}
+            disabled={applyingCode || !codeInput.trim()}
+            className="shrink-0 rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+          >
+            {applyingCode ? "Checking…" : "Apply"}
+          </button>
+        </div>
+        {applied && discountCents > 0 && (
+          <p className="mt-1 text-xs text-green-700">Code {applied.code} applied — {fmtUSD(discountCents)} off.</p>
+        )}
+        {codeMsg && <p className="mt-1 text-xs text-red-600">{codeMsg}</p>}
+      </div>
+
       <div className="rounded-lg bg-muted/50 p-3 text-sm">
         <Row label={`${fmtUSD(session.priceCents)} × ${qty}`} value={fmtUSD(totals.subtotal)} />
+        {totals.discount > 0 && (
+          <Row
+            label={`Discount${applied ? ` (${applied.code})` : ""}`}
+            value={`−${fmtUSD(totals.discount)}`}
+          />
+        )}
         <Row label="Sales tax (AZ TPT)" value={fmtUSD(totals.tax)} />
         <Row label="Booking fee" value={fmtUSD(totals.fee)} />
         <div className="mt-1 flex justify-between border-t pt-1 font-semibold">

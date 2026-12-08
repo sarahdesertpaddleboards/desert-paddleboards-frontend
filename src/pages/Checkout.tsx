@@ -19,6 +19,7 @@ export default function Checkout() {
   const [params] = useSearchParams();
   const sessionId = params.get("s") || "";
   const qtyParam = Math.trunc(Number(params.get("qty"))) || 1;
+  const codeParam = params.get("code") || "";
 
   const [session, setSession] = useState<BookingSession | null>(null);
   // Always start in "loading" so the prerendered shell and the first client
@@ -62,12 +63,22 @@ export default function Checkout() {
         </div>
       )}
 
-      {state === "ready" && session && <Ready session={session} initialQty={qtyParam} />}
+      {state === "ready" && session && (
+        <Ready session={session} initialQty={qtyParam} initialCode={codeParam} />
+      )}
     </div>
   );
 }
 
-function Ready({ session, initialQty }: { session: BookingSession; initialQty: number }) {
+function Ready({
+  session,
+  initialQty,
+  initialCode,
+}: {
+  session: BookingSession;
+  initialQty: number;
+  initialCode: string;
+}) {
   const bookable = session.bookable ?? (!session.soldOut && !session.past);
 
   return (
@@ -83,7 +94,7 @@ function Ready({ session, initialQty }: { session: BookingSession; initialQty: n
       </div>
 
       {bookable ? (
-        <BookCheckout session={session} initialQty={initialQty} />
+        <BookCheckout session={session} initialQty={initialQty} initialCode={initialCode} />
       ) : (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-800">
           <p className="font-medium">

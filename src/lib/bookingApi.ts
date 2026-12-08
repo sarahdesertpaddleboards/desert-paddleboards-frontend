@@ -33,6 +33,16 @@ export interface CheckoutRequest {
   phone?: string;
   cardToken: string;
   waiverAccepted: boolean;
+  /** Optional discount code (re-validated server-side). */
+  code?: string;
+}
+
+export interface AppliedDiscount {
+  code: string;
+  kind: "percent" | "fixed";
+  value: number;
+  /** What it takes off for the quantity it was validated at (preview only). */
+  discountCents: number;
 }
 
 export interface CheckoutResult {
@@ -43,6 +53,7 @@ export interface CheckoutResult {
   qty: number;
   amounts: {
     subtotal_cents: number;
+    discount_cents: number;
     tax_cents: number;
     fee_cents: number;
     total_cents: number;
@@ -84,6 +95,38 @@ export async function getBookingSession(sessionId: string): Promise<BookingSessi
   }
 }
 
+/**
+ * Validate a discount code for a session + quantity. Returns the discount to
+ * preview, or a friendly message. Never throws (bad code is a normal result).
+ */
+export async function validateDiscount(
+  sessionId: string,
+  code: string,
+  qty: number,
+): Promise<{ ok: true; discount: AppliedDiscount } | { ok: false; message: string }> {
+  try {
+    const qs = new URLSearchParams({ code, session: sessionId, qty: String(qty) });
+    const res = await fetch(`/booking-api/discount?${qs.toString()}`, {
+      headers: { accept: "application/json" },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data?.ok) {
+      return {
+        ok: true,
+        discount: {
+          code: data.code,
+          kind: data.kind,
+          value: data.value,
+          discountCents: data.discountCents,
+        },
+      };
+    }
+    return { ok: false, message: data?.message || "That code isn't valid." };
+  } catch {
+    return { ok: false, message: "Couldn't check that code. Please try again." };
+  }
+}
+
 /** Throws an Error with a user-friendly message if the booking fails. */
 export async function postBookingCheckout(payload: CheckoutRequest): Promise<CheckoutResult> {
   const res = await fetch(`/booking-api/checkout`, {
@@ -98,12 +141,27 @@ export async function postBookingCheckout(payload: CheckoutRequest): Promise<Che
   return data as CheckoutResult;
 }
 
+/** Discount in cents for a code (percent/fixed) off a subtotal — preview mirror
+ *  of the server rule; the server value is authoritative at checkout. */
+export function discountCentsFor(kind: "percent" | "fixed", value: number, subtotalCents: number): number {
+  let d = 0;
+  if (kind === "percent") d = Math.round((subtotalCents * value) / 100);
+  else if (kind === "fixed") d = Math.round(value);
+  return Math.min(Math.max(0, d), subtotalCents);
+}
+
 /** Compute the displayed total the same way the server does (for the summary). */
-export function estimateTotalCents(s: Pick<BookingSession, "priceCents" | "taxRate" | "feeRate">, qty: number) {
+export function estimateTotalCents(
+  s: Pick<BookingSession, "priceCents" | "taxRate" | "feeRate">,
+  qty: number,
+  discountCents = 0,
+) {
   const subtotal = s.priceCents * qty;
-  const tax = Math.round(subtotal * s.taxRate);
-  const fee = Math.round(subtotal * s.feeRate);
-  return { subtotal, tax, fee, total: subtotal + tax + fee };
+  const discount = Math.min(Math.max(0, Math.round(discountCents)), subtotal);
+  const taxable = subtotal - discount;
+  const tax = Math.round(taxable * s.taxRate);
+  const fee = Math.round(taxable * s.feeRate);
+  return { subtotal, discount, tax, fee, total: taxable + tax + fee };
 }
 
 export const fmtUSD = (cents: number) =>

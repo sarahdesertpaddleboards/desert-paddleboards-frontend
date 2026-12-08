@@ -24,6 +24,7 @@ import {
   cleanText,
 } from "../../server/staff/http.js";
 import { computeAmounts } from "../../server/booking/money.js";
+import { loadDiscount, evaluateDiscount, redeemDiscount } from "../../server/booking/discounts.js";
 import { claimSeats, releaseSeats } from "../../server/booking/inventory.js";
 import { createPayment, squareConfigured, paymentFrom } from "../../server/booking/square.js";
 
@@ -42,6 +43,7 @@ export async function onRequestPost(context) {
   const email = normalizeEmail(body.email);
   const phone = cleanText(body.phone, 40);
   const cardToken = cleanText(body.cardToken, 2048);
+  const discountCode = cleanText(body.code, 64);
   const waiverAccepted = body.waiverAccepted === true;
 
   if (!sessionId) throw new HttpError(400, "bad_request", "sessionId is required");
@@ -77,12 +79,27 @@ export async function onRequestPost(context) {
     throw new HttpError(400, "waiver_required", "Please accept the waiver to continue");
   }
 
+  // --- discount (optional) --------------------------------------------------
+  // Re-validate server-side (a code previewed on the page may have lapsed).
+  // If a code was supplied but isn't valid, fail rather than silently charging
+  // full price — the customer saw a discounted total.
+  let discountRow = null;
+  let discountCents = 0;
+  if (discountCode) {
+    const subtotalCents = Math.round(row.price_cents) * qty;
+    discountRow = await loadDiscount(db, row.org_id, discountCode);
+    const verdict = evaluateDiscount(discountRow, { productId: row.product_id, subtotalCents });
+    if (!verdict.ok) throw new HttpError(409, "discount_invalid", verdict.reason);
+    discountCents = verdict.discountCents;
+  }
+
   // --- money ----------------------------------------------------------------
   const amounts = computeAmounts({
     priceCents: row.price_cents,
     taxRate: row.tax_rate,
     feeRate: row.booking_fee_rate,
     qty,
+    discountCents,
   });
 
   // --- claim seats atomically ----------------------------------------------
@@ -97,8 +114,9 @@ export async function onRequestPost(context) {
       .prepare(
         `INSERT INTO orders
            (id, org_id, session_id, kind, customer_email, customer_name, customer_phone,
-            qty, subtotal_cents, tax_cents, fee_cents, total_cents, status, hold_expires_at, waiver_signed_at)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,'pending',?13,?14)`,
+            qty, subtotal_cents, tax_cents, fee_cents, total_cents, status, hold_expires_at, waiver_signed_at,
+            discount_code, discount_cents)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,'pending',?13,?14,?15,?16)`,
       )
       .bind(
         orderId,
@@ -115,6 +133,8 @@ export async function onRequestPost(context) {
         amounts.total_cents,
         plusMinutes(HOLD_MINUTES),
         waiverAccepted ? nowIso() : null,
+        discountRow ? discountRow.code : null,
+        amounts.discount_cents,
       )
       .run();
   } catch (err) {
@@ -172,6 +192,10 @@ export async function onRequestPost(context) {
       )
       .bind(orderId),
   ]);
+
+  // Count the redemption (race-safe; honors the price already charged if it
+  // can't be counted, e.g. a cap hit concurrently).
+  if (discountRow) await redeemDiscount(db, discountRow.id);
 
   return json(200, {
     orderId,
