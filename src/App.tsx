@@ -26,6 +26,7 @@ import LocationsIndex from "./pages/locations/index";
 import LocationDetail from "./pages/locations/[slug]";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import BookPilot from "./pages/BookPilot";
+import Checkout from "./pages/Checkout";
 import GuideThankYou from "./pages/GuideThankYou";
 import CustomBoards from "./pages/CustomBoards";
 import Airstream from "./pages/Airstream";
@@ -113,6 +114,9 @@ export const routes: RouteRecord[] = [
       // Native booking engine PILOT (mat rentals, Square sandbox). Client-only,
       // noindex, unlinked — excluded from prerender in vite.config.ts.
       { path: "book-pilot", element: <BookPilot /> },
+      // Deep-linkable checkout: /checkout?s=<sessionId>[&qty=n]. Date/location/
+      // product/price are fed in from the session id; client-only, noindex.
+      { path: "checkout", element: <Checkout /> },
       { path: "guides/black-canyon/thank-you", element: <GuideThankYou /> },
 
       { path: "*", element: <NotFound /> },

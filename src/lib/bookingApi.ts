@@ -7,6 +7,8 @@ export interface BookingSession {
   sessionId: string;
   productId: string;
   title: string;
+  /** Venue/location label (product.venue_key); null if not set. */
+  venueKey: string | null;
   kind: string;
   startAt: string;
   endAt: string | null;
@@ -17,6 +19,10 @@ export interface BookingSession {
   remaining: number;
   soldOut: boolean;
   waiverRequired: boolean;
+  /** Only returned by getBookingSession (single-session lookup). */
+  past?: boolean;
+  /** Only returned by getBookingSession: safe to show the pay form. */
+  bookable?: boolean;
 }
 
 export interface CheckoutRequest {
@@ -56,6 +62,25 @@ export async function getBookingAvailability(productId?: string): Promise<Bookin
     return Array.isArray(data?.sessions) ? (data.sessions as BookingSession[]) : [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * Fetch ONE session by id for the deep-linkable checkout. Returns null if the
+ * link is unknown/invalid. A session that exists but can't be booked (sold out,
+ * past, closed) still comes back, with `bookable: false` and `soldOut`/`past`
+ * set, so the page can explain why.
+ */
+export async function getBookingSession(sessionId: string): Promise<BookingSession | null> {
+  try {
+    const res = await fetch(`/booking-api/session?id=${encodeURIComponent(sessionId)}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data?.session as BookingSession) ?? null;
+  } catch {
+    return null;
   }
 }
 

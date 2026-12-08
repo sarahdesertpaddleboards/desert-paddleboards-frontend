@@ -60,16 +60,21 @@ function loadSquareSdk(): Promise<void> {
 
 export default function BookCheckout({
   session,
+  initialQty = 1,
   onSuccess,
 }: {
   session: BookingSession;
+  /** Pre-fill the ticket quantity (e.g. from a `?qty=` deep link). */
+  initialQty?: number;
   onSuccess?: (r: CheckoutResult) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const cardInstance = useRef<SquareCard | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
   const [cardReady, setCardReady] = useState(false);
 
-  const [qty, setQty] = useState(1);
+  const qtyCap = Math.min(10, Math.max(1, session.remaining));
+  const [qty, setQty] = useState(() => Math.min(qtyCap, Math.max(1, Math.trunc(initialQty) || 1)));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -80,8 +85,16 @@ export default function BookCheckout({
   const [result, setResult] = useState<CheckoutResult | null>(null);
 
   const configured = Boolean(APP_ID && LOCATION_ID);
-  const maxQty = Math.min(10, Math.max(1, session.remaining));
+  const maxQty = qtyCap;
   const totals = estimateTotalCents(session, qty);
+
+  // On a successful booking the form is replaced by the confirmation; scroll it
+  // into view so the "You're booked" message is what the customer sees (the
+  // checkout can be far down the page when it's reached via a deep link).
+  useEffect(() => {
+    if (!result || typeof window === "undefined") return;
+    successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [result]);
 
   // Mount the Square card field once.
   useEffect(() => {
@@ -145,7 +158,7 @@ export default function BookCheckout({
 
   if (result) {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center">
+      <div ref={successRef} className="scroll-mt-24 rounded-xl border border-green-200 bg-green-50 p-6 text-center">
         <h3 className="text-lg font-semibold text-green-800">You're booked! 🎉</h3>
         <p className="mt-1 text-sm text-green-700">
           {result.qty} × {result.title} — {fmtUSD(result.amounts.total_cents)} paid.

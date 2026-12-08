@@ -32,7 +32,11 @@ export default defineConfig({
     includedRoutes(paths: string[]) {
       return [
         ...paths.filter(
-          (path) => !path.startsWith("/admin") && path !== "/success" && path !== "/book-pilot",
+          (path) =>
+            !path.startsWith("/admin") &&
+            path !== "/success" &&
+            path !== "/book-pilot" &&
+            path !== "/checkout",
         ),
         // Rendered by the catch-all route into dist/404.html. Cloudflare Pages
         // serves that file with a real 404 status for any URL without its own
