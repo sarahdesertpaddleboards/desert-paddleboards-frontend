@@ -341,8 +341,47 @@ export const staffApi = {
         "/admin/staff/import",
         { text, sendInvites },
       ),
+    bookingLinks: () => call<BookingLinksData>("GET", "/admin/booking-links"),
   },
 };
+
+/** A bookable session the admin can turn into a /checkout link. */
+export interface BookingLinkSession {
+  sessionId: string;
+  productId: string;
+  title: string;
+  venueKey: string | null;
+  kind: string;
+  startAt: string;
+  endAt: string | null;
+  priceCents: number;
+  taxRate: number;
+  feeRate: number;
+  capacity: number;
+  remaining: number;
+  soldOut: boolean;
+}
+
+/** An active discount code that can be baked into a link. */
+export interface BookingLinkDiscount {
+  id: string;
+  code: string;
+  description: string | null;
+  kind: "percent" | "fixed";
+  value: number;
+  /** null = applies to any product in the org. */
+  productId: string | null;
+  minSubtotalCents: number;
+  maxRedemptions: number | null;
+  timesRedeemed: number;
+  /** Usable right now (in window + under its cap). Checkout re-validates. */
+  live: boolean;
+}
+
+export interface BookingLinksData {
+  sessions: BookingLinkSession[];
+  discounts: BookingLinkDiscount[];
+}
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
   venmo: "Venmo",

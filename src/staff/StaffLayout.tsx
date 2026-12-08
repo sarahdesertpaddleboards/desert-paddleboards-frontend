@@ -81,6 +81,7 @@ function Chrome() {
           <NavItem to="/staff/admin/shifts">Schedule</NavItem>
           <NavItem to="/staff/admin/payroll">Payroll</NavItem>
           <NavItem to="/staff/admin/people">People</NavItem>
+          <NavItem to="/staff/admin/booking-links">Links</NavItem>
         </>
       ) : null}
     </nav>
