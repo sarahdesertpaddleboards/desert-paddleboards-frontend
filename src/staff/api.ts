@@ -86,6 +86,8 @@ export interface EventBooking {
   remaining: number;
   priceCents: number | null;
   status: string | null;
+  /** false = link-only (bookable by link but hidden from the public calendar). */
+  listed: boolean;
   /** Share link to the ready-to-pay checkout, e.g. /checkout?s=sess_… */
   checkoutPath: string;
 }
@@ -169,7 +171,7 @@ export interface ShiftInput {
   fareharborAvailabilityPk?: number | null;
   /** Sell this event online too: creates a public booking session (public
    *  calendar + checkout) linked to the shift. Omit for staff-only events. */
-  publish?: { productId: string; capacity: number; priceCents?: number } | null;
+  publish?: { productId: string; capacity: number; priceCents?: number; listed?: boolean } | null;
 }
 
 /** A sellable venue/experience Sarah can attach to an event to sell online. */

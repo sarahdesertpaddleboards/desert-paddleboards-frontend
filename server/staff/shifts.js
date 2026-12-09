@@ -162,6 +162,8 @@ export function toPublicEvent(row) {
           remaining: Math.max(0, (row.booking_capacity ?? 0) - (row.booking_seats_sold ?? 0)),
           priceCents: row.booking_price_cents ?? null,
           status: row.booking_status ?? null,
+          // false = link-only (hidden from the public calendar).
+          listed: row.booking_listed !== 0,
           checkoutPath: `/checkout?s=${row.booking_session_id}`,
         }
       : null,
@@ -186,6 +188,7 @@ export const EVENT_WITH_COUNTS = `
     bs.capacity   AS booking_capacity,
     bs.seats_sold AS booking_seats_sold,
     bs.status     AS booking_status,
+    bs.listed     AS booking_listed,
     COALESCE(bs.price_cents, bp.price_cents) AS booking_price_cents,
     bp.title      AS booking_product_title
   FROM events e

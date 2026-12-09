@@ -72,7 +72,10 @@ async function readPublish(db, raw) {
   if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > 1_000_000) {
     throw new HttpError(400, "invalid_price", "Price should be a whole dollar amount.");
   }
-  return { sessionId: newId("sess"), productId, capacity, priceCents };
+  // listed = 1 (default): on the public calendar. 0: link-only (community
+  // events that take online bookings but aren't advertised publicly).
+  const listed = raw.listed === false || raw.listed === 0 ? 0 : 1;
+  return { sessionId: newId("sess"), productId, capacity, priceCents, listed };
 }
 
 export async function onRequestPost(context) {
@@ -138,10 +141,10 @@ export async function onRequestPost(context) {
       db
         .prepare(
           `INSERT INTO booking_sessions
-             (id, product_id, org_id, start_at, end_at, capacity, seats_sold, price_cents, staff_event_id, status)
-           VALUES (?1, ?2, 'dpb', ?3, ?4, ?5, 0, ?6, ?7, 'open')`,
+             (id, product_id, org_id, start_at, end_at, capacity, seats_sold, price_cents, listed, staff_event_id, status)
+           VALUES (?1, ?2, 'dpb', ?3, ?4, ?5, 0, ?6, ?7, ?8, 'open')`,
         )
-        .bind(publish.sessionId, publish.productId, fields.start_at, fields.end_at ?? null, publish.capacity, publish.priceCents, id),
+        .bind(publish.sessionId, publish.productId, fields.start_at, fields.end_at ?? null, publish.capacity, publish.priceCents, publish.listed, id),
     );
   }
   await db.batch(statements);

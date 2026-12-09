@@ -19,6 +19,9 @@ export async function onRequestGet(context) {
   const where = [
     "p.status = 'active'",
     "s.status IN ('open','soldout')",
+    // Link-only sessions (listed = 0) are bookable by their share link but
+    // hidden from the public calendar + venue discovery.
+    "s.listed = 1",
     "datetime(s.start_at) > datetime('now')",
   ];
   const binds = [];

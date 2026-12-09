@@ -408,9 +408,18 @@ function PublicBookingCard({ booking }: { booking: EventBooking }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">On sale online</CardTitle>
+        <CardTitle className="text-lg">
+          On sale online
+          {!booking.listed ? (
+            <Badge variant="outline" className="ml-2 align-middle font-normal">
+              Link only
+            </Badge>
+          ) : null}
+        </CardTitle>
         <CardDescription>
-          This event shows on the public calendar with a Buy ticket button. Share the link, or build a discount-coded one on Links.
+          {booking.listed
+            ? "This event shows on the public calendar with a Buy ticket button. Share the link, or build a discount-coded one on Links."
+            : "Hidden from the public calendar. People can only book through this share link — send it to the community event's guests. You can also build a discount-coded one on Links."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">

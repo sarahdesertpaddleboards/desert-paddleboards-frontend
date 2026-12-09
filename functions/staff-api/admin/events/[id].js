@@ -57,6 +57,19 @@ export async function onRequestPatch(context) {
       .bind(...keys.map((k) => updates[k]), nowIso(), id)
       .run();
   }
+  // Keep an online-booking session in step with the shift: cancelling the shift
+  // takes it off sale, reopening puts it back.
+  if (updates.status === "cancelled") {
+    await db
+      .prepare("UPDATE booking_sessions SET status = 'cancelled' WHERE staff_event_id = ?1 AND status != 'cancelled'")
+      .bind(id)
+      .run();
+  } else if (updates.status === "open") {
+    await db
+      .prepare("UPDATE booking_sessions SET status = 'open' WHERE staff_event_id = ?1 AND status = 'cancelled'")
+      .bind(id)
+      .run();
+  }
   return json(200, await loadEventDetail(db, id));
 }
 
@@ -71,8 +84,19 @@ export async function onRequestDelete(context) {
   if (c > 0) {
     throw new HttpError(409, "has_people", "People have applied or are confirmed. Cancel the shift instead.");
   }
+  // If it was on sale online, don't strand paid customers.
+  const sess = await db
+    .prepare("SELECT seats_sold FROM booking_sessions WHERE staff_event_id = ?1")
+    .bind(id)
+    .first();
+  if (sess && sess.seats_sold > 0) {
+    throw new HttpError(409, "tickets_sold", "Tickets have sold online for this event. Cancel the shift instead of deleting it.");
+  }
   const ev = await db.prepare("SELECT calendar_key FROM events WHERE id = ?1").bind(id).first();
-  const stmts = [db.prepare("DELETE FROM events WHERE id = ?1").bind(id)];
+  const stmts = [
+    db.prepare("DELETE FROM booking_sessions WHERE staff_event_id = ?1").bind(id),
+    db.prepare("DELETE FROM events WHERE id = ?1").bind(id),
+  ];
   if (ev?.calendar_key) {
     stmts.unshift(
       db

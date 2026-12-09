@@ -35,6 +35,8 @@ export interface ShiftFormValues {
   bookingCapacity: string;
   /** Ticket price in dollars (defaults to the venue's). */
   bookingPrice: string;
+  /** true = show it on the public calendar; false = link-only (community). */
+  bookingListed: boolean;
 }
 
 export function emptyShiftValues(): ShiftFormValues {
@@ -55,6 +57,7 @@ export function emptyShiftValues(): ShiftFormValues {
     productId: "",
     bookingCapacity: "",
     bookingPrice: "",
+    bookingListed: true,
   };
 }
 
@@ -93,6 +96,7 @@ export function shiftValuesFrom(s: {
     productId: "",
     bookingCapacity: "",
     bookingPrice: "",
+    bookingListed: true,
   };
 }
 
@@ -139,6 +143,7 @@ export function shiftInputFrom(v: ShiftFormValues): ShiftInput {
     input.publish = {
       productId: v.productId,
       capacity: Number(v.bookingCapacity) || 0,
+      listed: v.bookingListed,
       ...(priceCents != null && Number.isFinite(priceCents) ? { priceCents } : {}),
     };
   }
@@ -410,6 +415,36 @@ export default function ShiftForm({
                   </div>
                 </div>
               </div>
+              <fieldset className="space-y-1.5">
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="booking-listed"
+                    className="mt-0.5 size-4 accent-[#1f3a4d]"
+                    checked={v.bookingListed}
+                    onChange={() => setV((p) => ({ ...p, bookingListed: true }))}
+                  />
+                  <span>
+                    <span className="font-medium">Show it on the public calendar</span>
+                    <span className="block text-xs text-muted-foreground">Anyone can find and book it on the website.</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="booking-listed"
+                    className="mt-0.5 size-4 accent-[#1f3a4d]"
+                    checked={!v.bookingListed}
+                    onChange={() => setV((p) => ({ ...p, bookingListed: false }))}
+                  />
+                  <span>
+                    <span className="font-medium">Link only — don't show it on the calendar</span>
+                    <span className="block text-xs text-muted-foreground">
+                      For community events: people book through the share link, but it's hidden from the public calendar.
+                    </span>
+                  </span>
+                </label>
+              </fieldset>
               <p className="text-xs text-muted-foreground">
                 Tax and the booking fee are added at checkout. You'll get the share link once the shift is posted.
               </p>
