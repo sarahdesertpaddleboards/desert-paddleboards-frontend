@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { QRCodeSVG } from "qrcode.react";
@@ -27,6 +28,15 @@ import { fmtDateHeader, fmtTime, useUpcomingSessions } from "@/lib/sessions";
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
+import {
+  getNativeAvailabilityByItem,
+  type BookingSession,
+} from "@/lib/bookingApi";
+
+/** $35.00 from cents, for the native-checkout (test) panel. */
+function usd(cents: number): string {
+  return `$${(cents / 100).toFixed(2).replace(/\.00$/, "")}`;
+}
 
 const CITY_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
 
@@ -40,6 +50,30 @@ export default function LocationDetail() {
   const exp = getExperienceBySlug(slug);
   const city = exp ? undefined : getCityClassBySlug(slug);
   const upcomingSessions = useUpcomingSessions();
+
+  // --- Native-checkout SANDBOX (test only; behind ?native) ----------------
+  // When the page is opened with ?native, we ask the native booking engine
+  // whether this experience (by its FareHarbor item id) has native sessions in
+  // D1. If it does, the page offers direct in-site payment (/checkout?s=…)
+  // instead of the FareHarbor lightframe — so we can test the whole native flow
+  // against the real discovery page before switching anything over. Invisible
+  // to real visitors (no ?native, no native sessions seeded). Client-only so
+  // the SSG build never reads window.
+  const [nativeMode, setNativeMode] = useState(false);
+  const [nativeSessions, setNativeSessions] = useState<BookingSession[]>([]);
+  const itemIdForNative = exp ? exp.itemId : city?.fareharborItemId;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const on = new URLSearchParams(window.location.search).has("native");
+    setNativeMode(on);
+    if (on && typeof itemIdForNative === "number") {
+      getNativeAvailabilityByItem(itemIdForNative)
+        .then(setNativeSessions)
+        .catch(() => setNativeSessions([]));
+    } else {
+      setNativeSessions([]);
+    }
+  }, [itemIdForNative]);
 
   // Unknown slug — no pre-rendered page exists, so Cloudflare served 404.html
   // (with a 404 status). Render the same page so hydration matches it.
@@ -115,6 +149,11 @@ export default function LocationDetail() {
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
         .slice(0, 8)
     : [];
+
+  // Native sandbox is "active" only when the flag is on AND we actually have
+  // native dates to sell; otherwise the page behaves exactly as it does live.
+  const nativeActive = nativeMode && nativeSessions.length > 0;
+  const soonestNativeId = nativeSessions[0]?.sessionId;
 
   // "Getting there" — directions destination for this venue, if we can route.
   const dest = exp
@@ -245,9 +284,61 @@ export default function LocationDetail() {
             </p>
           )}
 
+          {/* Native-checkout sandbox banner (test only; behind ?native). */}
+          {nativeMode ? (
+            <div className="rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-3 text-sm">
+              <p className="font-semibold text-primary">Sandbox: native checkout (test)</p>
+              <p className="mt-1 text-muted-foreground">
+                {nativeActive
+                  ? "The dates below take payment directly on our site — no redirect to FareHarbor. This is the future in-site booking flow."
+                  : "No native dates are seeded for this experience yet, so it still books through FareHarbor."}
+              </p>
+            </div>
+          ) : null}
+
+          {/* Native dates — direct in-site checkout (sandbox). */}
+          {nativeActive ? (
+            <div className="space-y-3">
+              <h2 className="text-xl font-bold">Upcoming dates</h2>
+              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
+                {nativeSessions.map((s) => {
+                  const soldOut = s.soldOut || s.remaining <= 0;
+                  return (
+                    <li
+                      key={s.sessionId}
+                      className="flex items-center justify-between gap-3 bg-card px-4 py-3"
+                    >
+                      <span className="text-sm font-medium">
+                        {fmtDateHeader(s.startAt)}
+                        <span className="ml-2 font-normal text-muted-foreground">
+                          {fmtTime(s.startAt)}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <span className="text-sm text-muted-foreground">{usd(s.priceCents)}</span>
+                        {soldOut ? (
+                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+                            Sold out
+                          </span>
+                        ) : (
+                          <Link
+                            to={`/checkout?s=${encodeURIComponent(s.sessionId)}`}
+                            className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                          >
+                            Buy ticket
+                          </Link>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+
           {/* Upcoming dates for FareHarbor venues — live feed (seeded from the
               build-time snapshot, so they're in the prerendered HTML too). */}
-          {fhDates.length > 0 ? (
+          {!nativeActive && fhDates.length > 0 ? (
             <div className="space-y-3">
               <h2 className="text-xl font-bold">Upcoming dates</h2>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
@@ -388,7 +479,7 @@ export default function LocationDetail() {
         <aside className="lg:col-span-1">
           <div className="sticky top-24 space-y-4">
           <div className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-            {!scheduled ? (
+            {!scheduled && !nativeActive ? (
               <>
                 <h2 className="text-xl font-bold">Event not currently scheduled</h2>
                 <p className="text-sm text-muted-foreground">
@@ -408,6 +499,19 @@ export default function LocationDetail() {
                 >
                   Call or text 602.456.0884
                 </a>
+              </>
+            ) : nativeActive ? (
+              <>
+                <h2 className="text-xl font-bold">Book this experience</h2>
+                <p className="text-sm text-muted-foreground">
+                  Pay directly on our site — no redirect. {usd(nativeSessions[0].priceCents)} per person.
+                </p>
+                <Link
+                  to={`/checkout?s=${encodeURIComponent(soonestNativeId!)}`}
+                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                >
+                  Buy ticket
+                </Link>
               </>
             ) : fhItemId ? (
               <>

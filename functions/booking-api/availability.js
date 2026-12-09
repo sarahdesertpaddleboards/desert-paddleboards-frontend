@@ -1,15 +1,20 @@
 /**
- * GET /booking-api/availability[?product=prod_xxx]
+ * GET /booking-api/availability[?product=prod_xxx][&fareharborItem=627535]
  *
  * Open, future native booking sessions (from D1), with remaining seats and the
  * price/tax/fee the checkout will charge. The public calendar / pilot page reads
- * this. Degrades to an empty list on error — never throws at the visitor.
+ * this. `fareharborItem` lets a discovery page (a /locations/<slug> page keyed on
+ * a FareHarbor item id) ask "is there a native product for this experience, and
+ * what are its next dates?" — the native-checkout swap behind the ?native flag.
+ * Degrades to an empty list on error — never throws at the visitor.
  */
 import { json } from "../../server/staff/http.js";
 
 export async function onRequestGet(context) {
   const db = context.env.STAFF_DB;
-  const productId = new URL(context.request.url).searchParams.get("product");
+  const url = new URL(context.request.url);
+  const productId = url.searchParams.get("product");
+  const fareharborItem = url.searchParams.get("fareharborItem");
 
   const where = [
     "p.status = 'active'",
@@ -20,6 +25,10 @@ export async function onRequestGet(context) {
   if (productId) {
     where.push("s.product_id = ?" + (binds.length + 1));
     binds.push(productId);
+  }
+  if (fareharborItem && /^\d+$/.test(fareharborItem)) {
+    where.push("p.fareharbor_item_id = ?" + (binds.length + 1));
+    binds.push(Number(fareharborItem));
   }
 
   const sql = `

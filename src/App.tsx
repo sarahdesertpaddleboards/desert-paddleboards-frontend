@@ -27,7 +27,6 @@ import LocationDetail from "./pages/locations/[slug]";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import BookPilot from "./pages/BookPilot";
 import Checkout from "./pages/Checkout";
-import Gift from "./pages/Gift";
 import GuideThankYou from "./pages/GuideThankYou";
 import CustomBoards from "./pages/CustomBoards";
 import Airstream from "./pages/Airstream";
@@ -77,7 +76,6 @@ export const routes: RouteRecord[] = [
       },
       { path: "membership", element: <Membership /> },
       { path: "shop", element: <Shop /> },
-      { path: "gift", element: <Gift /> },
       { path: "privacy", element: <Privacy /> },
       { path: "terms", element: <Terms /> },
       { path: "sms-terms", element: <SmsTerms /> },

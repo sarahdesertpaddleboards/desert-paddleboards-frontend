@@ -111,6 +111,24 @@ export async function getBookingAvailability(productId?: string): Promise<Bookin
 }
 
 /**
+ * Native sessions for a FareHarbor experience, by its item id. Powers the
+ * ?native= swap on /locations/<slug>: if this returns dates, the page can offer
+ * direct native checkout instead of the FareHarbor lightframe. Degrades to [].
+ */
+export async function getNativeAvailabilityByItem(itemId: number): Promise<BookingSession[]> {
+  try {
+    const res = await fetch(`/booking-api/availability?fareharborItem=${encodeURIComponent(itemId)}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.sessions) ? (data.sessions as BookingSession[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Fetch ONE session by id for the deep-linkable checkout. Returns null if the
  * link is unknown/invalid. A session that exists but can't be booked (sold out,
  * past, closed) still comes back, with `bookable: false` and `soldOut`/`past`
