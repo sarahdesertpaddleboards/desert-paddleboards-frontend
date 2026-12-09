@@ -32,6 +32,7 @@ import {
   getNativeAvailabilityByItem,
   type BookingSession,
 } from "@/lib/bookingApi";
+import { useNativeMode } from "@/lib/nativeMode";
 
 /** $35.00 from cents, for the native-checkout (test) panel. */
 function usd(cents: number): string {
@@ -59,21 +60,18 @@ export default function LocationDetail() {
   // against the real discovery page before switching anything over. Invisible
   // to real visitors (no ?native, no native sessions seeded). Client-only so
   // the SSG build never reads window.
-  const [nativeMode, setNativeMode] = useState(false);
+  const nativeMode = useNativeMode();
   const [nativeSessions, setNativeSessions] = useState<BookingSession[]>([]);
   const itemIdForNative = exp ? exp.itemId : city?.fareharborItemId;
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const on = new URLSearchParams(window.location.search).has("native");
-    setNativeMode(on);
-    if (on && typeof itemIdForNative === "number") {
-      getNativeAvailabilityByItem(itemIdForNative)
-        .then(setNativeSessions)
-        .catch(() => setNativeSessions([]));
-    } else {
+    if (!nativeMode || typeof itemIdForNative !== "number") {
       setNativeSessions([]);
+      return;
     }
-  }, [itemIdForNative]);
+    getNativeAvailabilityByItem(itemIdForNative)
+      .then(setNativeSessions)
+      .catch(() => setNativeSessions([]));
+  }, [nativeMode, itemIdForNative]);
 
   // Unknown slug — no pre-rendered page exists, so Cloudflare served 404.html
   // (with a 404 status). Render the same page so hydration matches it.

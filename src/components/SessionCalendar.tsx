@@ -12,6 +12,7 @@ import {
   type CalSession,
 } from "@/lib/sessions";
 import { getAllNativeAvailability, type BookingSession } from "@/lib/bookingApi";
+import { useNativeMode } from "@/lib/nativeMode";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS = [
@@ -173,16 +174,14 @@ export default function SessionCalendar({
   // FareHarbor rows for those same items are dropped (the item has "gone
   // native"), so each experience shows one source. Client-only + default off, so
   // the prerender and the normal site are untouched.
-  const [nativeMode, setNativeMode] = useState(false);
+  const nativeMode = useNativeMode();
   const [nativeRaw, setNativeRaw] = useState<BookingSession[]>([]);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!new URLSearchParams(window.location.search).has("native")) return;
-    setNativeMode(true);
+    if (!nativeMode) return;
     getAllNativeAvailability()
       .then(setNativeRaw)
       .catch(() => setNativeRaw([]));
-  }, []);
+  }, [nativeMode]);
 
   const sessions = useMemo(() => {
     if (!nativeMode || nativeRaw.length === 0) return baseSessions;
