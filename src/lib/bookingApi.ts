@@ -19,6 +19,9 @@ export interface BookingSession {
   remaining: number;
   soldOut: boolean;
   waiverRequired: boolean;
+  /** FareHarbor item id this product mirrors — links a native session back to its
+   *  /locations/<slug> page and matches it to the public calendar. Null if none. */
+  fareharborItemId: number | null;
   /** Only returned by getBookingSession (single-session lookup). */
   past?: boolean;
   /** Only returned by getBookingSession: safe to show the pay form. */
@@ -100,6 +103,24 @@ export async function getBookingAvailability(productId?: string): Promise<Bookin
   try {
     const qs = productId ? `?product=${encodeURIComponent(productId)}` : "";
     const res = await fetch(`/booking-api/availability${qs}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.sessions) ? (data.sessions as BookingSession[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * ALL open, future native sessions. Powers the ?native= calendar splice on the
+ * homepage: native dates are matched to experiences by fareharborItemId and
+ * shown with direct in-site checkout. Degrades to [].
+ */
+export async function getAllNativeAvailability(): Promise<BookingSession[]> {
+  try {
+    const res = await fetch(`/booking-api/availability`, {
       headers: { accept: "application/json" },
     });
     if (!res.ok) return [];

@@ -34,6 +34,7 @@ export async function onRequestGet(context) {
               p.tax_rate         AS taxRate,
               p.booking_fee_rate AS feeRate,
               p.waiver_required  AS waiverRequired,
+              p.fareharbor_item_id AS fareharborItemId,
               p.status           AS productStatus
          FROM booking_sessions s
          JOIN products p ON p.id = s.product_id
@@ -68,6 +69,7 @@ export async function onRequestGet(context) {
       past,
       bookable,
       waiverRequired: Boolean(r.waiverRequired),
+      fareharborItemId: r.fareharborItemId ?? null,
     },
   });
 }

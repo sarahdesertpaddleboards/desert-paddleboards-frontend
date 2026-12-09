@@ -31,7 +31,7 @@ export function useUpcomingSessions(): UpcomingSession[] {
   return sessions;
 }
 
-export { TZ, dateKey, type CalSession } from "./merge-sessions";
+export { TZ, dateKey, toNativeCalSession, type CalSession } from "./merge-sessions";
 
 export function fmtDateHeader(iso: string): string {
   const d = new Date(iso);

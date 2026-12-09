@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Seo from "@/components/Seo";
 import BookCheckout from "@/components/BookCheckout";
 import { getBookingSession, fmtUSD, type BookingSession } from "@/lib/bookingApi";
 import { fmtDateHeader, fmtTime } from "@/lib/sessions";
+import { experiences } from "@/data/locations";
 
 /**
  * Deep-linkable checkout. The specific event is fed in via the URL:
@@ -81,16 +82,40 @@ function Ready({
 }) {
   const bookable = session.bookable ?? (!session.soldOut && !session.past);
 
+  // Someone may land straight here (ad / shared link) without seeing the venue
+  // page, so offer a way back to it. Map the session's FareHarbor item id to the
+  // editorial /locations/<slug> page.
+  const venueSlug =
+    session.fareharborItemId != null
+      ? experiences.find((e) => e.itemId === session.fareharborItemId)?.slug
+      : undefined;
+
   return (
     <div className="space-y-6">
       {/* Event summary — everything fed in from the link, not re-picked here. */}
       <div className="rounded-xl border p-5">
-        <h1 className="text-2xl font-semibold tracking-tight">{session.title}</h1>
+        {venueSlug ? (
+          <Link to={`/locations/${venueSlug}`} className="group">
+            <h1 className="text-2xl font-semibold tracking-tight group-hover:underline">
+              {session.title}
+            </h1>
+          </Link>
+        ) : (
+          <h1 className="text-2xl font-semibold tracking-tight">{session.title}</h1>
+        )}
         <dl className="mt-3 space-y-1 text-sm">
           <SummaryRow label="When" value={`${fmtDateHeader(session.startAt)} · ${fmtTime(session.startAt)}`} />
           {session.venueKey && <SummaryRow label="Where" value={session.venueKey} />}
           <SummaryRow label="Price" value={`${fmtUSD(session.priceCents)} per ticket`} />
         </dl>
+        {venueSlug ? (
+          <Link
+            to={`/locations/${venueSlug}`}
+            className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+          >
+            More info about this venue →
+          </Link>
+        ) : null}
       </div>
 
       {bookable ? (

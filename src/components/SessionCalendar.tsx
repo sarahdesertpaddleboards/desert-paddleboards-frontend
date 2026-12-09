@@ -7,9 +7,11 @@ import {
   dateKey,
   fmtTime,
   fmtDateHeader,
+  toNativeCalSession,
   TZ,
   type CalSession,
 } from "@/lib/sessions";
+import { getAllNativeAvailability, type BookingSession } from "@/lib/bookingApi";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS = [
@@ -41,6 +43,19 @@ function BookingButton({ s }: { s: CalSession }) {
       >
         Fully booked — text to join waitlist
       </a>
+    );
+  }
+  // Native booking-engine session (?native demo) → straight to in-site checkout,
+  // no FareHarbor lightframe. Must come before the FareHarbor branch below,
+  // because native rows carry source "fareharbor" for identical styling.
+  if (s.nativeSessionId) {
+    return (
+      <Link
+        to={`/checkout?s=${encodeURIComponent(s.nativeSessionId)}`}
+        className="inline-flex flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+      >
+        Book
+      </Link>
     );
   }
   // Real FareHarbor session that's only closed by the booking cutoff (e.g.
@@ -151,7 +166,43 @@ export default function SessionCalendar({
   className?: string;
 }) {
   useFareHarborEmbed();
-  const sessions = useMergedSessions();
+  const baseSessions = useMergedSessions();
+
+  // Native-checkout SANDBOX (?native demo only). When on, native D1 sessions are
+  // matched to experiences by FareHarbor item id and spliced into the calendar;
+  // FareHarbor rows for those same items are dropped (the item has "gone
+  // native"), so each experience shows one source. Client-only + default off, so
+  // the prerender and the normal site are untouched.
+  const [nativeMode, setNativeMode] = useState(false);
+  const [nativeRaw, setNativeRaw] = useState<BookingSession[]>([]);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!new URLSearchParams(window.location.search).has("native")) return;
+    setNativeMode(true);
+    getAllNativeAvailability()
+      .then(setNativeRaw)
+      .catch(() => setNativeRaw([]));
+  }, []);
+
+  const sessions = useMemo(() => {
+    if (!nativeMode || nativeRaw.length === 0) return baseSessions;
+    const nativeCal = nativeRaw
+      .map((n) =>
+        toNativeCalSession({
+          sessionId: n.sessionId,
+          fareharborItemId: n.fareharborItemId,
+          startAt: n.startAt,
+          endAt: n.endAt,
+          soldOut: n.soldOut,
+        }),
+      )
+      .filter((x): x is CalSession => x !== null);
+    const nativeItems = new Set(nativeCal.map((s) => s.itemId));
+    const kept = baseSessions.filter(
+      (s) => !(typeof s.itemId === "number" && nativeItems.has(s.itemId)),
+    );
+    return [...kept, ...nativeCal].sort((a, b) => a.startAt.localeCompare(b.startAt));
+  }, [baseSessions, nativeMode, nativeRaw]);
 
   const byKey = useMemo(() => {
     const m = new Map<string, CalSession[]>();

@@ -45,7 +45,8 @@ export async function onRequestGet(context) {
            p.price_cents      AS priceCents,
            p.tax_rate         AS taxRate,
            p.booking_fee_rate AS feeRate,
-           p.waiver_required  AS waiverRequired
+           p.waiver_required  AS waiverRequired,
+           p.fareharbor_item_id AS fareharborItemId
       FROM booking_sessions s
       JOIN products p ON p.id = s.product_id
      WHERE ${where.join(" AND ")}
@@ -69,6 +70,7 @@ export async function onRequestGet(context) {
     remaining: Math.max(0, r.capacity - r.seatsSold),
     soldOut: r.sessionStatus === "soldout" || r.seatsSold >= r.capacity,
     waiverRequired: Boolean(r.waiverRequired),
+    fareharborItemId: r.fareharborItemId ?? null,
   }));
 
   return json(200, { sessions });

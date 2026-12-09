@@ -30,6 +30,9 @@ export interface CalSession {
   slug?: string;
   /** FareHarbor item id → lightframe "Book". */
   itemId?: number;
+  /** Native booking-engine session id → direct in-site checkout (?native demo
+   *  only). When set, "Book" goes to /checkout?s=<id> instead of FareHarbor. */
+  nativeSessionId?: string;
   /** Live FareHarbor feed only: the slot's availability pk + end time (the staff tool links shifts to these). */
   availabilityPk?: number;
   endAt?: string;
@@ -56,6 +59,38 @@ export function dateKey(iso: string): string {
 }
 
 const byItemId = new Map(experiences.map((e) => [e.itemId, e]));
+
+/**
+ * Map a native booking-engine session to a calendar row, by matching its
+ * FareHarbor item id to an experience (for venue/city/slug). Returns null when
+ * the item has no editorial experience page. Pure — used by the ?native demo
+ * splice on the homepage calendar. Styled as a "fareharbor" source so it reads
+ * identically; `nativeSessionId` is what routes "Book" to in-site checkout.
+ */
+export function toNativeCalSession(n: {
+  sessionId: string;
+  fareharborItemId: number | null;
+  startAt: string;
+  endAt?: string | null;
+  soldOut?: boolean;
+}): CalSession | null {
+  if (typeof n.fareharborItemId !== "number") return null;
+  const exp = byItemId.get(n.fareharborItemId);
+  if (!exp) return null;
+  return {
+    startAt: n.startAt,
+    title: exp.title,
+    venue: exp.venue,
+    city: exp.city,
+    state: exp.state,
+    isSoldOut: n.soldOut,
+    source: "fareharbor",
+    slug: exp.slug,
+    itemId: n.fareharborItemId,
+    nativeSessionId: n.sessionId,
+    ...(n.endAt ? { endAt: n.endAt } : {}),
+  };
+}
 
 /** Merge live FareHarbor sessions with city classes, future only, sorted by start. */
 export function mergeSessions(fhSessions: UpcomingSession[], now: number = Date.now()): CalSession[] {
