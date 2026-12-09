@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Role, ShiftInput, ShiftTemplate } from "../api";
+import type { BookingProduct, Role, ShiftInput, ShiftTemplate } from "../api";
 import { fromInputs, toInputs } from "../format";
 import { ROLE_LABELS, ROLES, SKILL_HINTS } from "../roles";
 
@@ -27,6 +27,14 @@ export interface ShiftFormValues {
   /** PRIVATE on-site contact (admins + the event lead's day-before reminder). Blank = the venue's. */
   contactName: string;
   contactPhone: string;
+  /** Sell tickets online (public, bookable event). Off = private/community. */
+  sellOnline: boolean;
+  /** Which venue/product the public session uses (its price/tax/fee). */
+  productId: string;
+  /** Seats for sale online. */
+  bookingCapacity: string;
+  /** Ticket price in dollars (defaults to the venue's). */
+  bookingPrice: string;
 }
 
 export function emptyShiftValues(): ShiftFormValues {
@@ -43,6 +51,10 @@ export function emptyShiftValues(): ShiftFormValues {
     address: "",
     contactName: "",
     contactPhone: "",
+    sellOnline: false,
+    productId: "",
+    bookingCapacity: "",
+    bookingPrice: "",
   };
 }
 
@@ -75,6 +87,12 @@ export function shiftValuesFrom(s: {
     address: s.own?.address ?? "",
     contactName: s.own?.contactName ?? "",
     contactPhone: s.own?.contactPhone ?? "",
+    // Online-booking fields are set only when creating (ShiftNew); editing an
+    // existing shift leaves them off (the public session shows in its own card).
+    sellOnline: false,
+    productId: "",
+    bookingCapacity: "",
+    bookingPrice: "",
   };
 }
 
@@ -102,7 +120,7 @@ export function rolesInputFrom(rows: RoleRow[]) {
 }
 
 export function shiftInputFrom(v: ShiftFormValues): ShiftInput {
-  return {
+  const input: ShiftInput = {
     title: v.title.trim(),
     startAt: fromInputs(v.date, v.start) ?? "",
     endAt: v.end ? fromInputs(v.date, v.end) : null,
@@ -115,6 +133,16 @@ export function shiftInputFrom(v: ShiftFormValues): ShiftInput {
     contactName: v.contactName.trim() || null,
     contactPhone: v.contactPhone.trim() || null,
   };
+  if (v.sellOnline && v.productId) {
+    const raw = v.bookingPrice.replace(/[$,\s]/g, "");
+    const priceCents = raw ? Math.round(Number(raw) * 100) : undefined;
+    input.publish = {
+      productId: v.productId,
+      capacity: Number(v.bookingCapacity) || 0,
+      ...(priceCents != null && Number.isFinite(priceCents) ? { priceCents } : {}),
+    };
+  }
+  return input;
 }
 
 /**
@@ -216,6 +244,7 @@ export default function ShiftForm({
   onSubmit,
   onCancel,
   templates,
+  products,
 }: {
   initial: ShiftFormValues;
   submitLabel: string;
@@ -225,6 +254,8 @@ export default function ShiftForm({
   onCancel?: () => void;
   /** When given, offers "Staff it like…" to copy a template's roles. */
   templates?: ShiftTemplate[];
+  /** When given, shows the "Sell tickets on the website" section (create only). */
+  products?: BookingProduct[];
 }) {
   const [v, setV] = useState<ShiftFormValues>(initial);
   const set = (k: "title" | "date" | "start" | "end" | "venue" | "city" | "notes" | "address" | "contactName" | "contactPhone") =>
@@ -304,6 +335,88 @@ export default function ShiftForm({
         <Textarea id="sf-notes" rows={3} value={v.notes} onChange={set("notes")} placeholder="Type anything staff need to know" />
         <p className="text-xs text-muted-foreground">Everyone who can apply sees these. Put client phone numbers in the private contact below.</p>
       </div>
+      {products?.length ? (
+        <fieldset className="space-y-3 rounded-lg border border-brand/30 bg-brand/5 p-4">
+          <legend className="px-1 text-sm font-semibold">Sell tickets on the website</legend>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-[#1f3a4d]"
+              checked={v.sellOnline}
+              onChange={(e) => setV((p) => ({ ...p, sellOnline: e.target.checked }))}
+            />
+            <span>
+              <span className="font-medium">Customers can book &amp; pay for this online</span>
+              <span className="block text-xs text-muted-foreground">
+                On = it shows on the public calendar with a Buy ticket button. Off = private or community event,
+                staff schedule only.
+              </span>
+            </span>
+          </label>
+          {v.sellOnline ? (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label htmlFor="sf-product">Venue / experience</Label>
+                <select
+                  id="sf-product"
+                  required={v.sellOnline}
+                  className="border-input flex h-9 w-full rounded-md border bg-white px-3 py-1 text-sm shadow-xs"
+                  value={v.productId}
+                  onChange={(e) => {
+                    const pr = products.find((x) => x.id === e.target.value);
+                    setV((p) => ({
+                      ...p,
+                      productId: e.target.value,
+                      bookingCapacity: pr?.capacityDefault != null ? String(pr.capacityDefault) : p.bookingCapacity,
+                      bookingPrice: pr ? String(pr.priceCents / 100) : p.bookingPrice,
+                    }));
+                  }}
+                >
+                  <option value="">Choose a venue…</option>
+                  {products.map((pr) => (
+                    <option key={pr.id} value={pr.id}>
+                      {pr.title}
+                      {pr.venueKey ? ` — ${pr.venueKey}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="sf-capacity">Seats for sale</Label>
+                  <Input
+                    id="sf-capacity"
+                    type="number"
+                    min={1}
+                    max={500}
+                    required={v.sellOnline}
+                    value={v.bookingCapacity}
+                    onChange={(e) => setV((p) => ({ ...p, bookingCapacity: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="sf-price">Price per ticket</Label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                      $
+                    </span>
+                    <Input
+                      id="sf-price"
+                      inputMode="decimal"
+                      className="pl-6"
+                      value={v.bookingPrice}
+                      onChange={(e) => setV((p) => ({ ...p, bookingPrice: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Tax and the booking fee are added at checkout. You'll get the share link once the shift is posted.
+              </p>
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
       <fieldset className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/60 p-4">
         <legend className="px-1 text-sm font-semibold">On-site contact (private)</legend>
         <p className="text-xs text-muted-foreground">

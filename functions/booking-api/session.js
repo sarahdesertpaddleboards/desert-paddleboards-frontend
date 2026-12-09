@@ -30,7 +30,7 @@ export async function onRequestGet(context) {
               p.title            AS title,
               p.venue_key        AS venueKey,
               p.kind             AS kind,
-              p.price_cents      AS priceCents,
+              COALESCE(s.price_cents, p.price_cents) AS priceCents,
               p.tax_rate         AS taxRate,
               p.booking_fee_rate AS feeRate,
               p.waiver_required  AS waiverRequired,

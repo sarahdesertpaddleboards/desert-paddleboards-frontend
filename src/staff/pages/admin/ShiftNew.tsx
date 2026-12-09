@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useMergedSessions, type CalSession } from "@/lib/sessions";
-import { staffApi, type Shift, type ShiftInput, type ShiftTemplate } from "../../api";
+import { staffApi, type BookingProduct, type Shift, type ShiftInput, type ShiftTemplate } from "../../api";
 import ShiftForm, {
   applyTemplate,
   emptyShiftValues,
@@ -35,6 +35,7 @@ export default function AdminShiftNew() {
   const sessions = useMergedSessions();
   const [posted, setPosted] = useState<Shift[] | null>(null);
   const [templates, setTemplates] = useState<ShiftTemplate[]>([]);
+  const [products, setProducts] = useState<BookingProduct[]>([]);
   const [picked, setPicked] = useState<CalSession | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [initial, setInitial] = useState<ShiftFormValues>(emptyShiftValues);
@@ -60,6 +61,10 @@ export default function AdminShiftNew() {
         }
       })
       .catch(() => setTemplates([]));
+    staffApi.admin
+      .bookingProducts()
+      .then((r) => setProducts(r.products))
+      .catch(() => setProducts([]));
   }, []);
 
   const candidates = useMemo(() => {
@@ -152,6 +157,7 @@ export default function AdminShiftNew() {
               error={error}
               onSubmit={submit}
               templates={templates}
+              products={products}
             />
           </CardContent>
         </Card>

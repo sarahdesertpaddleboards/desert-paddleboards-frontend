@@ -72,6 +72,22 @@ export interface Shift {
   createdAt: string;
   /** Who's confirmed, by first name (staff shift lists only; empty elsewhere). */
   team: TeamMember[];
+  /** Present when this shift is also sold online (public calendar + checkout);
+   *  null/absent = a private/community event, staff schedule only. */
+  booking?: EventBooking | null;
+}
+
+/** The public, bookable session linked to a shift (native booking engine). */
+export interface EventBooking {
+  sessionId: string;
+  productTitle: string | null;
+  capacity: number;
+  seatsSold: number;
+  remaining: number;
+  priceCents: number | null;
+  status: string | null;
+  /** Share link to the ready-to-pay checkout, e.g. /checkout?s=sess_… */
+  checkoutPath: string;
 }
 
 export interface TeamMember {
@@ -151,6 +167,21 @@ export interface ShiftInput {
   source?: "manual" | "fareharbor" | "city";
   fareharborItemId?: number | null;
   fareharborAvailabilityPk?: number | null;
+  /** Sell this event online too: creates a public booking session (public
+   *  calendar + checkout) linked to the shift. Omit for staff-only events. */
+  publish?: { productId: string; capacity: number; priceCents?: number } | null;
+}
+
+/** A sellable venue/experience Sarah can attach to an event to sell online. */
+export interface BookingProduct {
+  id: string;
+  title: string;
+  venueKey: string | null;
+  priceCents: number;
+  taxRate: number;
+  feeRate: number;
+  capacityDefault: number | null;
+  fareharborItemId: number | null;
 }
 
 /** A confirmed shift on Sarah's payroll: the application plus its shift and person. */
@@ -342,6 +373,7 @@ export const staffApi = {
         { text, sendInvites },
       ),
     bookingLinks: () => call<BookingLinksData>("GET", "/admin/booking-links"),
+    bookingProducts: () => call<{ products: BookingProduct[] }>("GET", "/admin/booking-products"),
   },
 };
 

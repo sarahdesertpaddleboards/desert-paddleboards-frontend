@@ -9,6 +9,7 @@ import {
   staffApi,
   type Application,
   type ConfirmInput,
+  type EventBooking,
   type Role,
   type Shift,
   type ShiftDetail,
@@ -243,6 +244,8 @@ export default function AdminShiftDetail() {
         </CardContent>
       </Card>
 
+      {event.booking ? <PublicBookingCard booking={event.booking} /> : null}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
@@ -387,6 +390,78 @@ export default function AdminShiftDetail() {
         </Card>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Shown when a shift is also sold online (it has a linked booking session):
+ * seats sold, price, and the share link to the ready-to-pay checkout. A
+ * discount-coded version of the link is built on the Links page.
+ */
+function PublicBookingCard({ booking }: { booking: EventBooking }) {
+  const [origin, setOrigin] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined") setOrigin(window.location.origin);
+  }, []);
+  const url = `${origin}${booking.checkoutPath}`;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">On sale online</CardTitle>
+        <CardDescription>
+          This event shows on the public calendar with a Buy ticket button. Share the link, or build a discount-coded one on Links.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
+          <span>
+            <span className="text-muted-foreground">Price </span>
+            <span className="font-semibold">{booking.priceCents != null ? money(booking.priceCents) : "—"}</span>
+          </span>
+          <span>
+            <span className="text-muted-foreground">Sold </span>
+            <span className="font-semibold">
+              {booking.seatsSold} / {booking.capacity}
+            </span>
+          </span>
+          <span>
+            <span className="text-muted-foreground">Left </span>
+            <span className="font-semibold">{booking.remaining}</span>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            readOnly
+            value={url}
+            aria-label="Share link"
+            className="h-8 max-w-md font-mono text-xs"
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              } catch {
+                /* clipboard blocked — the field is selectable to copy by hand */
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+          <a href={booking.checkoutPath} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
+            Open ↗
+          </a>
+        </div>
+        <Link to="/staff/admin/booking-links" className="inline-block text-xs font-semibold text-brand hover:underline">
+          Add a discount-code link →
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 

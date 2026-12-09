@@ -151,6 +151,20 @@ export function toPublicEvent(row) {
     createdAt: row.created_at,
     // Who's confirmed (first names + roles), when loaded with withTeams.
     team: row.team ?? [],
+    // Public booking: present when this event is also sold online (a linked
+    // booking_session). null = private/community (staff schedule only).
+    booking: row.booking_session_id
+      ? {
+          sessionId: row.booking_session_id,
+          productTitle: row.booking_product_title ?? null,
+          capacity: row.booking_capacity ?? 0,
+          seatsSold: row.booking_seats_sold ?? 0,
+          remaining: Math.max(0, (row.booking_capacity ?? 0) - (row.booking_seats_sold ?? 0)),
+          priceCents: row.booking_price_cents ?? null,
+          status: row.booking_status ?? null,
+          checkoutPath: `/checkout?s=${row.booking_session_id}`,
+        }
+      : null,
   };
 }
 
@@ -167,8 +181,16 @@ export const EVENT_WITH_COUNTS = `
     (SELECT COUNT(*) FROM applications a WHERE a.event_id = e.id AND a.status = 'applied')   AS applied_count,
     (SELECT COUNT(*) FROM applications a WHERE a.event_id = e.id AND a.status = 'confirmed' AND a.paid_at IS NULL) AS unpaid_count,
     (SELECT COUNT(*) FROM applications a WHERE a.event_id = e.id AND a.status = 'confirmed' AND a.trailer = 1) AS trailer_confirmed,
-    (SELECT v.address FROM venues v WHERE v.name_key = lower(trim(e.venue))) AS venue_address
-  FROM events e`;
+    (SELECT v.address FROM venues v WHERE v.name_key = lower(trim(e.venue))) AS venue_address,
+    bs.id         AS booking_session_id,
+    bs.capacity   AS booking_capacity,
+    bs.seats_sold AS booking_seats_sold,
+    bs.status     AS booking_status,
+    COALESCE(bs.price_cents, bp.price_cents) AS booking_price_cents,
+    bp.title      AS booking_product_title
+  FROM events e
+  LEFT JOIN booking_sessions bs ON bs.staff_event_id = e.id
+  LEFT JOIN products bp ON bp.id = bs.product_id`;
 
 /** One event row with counts and roles attached (null if missing). */
 export async function getEventWithCounts(db, id) {

@@ -9,7 +9,7 @@
  *      No pay here: Sarah sets each person's pay when she confirms them.
  */
 import { requireAdmin } from "../../../../server/staff/auth.js";
-import { HttpError, json, newId, readJson } from "../../../../server/staff/http.js";
+import { HttpError, cleanText, json, newId, readJson } from "../../../../server/staff/http.js";
 import { insertRoleStatements, readRolesInput, withRoles } from "../../../../server/staff/roles.js";
 import {
   EVENT_WITH_COUNTS,
@@ -46,6 +46,35 @@ function optionalInt(raw, field) {
   return n;
 }
 
+/**
+ * Optional "sell tickets online" payload: { productId, capacity, priceCents? }.
+ * Returns the booking_session to create (linked to this event), or null for a
+ * private/community shift. priceCents defaults to the product's price; stored on
+ * the session so a one-off can be priced differently.
+ */
+async function readPublish(db, raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const productId = cleanText(raw.productId, 64);
+  if (!productId) return null;
+  const product = await db
+    .prepare(
+      "SELECT id, price_cents FROM products WHERE id = ?1 AND org_id = 'dpb' AND kind = 'ticketed' AND status = 'active'",
+    )
+    .bind(productId)
+    .first();
+  if (!product) throw new HttpError(400, "invalid_product", "Pick a venue to sell tickets for.");
+  const capacity = Number(raw.capacity);
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
+    throw new HttpError(400, "invalid_capacity", "Capacity should be a whole number from 1 to 500.");
+  }
+  const priceCents =
+    raw.priceCents == null || raw.priceCents === "" ? product.price_cents : Number(raw.priceCents);
+  if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > 1_000_000) {
+    throw new HttpError(400, "invalid_price", "Price should be a whole dollar amount.");
+  }
+  return { sessionId: newId("sess"), productId, capacity, priceCents };
+}
+
 export async function onRequestPost(context) {
   const admin = requireAdmin(context);
   const db = context.env.STAFF_DB;
@@ -70,8 +99,12 @@ export async function onRequestPost(context) {
     return json(409, { error: "already_posted", message: "That session is already posted as a shift.", id: dupe.id });
   }
 
+  // Optional: also sell this event online (public calendar + checkout). Absent
+  // = a private/community shift that only shows on the staff schedule.
+  const publish = await readPublish(db, body.publish);
+
   const id = newId("evt");
-  await db.batch([
+  const statements = [
     db
       .prepare(
         `INSERT INTO events (id, title, venue, city, start_at, end_at, source, fareharbor_item_id,
@@ -99,7 +132,19 @@ export async function onRequestPost(context) {
         fields.contact_phone ?? null,
       ),
     ...insertRoleStatements(db, id, roles),
-  ]);
+  ];
+  if (publish) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO booking_sessions
+             (id, product_id, org_id, start_at, end_at, capacity, seats_sold, price_cents, staff_event_id, status)
+           VALUES (?1, ?2, 'dpb', ?3, ?4, ?5, 0, ?6, ?7, 'open')`,
+        )
+        .bind(publish.sessionId, publish.productId, fields.start_at, fields.end_at ?? null, publish.capacity, publish.priceCents, id),
+    );
+  }
+  await db.batch(statements);
 
   return json(201, { event: toPublicEvent(await getEventWithCounts(db, id)) });
 }
