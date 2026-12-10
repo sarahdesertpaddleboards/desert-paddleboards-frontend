@@ -57,6 +57,14 @@ export async function onRequestPatch(context) {
       .bind(...keys.map((k) => updates[k]), nowIso(), id)
       .run();
   }
+  // Keep an on-sale session's date/time in step with the shift, so an edited
+  // event and its ticket page never drift apart.
+  if (updates.start_at !== undefined || updates.end_at !== undefined) {
+    await db
+      .prepare("UPDATE booking_sessions SET start_at = ?1, end_at = ?2 WHERE staff_event_id = ?3")
+      .bind(start, end ?? null, id)
+      .run();
+  }
   // Keep an online-booking session in step with the shift: cancelling the shift
   // takes it off sale, reopening puts it back.
   if (updates.status === "cancelled") {

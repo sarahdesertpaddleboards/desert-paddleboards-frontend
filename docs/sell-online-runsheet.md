@@ -50,7 +50,7 @@ Open the shift (Schedule → tap it). The **"On sale online"** card shows:
   event's price.
 - Tax and the booking fee are added at checkout — the price you set is the
   ticket price.
-- If you change an on-sale event's **date** later, re-post it rather than just
-  editing (the sale session doesn't move yet).
+- Editing an on-sale event's **date or time** moves its ticket page too — they
+  stay in step.
 - Preview uses the **test** database and a **sandbox** card. Nothing here
   charges a real card or touches the live site.
