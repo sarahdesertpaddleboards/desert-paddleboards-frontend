@@ -184,9 +184,17 @@ Most staff check their phone, not email, so the key emails also go out as texts.
   `+1888…`), and optionally `SMS_TEST_NUMBERS` (comma list; when set only those numbers
   get texts, everyone else is logged as `test_mode`). Without the Twilio values nothing is
   sent and each text is logged as `skipped`.
-- Twilio account: signed up with admin@desertpaddleboards.com. Business profile (Blue Wave
-  Experiences Inc, EIN) approved. Still to do: buy a toll-free number, then submit its
-  toll-free verification (opt-in URL `https://desertpaddleboards.com/sms-terms`).
+- **Replies** to the staff number are emailed to Sarah (`STAFF_SMS_FORWARD_TO`, default
+  sarah@), with reply-to set to the staff member. Twilio posts them to
+  `https://desertpaddleboards.com/staff-api/sms/inbound` (set on the number: Messaging →
+  "A message comes in" → Webhook, HTTP POST). Requests are checked with Twilio's signature
+  (`server/staff/sms-inbound.js`); STOP/START replies also flip `sms_opt_in`, HELP isn't
+  forwarded. Logged in `sms_log` as kind `inbound`.
+- Twilio account: admin@desertpaddleboards.com. Toll-free **+1 888 839 3550 verified 11 Dec
+  2026** for staff notifications only (not customers: customer texts need their own
+  approval). Production secrets set 11 Dec. US toll-free can only text US/Canada numbers.
+- Pages secrets only apply to new deployments: after changing one, re-run the deploy
+  (`gh workflow run deploy-cloudflare.yml --ref main`).
 
 ### Venues and private contacts (phase 3d)
 - **Venues** (`/staff/admin/venues`, table `venues`): name (matches `events.venue`

@@ -49,7 +49,7 @@ async function logEmail(db, entry) {
  * Send one email. Resolves to { ok, skipped?, error? } — never throws, so a
  * mail outage can't break the request that triggered it.
  */
-export async function sendEmail(env, db, { to, subject, html, text, kind, staffId, attachments }) {
+export async function sendEmail(env, db, { to, subject, html, text, kind, staffId, attachments, replyTo }) {
   // Sample people for demos (scripts/staff-demo) use the reserved .invalid
   // domain: act as if sent so the demo reads normally, but never send.
   if (isDemoAddress(to)) {
@@ -70,7 +70,7 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
       body: JSON.stringify({
         from: env.STAFF_EMAIL_FROM || "Desert Paddleboards <sarah@desertpaddleboards.com>",
         to: [to],
-        reply_to: env.STAFF_EMAIL_REPLY_TO || undefined,
+        reply_to: replyTo || env.STAFF_EMAIL_REPLY_TO || undefined,
         subject,
         html,
         text,
@@ -94,7 +94,7 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
 // ---------------------------------------------------------------------------
 // Templates
 
-function escapeHtml(s) {
+export function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
