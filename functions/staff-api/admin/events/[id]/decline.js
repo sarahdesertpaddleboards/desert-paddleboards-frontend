@@ -45,9 +45,9 @@ export async function onRequestPost(context) {
       console.log(`[staff-api] LOCAL removal notice to ${person.email} for ${event.title}`);
     } else if (person.status !== "inactive") {
       const mail = removedFromShiftEmail({ name: person.name, event, url });
-      emailed = (await sendEmail(env, db, { ...mail, to: person.email, kind: "removed", staffId: person.id })).ok;
+      emailed = (await sendEmail(env, db, { ...mail, to: person.email, kind: "removed", staffId: person.id, eventId: event.id })).ok;
     }
-    texted = (await textStaff(env, db, person, "removed", removedFromShiftText({ event, url }))).ok;
+    texted = (await textStaff(env, db, person, "removed", removedFromShiftText({ event, url }), { eventId: event.id })).ok;
   }
   return json(200, { ...(await loadEventDetail(db, context.params.id)), emailed, texted, notified: emailed || texted });
 }

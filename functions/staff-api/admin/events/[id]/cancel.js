@@ -57,9 +57,9 @@ export async function onRequestPost(context) {
         console.log(`[staff-api] LOCAL cancel notice to ${person.email} for ${event.title}`);
         emailed = true;
       } else {
-        emailed = (await sendEmail(env, db, { ...mail, to: person.email, kind: "cancelled", staffId: person.id })).ok;
+        emailed = (await sendEmail(env, db, { ...mail, to: person.email, kind: "cancelled", staffId: person.id, eventId: id })).ok;
       }
-      const texted = (await textStaff(env, db, person, "cancelled", shiftCancelledText({ event: ev, url }))).ok;
+      const texted = (await textStaff(env, db, person, "cancelled", shiftCancelledText({ event: ev, url }), { eventId: id })).ok;
       (emailed || texted ? notified : failed).push(person.name || person.email);
     }
   }

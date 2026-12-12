@@ -190,6 +190,12 @@ Most staff check their phone, not email, so the key emails also go out as texts.
   "A message comes in" → Webhook, HTTP POST). Requests are checked with Twilio's signature
   (`server/staff/sms-inbound.js`); STOP/START replies also flip `sms_opt_in`, HELP isn't
   forwarded. Logged in `sms_log` as kind `inbound`.
+- **Who was sent what:** each shift page (admin) ends with a **Messages sent** panel: every
+  confirmation, reminder, removal and cancellation for that shift, by email and text, with
+  its status. Texts show **Delivered** / **Didn't arrive** from Twilio's delivery reports
+  (`StatusCallback` → `/staff-api/sms/status`, signature-checked, updates `sms_log`).
+  Messages carry `event_id` (migration 0010; older ones were backfilled by matching the
+  shift title + date). API: `GET /staff-api/admin/events/:id/messages`.
 - Twilio account: admin@desertpaddleboards.com. Toll-free **+1 888 839 3550 verified 11 Dec
   2026** for staff notifications only (not customers: customer texts need their own
   approval). Production secrets set 11 Dec. US toll-free can only text US/Canada numbers.

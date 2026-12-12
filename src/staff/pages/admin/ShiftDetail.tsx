@@ -16,6 +16,7 @@ import {
   type Staff,
 } from "../../api";
 import MarkPaidControl from "../../components/MarkPaidControl";
+import ShiftMessages from "../../components/ShiftMessages";
 import ShiftForm, { shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
 import { dayLabel, describePaid, errMessage, money, shortDay, timeRange, venueLine } from "../../format";
 import { ROLE_LABELS, SKILL_LABELS, SKILL_SHORT, applicationRoleLabel } from "../../roles";
@@ -386,6 +387,8 @@ export default function AdminShiftDetail() {
           </CardContent>
         </Card>
       ) : null}
+
+      <ShiftMessages eventId={event.id} applications={applications} version={detail} />
     </div>
   );
 }

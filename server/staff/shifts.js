@@ -242,7 +242,7 @@ export async function loadEventDetail(db, id) {
   if (!event) throw new HttpError(404, "not_found", "No such shift.");
   const { results } = await db
     .prepare(
-      `SELECT a.*, s.id AS s_id, s.email, s.name, s.phone, s.payout_method, s.payout_handle, s.role AS s_role, s.skills, s.status AS s_status
+      `SELECT a.*, s.id AS s_id, s.email, s.name, s.phone, s.payout_method, s.payout_handle, s.role AS s_role, s.skills, s.sms_opt_in, s.status AS s_status
          FROM applications a JOIN staff s ON s.id = a.staff_id
         WHERE a.event_id = ?1
         ORDER BY ${STATUS_ORDER}, a.created_at`,

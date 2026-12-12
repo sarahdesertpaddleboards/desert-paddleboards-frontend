@@ -44,8 +44,8 @@ async function logSms(db, entry) {
   try {
     await db
       .prepare(
-        `INSERT INTO sms_log (id, staff_id, to_phone, kind, body, provider_id, status, error)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+        `INSERT INTO sms_log (id, staff_id, to_phone, kind, body, provider_id, status, error, event_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
       )
       .bind(
         newId("sms"),
@@ -56,6 +56,7 @@ async function logSms(db, entry) {
         entry.providerId ?? null,
         entry.status,
         entry.error ?? null,
+        entry.eventId ?? null,
       )
       .run();
   } catch (err) {
@@ -67,26 +68,26 @@ async function logSms(db, entry) {
  * Send one text. Resolves to { ok, skipped?, error? } and never throws, so a
  * texting outage can't break the request that triggered it.
  */
-export async function sendSms(env, db, { to, body, kind, staffId }) {
+export async function sendSms(env, db, { to, body, kind, staffId, eventId }) {
   const phone = toE164(to);
   if (!phone) {
-    await logSms(db, { to: String(to ?? ""), body, kind, staffId, status: "skipped", error: "no_valid_phone" });
+    await logSms(db, { to: String(to ?? ""), body, kind, staffId, eventId, status: "skipped", error: "no_valid_phone" });
     return { ok: false, skipped: true, error: "no_valid_phone" };
   }
   // Demo people (scripts/staff-demo) have fictional 555-01xx numbers: act as
   // if sent, never send.
   if (/^\+1\d{3}55501\d{2}$/.test(phone)) {
-    await logSms(db, { to: phone, body, kind, staffId, status: "skipped", error: "demo_number" });
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "demo_number" });
     return { ok: true, skipped: true };
   }
   if (!smsConfigured(env)) {
     if (env.STAFF_ENV === "local") console.log(`[staff-api] LOCAL text to ${phone}: ${body}`);
-    await logSms(db, { to: phone, body, kind, staffId, status: "skipped", error: "twilio_not_configured" });
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "twilio_not_configured" });
     return { ok: false, skipped: true, error: "not_configured" };
   }
   const allow = testNumbers(env);
   if (allow.length && !allow.includes(phone)) {
-    await logSms(db, { to: phone, body, kind, staffId, status: "skipped", error: "test_mode" });
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "test_mode" });
     return { ok: false, skipped: true, error: "test_mode" };
   }
   try {
@@ -96,12 +97,18 @@ export async function sendSms(env, db, { to, body, kind, staffId }) {
         authorization: `Basic ${btoa(`${env.TWILIO_ACCOUNT_SID}:${env.TWILIO_AUTH_TOKEN}`)}`,
         "content-type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({ To: phone, From: env.TWILIO_FROM, Body: body }),
+      body: new URLSearchParams({
+        To: phone,
+        From: env.TWILIO_FROM,
+        Body: body,
+        // Twilio reports delivered / undelivered here (functions/staff-api/sms/status.js).
+        StatusCallback: `${env.STAFF_SITE_URL || "https://desertpaddleboards.com"}/staff-api/sms/status`,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const error = `${res.status} ${data?.code ?? ""} ${data?.message ?? "twilio_error"}`.trim();
-      await logSms(db, { to: phone, body, kind, staffId, status: "failed", error });
+      await logSms(db, { to: phone, body, kind, staffId, eventId, status: "failed", error });
       // 21610: they replied STOP. Respect it here too.
       if (data?.code === 21610 && staffId) {
         await db
@@ -112,18 +119,18 @@ export async function sendSms(env, db, { to, body, kind, staffId }) {
       }
       return { ok: false, error };
     }
-    await logSms(db, { to: phone, body, kind, staffId, status: "sent", providerId: data?.sid });
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "sent", providerId: data?.sid });
     return { ok: true, id: data?.sid };
   } catch (err) {
-    await logSms(db, { to: phone, body, kind, staffId, status: "failed", error: String(err) });
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "failed", error: String(err) });
     return { ok: false, error: String(err) };
   }
 }
 
 /** Text a staff member if they've opted in. Resolves to the send result or { skipped }. */
-export async function textStaff(env, db, staff, kind, body) {
+export async function textStaff(env, db, staff, kind, body, { eventId } = {}) {
   if (!wantsTexts(staff)) return { ok: false, skipped: true, error: "not_opted_in" };
-  return sendSms(env, db, { to: staff.phone, body, kind, staffId: staff.id });
+  return sendSms(env, db, { to: staff.phone, body, kind, staffId: staff.id, eventId });
 }
 
 // ---------------------------------------------------------------------------

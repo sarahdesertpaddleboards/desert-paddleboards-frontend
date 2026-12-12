@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { forwardEmail, keywordOf, twilioSignature, validTwilioRequest } from "./sms-inbound.js";
+import { applyDeliveryStatus, forwardEmail, keywordOf, twilioSignature, validTwilioRequest } from "./sms-inbound.js";
 
 const url = "https://desertpaddleboards.com/staff-api/sms/inbound";
 const params = { AccountSid: "ACtest", From: "+14805550123", Body: "Running 10 min late", MessageSid: "SM1" };
@@ -34,5 +34,29 @@ describe("keywords and email", () => {
     expect(m.subject).toBe("Text from Jane Example");
     expect(m.html).toContain("&lt;b&gt;late&lt;/b&gt;");
     expect(forwardEmail({ staff: null, from: "+1999", body: "STOP", media: [], keyword: "STOP" }).subject).toBe("+1999 turned off staff texts");
+  });
+});
+
+describe("delivery reports", () => {
+  function fakeDb() {
+    const calls = [];
+    return {
+      calls,
+      prepare: (sql) => ({ bind: (...args) => ({ run: async () => (calls.push({ sql, args }), { meta: { changes: 1 } }) }) }),
+    };
+  }
+  it("records delivered and undelivered (with the error code)", async () => {
+    const db = fakeDb();
+    expect(await applyDeliveryStatus(db, { MessageSid: "SM1", MessageStatus: "delivered" })).toBe(true);
+    expect(await applyDeliveryStatus(db, { MessageSid: "SM2", MessageStatus: "undelivered", ErrorCode: "30003" })).toBe(true);
+    expect(db.calls[0].args.slice(0, 2)).toEqual(["delivered", null]);
+    expect(db.calls[1].args.slice(0, 2)).toEqual(["undelivered", "twilio 30003"]);
+    expect(db.calls[0].sql).toContain("NOT IN ('delivered', 'undelivered')");
+  });
+  it("ignores interim statuses", async () => {
+    const db = fakeDb();
+    expect(await applyDeliveryStatus(db, { MessageSid: "SM1", MessageStatus: "sent" })).toBe(false);
+    expect(await applyDeliveryStatus(db, { MessageStatus: "delivered" })).toBe(false);
+    expect(db.calls).toHaveLength(0);
   });
 });

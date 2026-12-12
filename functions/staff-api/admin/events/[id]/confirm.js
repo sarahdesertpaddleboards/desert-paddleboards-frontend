@@ -126,6 +126,7 @@ export async function onRequestPost(context) {
       to: person.email,
       kind: token ? "invite" : "confirmation",
       staffId: person.id,
+      eventId: event.id,
       attachments: [icsAttachment(calendar)],
     });
     emailed = result.ok;
@@ -135,7 +136,7 @@ export async function onRequestPost(context) {
   // Text too, for people who opted in (new invitees haven't yet).
   let texted = false;
   if (!token) {
-    const sms = await textStaff(env, db, person, "confirmation", shiftConfirmedText({ ...details, url: `${origin}/staff` }));
+    const sms = await textStaff(env, db, person, "confirmation", shiftConfirmedText({ ...details, url: `${origin}/staff` }), { eventId: event.id });
     texted = sms.ok;
   }
 

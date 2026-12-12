@@ -111,3 +111,27 @@ export async function handleInboundSms(env, db, params) {
   const mail = forwardEmail({ staff, from, body, media, keyword });
   await sendEmail(env, db, { ...mail, to, kind: "sms_reply", staffId: staff?.id, replyTo: staff?.email || undefined });
 }
+
+/** Twilio's final word on a text. "sent"/"queued" are interim, so ignored. */
+const FINAL = new Set(["delivered", "undelivered", "failed"]);
+
+/** Record a delivery report on the matching sms_log row. Never downgrades a final status. */
+export async function applyDeliveryStatus(db, params) {
+  const status = String(params.MessageStatus ?? params.SmsStatus ?? "").toLowerCase();
+  const sid = params.MessageSid ?? params.SmsSid;
+  if (!sid || !FINAL.has(status)) return false;
+  const error = status === "delivered" ? null : params.ErrorCode ? `twilio ${params.ErrorCode}` : status;
+  try {
+    const res = await db
+      .prepare(
+        `UPDATE sms_log SET status = ?1, error = ?2, status_at = ?3
+          WHERE provider_id = ?4 AND status NOT IN ('delivered', 'undelivered')`,
+      )
+      .bind(status, error, nowIso(), sid)
+      .run();
+    return Boolean(res.meta?.changes);
+  } catch (err) {
+    console.error("sms status update failed", String(err));
+    return false;
+  }
+}

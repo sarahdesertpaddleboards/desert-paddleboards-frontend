@@ -138,7 +138,7 @@ export async function sendDueReminders(env, origin, { force = false } = {}) {
             url,
             calendar: null,
           });
-          const res = await sendEmail(env, db, { ...mail, to: r.s_email, kind: "reminder", staffId: r.staff_id });
+          const res = await sendEmail(env, db, { ...mail, to: r.s_email, kind: "reminder", staffId: r.staff_id, eventId: event.id });
           if (res.ok) state.sent++;
           else state.failed++;
         }
@@ -156,6 +156,7 @@ export async function sendDueReminders(env, origin, { force = false } = {}) {
             address: contact.address,
             url,
           }),
+          { eventId: event.id },
         );
       }
     }
