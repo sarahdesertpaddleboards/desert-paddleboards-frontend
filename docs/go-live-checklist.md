@@ -43,20 +43,23 @@ These aren't opinions; they're things the current system can't do yet.
 
 ## 2. Sarah's calls to make (only she can OK these)
 
-- [ ] **Which Square account & bank** the money lands in, and who reconciles it.
-- [~] **Cancellation & refund policy.** Sarah's stated it: *no refunds within 24h
-      of the event, but we usually give credit instead.* The confirmation email +
-      refund tool already follow this. Left to do: confirm the wording shown at
-      checkout matches, and who handles the calls/texts/WhatsApps.
-- [ ] **Does the customer pay the booking fee, or do we absorb it?** (The ~6%.)
-- [ ] **Which ONE event/venue goes first** as the pilot — ideally a low-volume
-      one, not a near-sellout.
-- [ ] **Waiver & terms wording.** There's a waiver tickbox at checkout, but our
-      legal pages are **drafted, not lawyer-reviewed** — Sarah accepts that risk
-      or gets them checked.
-- [ ] **Revenue reporting.** Today GA4/Meta revenue comes from FareHarbor. Decide
-      whether native sales need to show up in those numbers (or the reports go
-      dark for pilot events).
+- [x] **Which Square account & bank.** Account = **Blue Wave Experiences**,
+      bank = **Chase**. ⚠️ *Reconciliation: nobody today — Sarah to check how
+      Square payouts land in Chase and who eyeballs them.*
+- [x] **Cancellation & refund policy.** *No refund within 24h of the event, but
+      we usually give credit instead.* Calls/texts/WhatsApp are handled by
+      **Shellie** on the Google Voice number (Sarah assists). The confirmation
+      email + refund tool already follow this. Left: confirm the checkout page
+      wording matches.
+- [x] **Does the customer pay the booking fee?** **Yes — customer pays the ~6%.**
+- [x] **Which ONE event/venue goes first.** **Mountain Bridge, Jan 19** —
+      private (FareHarbor only, not on the website), **nothing sold yet**. Low
+      volume, good pilot. Registration was shared as desertpaddleboards.com/mountainbridge.
+- [x] **Waiver & terms wording.** Use the same as FareHarbor; not lawyer-reviewed,
+      Sarah accepts that for the pilot.
+- [~] **Revenue reporting.** Decision: **report ALL revenue sources** (native +
+      FareHarbor) in GA4 + Meta. To do: make sure native checkout fires the
+      purchase/revenue events so attribution isn't lost in the transition.
 
 ## 3. The test run — do this together before real money
 
