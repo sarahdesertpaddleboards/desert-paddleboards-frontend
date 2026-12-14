@@ -12,6 +12,7 @@ import {
   discountCentsFor,
   fmtUSD,
 } from "@/lib/bookingApi";
+import { trackPurchase } from "@/lib/analytics";
 
 /**
  * Native booking checkout using the Square Web Payments SDK (sandbox for the
@@ -270,6 +271,19 @@ export default function BookCheckout({
         giftCode: effectiveGiftCode,
       });
       setResult(r);
+      // Report real sales as revenue (GA4 + Meta). Only for live payments —
+      // sandbox test bookings must never count as revenue.
+      if (SQ_ENV === "production") {
+        trackPurchase({
+          transactionId: r.orderId,
+          totalCents: r.amounts.total_cents,
+          taxCents: r.amounts.tax_cents,
+          itemId: session.fareharborItemId ?? session.sessionId,
+          itemName: r.title,
+          priceCents: session.priceCents,
+          quantity: r.qty,
+        });
+      }
       onSuccess?.(r);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
