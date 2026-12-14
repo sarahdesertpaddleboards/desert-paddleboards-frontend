@@ -3,8 +3,11 @@
  *      a bookable session: who booked, contact, qty, what they paid, and refund
  *      state. Admin-only.
  * POST /staff-api/admin/booking-orders — refund or credit one order.
- *      Body: { orderId, mode: 'refund' | 'credit', amountCents?, reason? }
- *      - refund: money back to the card (full or partial) via Square.
+ *      Body: { orderId, mode: 'refund' | 'credit', tickets?, amountCents?, reason? }
+ *      - refund: money back to the card via Square. Pass `tickets` to refund N of
+ *        the order's tickets (frees N seats, auto-computes the amount); or
+ *        `amountCents` for an ad-hoc dollar refund (goodwill — keeps the seats).
+ *        Omit both to refund everything still owed.
  *      - credit: issue a gift-certificate code for the full order (no cash moves),
  *        for "can't make it, give me credit". Both email the customer.
  */
@@ -23,6 +26,7 @@ const ORDER_SUMMARY = `
          o.customer_email AS customerEmail,
          o.customer_phone AS customerPhone,
          o.qty            AS qty,
+         o.refunded_qty   AS refundedQty,
          o.total_cents    AS totalCents,
          o.gift_cents     AS giftCents,
          o.status         AS status,
@@ -43,6 +47,9 @@ function publicOrder(r) {
     customerEmail: r.customerEmail,
     customerPhone: r.customerPhone,
     qty: r.qty,
+    refundedQty: r.refundedQty ?? 0,
+    // Tickets still live on this order (people still coming).
+    remainingQty: Math.max(0, r.qty - (r.refundedQty ?? 0)),
     totalCents: r.totalCents,
     giftCents: r.giftCents,
     status: r.status,
@@ -51,6 +58,8 @@ function publicOrder(r) {
     refundedCents: r.refundedCents ?? 0,
     // How much of the card charge could still be refunded.
     refundableCents: Math.max(0, (r.chargeCents ?? 0) - (r.refundedCents ?? 0)),
+    // Card amount per ticket, for the UI to preview a per-ticket refund.
+    cardPerTicketCents: r.qty > 0 ? Math.round((r.chargeCents ?? 0) / r.qty) : 0,
     creditCode: r.creditCode ? formatGiftCode(r.creditCode) : null,
   };
 }
@@ -67,7 +76,7 @@ export async function onRequestGet(context) {
   const orders = (results || []).map(publicOrder);
   const attending = orders
     .filter((o) => o.status === "paid" || o.status === "partially_refunded")
-    .reduce((n, o) => n + o.qty, 0);
+    .reduce((n, o) => n + o.remainingQty, 0);
   return json(200, { orders, attending });
 }
 
@@ -125,10 +134,12 @@ export async function onRequestPost(context) {
       }
     }
     await db
-      .prepare(`UPDATE orders SET status = 'refunded', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
+      .prepare(`UPDATE orders SET status = 'refunded', refunded_qty = qty, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
       .bind(orderId)
       .run();
-    if (ctx?.sessionId) await releaseSeats(db, ctx.sessionId, ctx.qty);
+    // Free only the seats still live (some tickets may already be refunded).
+    const stillComing = Math.max(0, (ctx?.qty ?? 0) - (r.refundedQty ?? 0));
+    if (ctx?.sessionId && stillComing > 0) await releaseSeats(db, ctx.sessionId, stillComing);
 
     if (r.customerEmail) {
       try {
@@ -148,9 +159,28 @@ export async function onRequestPost(context) {
   }
   if (!squareConfigured(env)) throw new HttpError(503, "payments_unconfigured", "Payments aren't configured.");
 
-  let amountCents = body.amountCents == null || body.amountCents === "" ? refundable : Math.trunc(Number(body.amountCents));
-  if (!Number.isInteger(amountCents) || amountCents < 1 || amountCents > refundable) {
-    throw new HttpError(400, "bad_amount", `Refund must be between $0.01 and ${(refundable / 100).toFixed(2)}.`);
+  const qty = ctx?.qty ?? r.qty ?? 1;
+  const alreadyRefundedQty = r.refundedQty ?? 0;
+  const remainingQty = Math.max(0, qty - alreadyRefundedQty);
+
+  // Two ways to refund: by ticket count (frees that many seats, auto-amount) or
+  // by an ad-hoc dollar amount (goodwill — keeps the seats).
+  let tickets = null;
+  let amountCents;
+  if (body.tickets != null && body.tickets !== "") {
+    tickets = Math.trunc(Number(body.tickets));
+    if (!Number.isInteger(tickets) || tickets < 1 || tickets > remainingQty) {
+      throw new HttpError(400, "bad_tickets", `Choose between 1 and ${remainingQty} ticket${remainingQty === 1 ? "" : "s"} to refund.`);
+    }
+    // Refund the card charge for those tickets. On the last tickets, settle the
+    // exact remainder so rounding never strands a cent.
+    const willBeFully = alreadyRefundedQty + tickets >= qty;
+    amountCents = willBeFully ? refundable : Math.min(Math.round((r.chargeCents ?? 0) * tickets / qty), refundable);
+  } else {
+    amountCents = body.amountCents == null || body.amountCents === "" ? refundable : Math.trunc(Number(body.amountCents));
+    if (!Number.isInteger(amountCents) || amountCents < 1 || amountCents > refundable) {
+      throw new HttpError(400, "bad_amount", `Refund must be between $0.01 and ${(refundable / 100).toFixed(2)}.`);
+    }
   }
 
   const refundId = newId("ref");
@@ -171,13 +201,22 @@ export async function onRequestPost(context) {
     .run();
 
   const refundedTotal = (r.refundedCents ?? 0) + amountCents;
-  const fullyRefunded = refundedTotal >= (r.chargeCents ?? 0);
+  // Work out how many tickets this refund retires. A ticket refund retires that
+  // many; a dollar refund that clears the card retires all remaining; a smaller
+  // goodwill dollar refund retires none (they're still coming).
+  let newRefundedQty = alreadyRefundedQty;
+  if (tickets != null) newRefundedQty = alreadyRefundedQty + tickets;
+  else if (refundedTotal >= (r.chargeCents ?? 0)) newRefundedQty = qty;
+  const fullyRefunded = refundedTotal >= (r.chargeCents ?? 0) || newRefundedQty >= qty;
+  if (fullyRefunded) newRefundedQty = qty;
+
   await db
-    .prepare(`UPDATE orders SET status = ?2, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
-    .bind(orderId, fullyRefunded ? "refunded" : "partially_refunded")
+    .prepare(`UPDATE orders SET status = ?2, refunded_qty = ?3, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
+    .bind(orderId, fullyRefunded ? "refunded" : "partially_refunded", newRefundedQty)
     .run();
-  // Free the seats only on a full refund (a partial one keeps them coming).
-  if (fullyRefunded && ctx?.sessionId) await releaseSeats(db, ctx.sessionId, ctx.qty);
+  // Free exactly the seats this refund retired.
+  const seatsToFree = newRefundedQty - alreadyRefundedQty;
+  if (seatsToFree > 0 && ctx?.sessionId) await releaseSeats(db, ctx.sessionId, seatsToFree);
 
   if (r.customerEmail) {
     try {
@@ -187,5 +226,5 @@ export async function onRequestPost(context) {
       /* logged in sendEmail */
     }
   }
-  return json(200, { ok: true, mode: "refund", amountCents, fullyRefunded });
+  return json(200, { ok: true, mode: "refund", amountCents, tickets: seatsToFree || undefined, fullyRefunded });
 }

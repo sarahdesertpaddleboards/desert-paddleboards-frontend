@@ -498,17 +498,18 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
     void load();
   }, [load]);
 
-  async function act(order: BookingOrder, mode: "refund" | "credit", amountCents?: number, reason?: string) {
+  async function act(order: BookingOrder, input: { mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) {
     setBusyId(order.id);
     setError(null);
     setNotice(null);
     try {
-      const res = await staffApi.admin.refundOrder({ orderId: order.id, mode, amountCents, reason });
+      const res = await staffApi.admin.refundOrder({ orderId: order.id, ...input });
       const who = order.customerName || order.customerEmail || "the customer";
+      const tix = res.tickets ? ` (${res.tickets} ticket${res.tickets === 1 ? "" : "s"})` : "";
       setNotice(
         res.mode === "credit"
           ? `Gave ${who} ${money(res.amountCents)} credit (code ${res.creditCode}) and emailed them.`
-          : `Refunded ${money(res.amountCents)} to ${who}${res.fullyRefunded ? "" : " (partial)"} and emailed them.`,
+          : `Refunded ${money(res.amountCents)}${tix} to ${who}${res.fullyRefunded ? "" : ", partial"} and emailed them.`,
       );
       load();
     } catch (e) {
@@ -524,7 +525,7 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
   return (
     <div className="space-y-2 border-t border-border pt-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        Who's booked ({orders.filter((o) => o.status !== "refunded").reduce((n, o) => n + o.qty, 0)} coming)
+        Who's booked ({orders.filter((o) => o.status !== "refunded").reduce((n, o) => n + o.remainingQty, 0)} coming)
       </p>
       {orders.length === 0 ? (
         <p className="text-sm text-muted-foreground">No bookings yet.</p>
@@ -536,16 +537,20 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
                 <div className="min-w-0">
                   <p className="font-medium">
                     {o.customerName || o.customerEmail || "Guest"}
-                    <span className="ml-2 font-normal text-muted-foreground">×{o.qty}</span>
                     {o.status === "refunded" ? (
                       <Badge variant="outline" className="ml-2 align-middle font-normal">
                         {o.creditCode ? `Credited · ${o.creditCode}` : "Refunded"}
                       </Badge>
-                    ) : o.status === "partially_refunded" ? (
-                      <Badge variant="outline" className="ml-2 align-middle font-normal">
-                        Part-refunded {money(o.refundedCents)}
-                      </Badge>
-                    ) : null}
+                    ) : (
+                      <>
+                        <span className="ml-2 font-normal text-muted-foreground">×{o.remainingQty}</span>
+                        {o.refundedQty > 0 ? (
+                          <Badge variant="outline" className="ml-2 align-middle font-normal">
+                            {o.refundedQty} of {o.qty} refunded
+                          </Badge>
+                        ) : null}
+                      </>
+                    )}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {o.customerEmail}
@@ -553,7 +558,7 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
                   </p>
                 </div>
                 {o.status === "paid" || o.status === "partially_refunded" ? (
-                  <OrderActions order={o} busy={busyId === o.id} onAction={(mode, amt, reason) => act(o, mode, amt, reason)} />
+                  <OrderActions order={o} busy={busyId === o.id} onAction={(input) => act(o, input)} />
                 ) : null}
               </div>
             </li>
@@ -566,7 +571,10 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
   );
 }
 
-/** Per-order "Refund / credit" control: full or partial card refund, or full credit. */
+/**
+ * Per-order refund control: refund some or all of the order's remaining tickets
+ * to the card (frees those seats, auto-computes the amount), or give full credit.
+ */
 function OrderActions({
   order,
   busy,
@@ -574,12 +582,16 @@ function OrderActions({
 }: {
   order: BookingOrder;
   busy: boolean;
-  onAction: (mode: "refund" | "credit", amountCents?: number, reason?: string) => void;
+  onAction: (input: { mode: "refund" | "credit"; tickets?: number; reason?: string }) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState("");
+  const [tickets, setTickets] = useState(order.remainingQty);
   const [reason, setReason] = useState("");
   const canRefundCard = order.refundableCents > 0;
+  const refundingAll = tickets >= order.remainingQty;
+  // Match the server: refunding every remaining ticket clears the exact balance;
+  // fewer tickets is the per-ticket card amount × count.
+  const previewCents = refundingAll ? order.refundableCents : Math.min(order.cardPerTicketCents * tickets, order.refundableCents);
 
   if (!open) {
     return (
@@ -597,40 +609,44 @@ function OrderActions({
         className="h-8 text-sm"
         maxLength={192}
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground">Refund to card:</span>
-        <div className="relative">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
-          <Input
-            inputMode="decimal"
-            aria-label="Refund amount"
-            disabled={!canRefundCard}
-            className="h-8 w-24 pl-6"
-            placeholder={(order.refundableCents / 100).toFixed(2)}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
+      {canRefundCard ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Refund to card:</span>
+          {order.remainingQty > 1 ? (
+            <select
+              aria-label="Tickets to refund"
+              className="h-8 rounded-md border border-border bg-white px-2 text-sm"
+              value={tickets}
+              onChange={(e) => setTickets(Number(e.target.value))}
+            >
+              {Array.from({ length: order.remainingQty }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n} of {order.remainingQty} ticket{n === 1 ? "" : "s"}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="text-sm font-medium">1 ticket</span>
+          )}
+          <Button
+            size="sm"
+            disabled={busy}
+            onClick={() => onAction({ mode: "refund", tickets, reason: reason.trim() || undefined })}
+          >
+            {busy ? "Working…" : `Refund ${money(previewCents)}`}
+          </Button>
         </div>
-        <Button
-          size="sm"
-          disabled={busy || !canRefundCard}
-          onClick={() => {
-            const raw = amount.replace(/[$,\s]/g, "");
-            const cents = raw ? Math.round(Number(raw) * 100) : undefined;
-            onAction("refund", cents, reason.trim() || undefined);
-          }}
-        >
-          {busy ? "Working…" : amount.trim() ? "Refund amount" : `Refund ${money(order.refundableCents)}`}
-        </Button>
-      </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Nothing left to refund to a card — use credit.</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.totalCents)} credit for a future booking? Their seat frees up and they keep their payment.`)) {
-              onAction("credit", undefined, reason.trim() || undefined);
+            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.totalCents)} credit for a future booking? Their seats free up and they keep their payment.`)) {
+              onAction({ mode: "credit", reason: reason.trim() || undefined });
             }
           }}
         >
@@ -640,9 +656,6 @@ function OrderActions({
           Cancel
         </Button>
       </div>
-      {!canRefundCard ? (
-        <p className="text-xs text-muted-foreground">Nothing left to refund to a card — use credit.</p>
-      ) : null}
     </div>
   );
 }

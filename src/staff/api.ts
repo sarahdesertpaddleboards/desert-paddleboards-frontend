@@ -181,6 +181,10 @@ export interface BookingOrder {
   customerEmail: string | null;
   customerPhone: string | null;
   qty: number;
+  /** Tickets already refunded on this order. */
+  refundedQty: number;
+  /** Tickets still live (people still coming) = qty − refundedQty. */
+  remainingQty: number;
   totalCents: number;
   giftCents: number;
   status: "paid" | "partially_refunded" | "refunded" | string;
@@ -189,6 +193,8 @@ export interface BookingOrder {
   refundedCents: number;
   /** How much of the card charge can still be refunded. */
   refundableCents: number;
+  /** Card amount per ticket, for previewing a per-ticket refund. */
+  cardPerTicketCents: number;
   /** Set when this order was credited (a gift code issued). */
   creditCode: string | null;
 }
@@ -397,8 +403,8 @@ export const staffApi = {
     bookingProducts: () => call<{ products: BookingProduct[] }>("GET", "/admin/booking-products"),
     bookingOrders: (sessionId: string) =>
       call<{ orders: BookingOrder[]; attending: number }>("GET", `/admin/booking-orders?session=${encodeURIComponent(sessionId)}`),
-    refundOrder: (input: { orderId: string; mode: "refund" | "credit"; amountCents?: number; reason?: string }) =>
-      call<{ ok: true; mode: "refund" | "credit"; amountCents: number; creditCode?: string; fullyRefunded?: boolean }>(
+    refundOrder: (input: { orderId: string; mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) =>
+      call<{ ok: true; mode: "refund" | "credit"; amountCents: number; tickets?: number; creditCode?: string; fullyRefunded?: boolean }>(
         "POST",
         "/admin/booking-orders",
         input,
