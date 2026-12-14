@@ -8,6 +8,7 @@ import {
   PAYOUT_METHOD_LABELS,
   staffApi,
   type Application,
+  type BookingOrder,
   type ConfirmInput,
   type EventBooking,
   type Role,
@@ -469,8 +470,180 @@ function PublicBookingCard({ booking }: { booking: EventBooking }) {
         <Link to="/staff/admin/booking-links" className="inline-block text-xs font-semibold text-brand hover:underline">
           Add a discount-code link →
         </Link>
+
+        <BookingManifest sessionId={booking.sessionId} />
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Who's booked this session — the attendee list FareHarbor would give Sarah,
+ * with a per-order refund-to-card (full or partial) or give-credit control.
+ */
+function BookingManifest({ sessionId }: { sessionId: string }) {
+  const [orders, setOrders] = useState<BookingOrder[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    staffApi.admin
+      .bookingOrders(sessionId)
+      .then((r) => setOrders(r.orders))
+      .catch((e) => setError(errMessage(e, "Couldn't load who's booked.")));
+  }, [sessionId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function act(order: BookingOrder, mode: "refund" | "credit", amountCents?: number, reason?: string) {
+    setBusyId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await staffApi.admin.refundOrder({ orderId: order.id, mode, amountCents, reason });
+      const who = order.customerName || order.customerEmail || "the customer";
+      setNotice(
+        res.mode === "credit"
+          ? `Gave ${who} ${money(res.amountCents)} credit (code ${res.creditCode}) and emailed them.`
+          : `Refunded ${money(res.amountCents)} to ${who}${res.fullyRefunded ? "" : " (partial)"} and emailed them.`,
+      );
+      load();
+    } catch (e) {
+      setError(errMessage(e, "That didn't work."));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (error && !orders) return <p className="border-t border-border pt-3 text-sm text-destructive">{error}</p>;
+  if (!orders) return <p className="border-t border-border pt-3 text-sm text-muted-foreground">Loading who's booked…</p>;
+
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        Who's booked ({orders.filter((o) => o.status !== "refunded").reduce((n, o) => n + o.qty, 0)} coming)
+      </p>
+      {orders.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No bookings yet.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {orders.map((o) => (
+            <li key={o.id} className="py-2.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {o.customerName || o.customerEmail || "Guest"}
+                    <span className="ml-2 font-normal text-muted-foreground">×{o.qty}</span>
+                    {o.status === "refunded" ? (
+                      <Badge variant="outline" className="ml-2 align-middle font-normal">
+                        {o.creditCode ? `Credited · ${o.creditCode}` : "Refunded"}
+                      </Badge>
+                    ) : o.status === "partially_refunded" ? (
+                      <Badge variant="outline" className="ml-2 align-middle font-normal">
+                        Part-refunded {money(o.refundedCents)}
+                      </Badge>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {o.customerEmail}
+                    {o.customerPhone ? ` · ${o.customerPhone}` : ""} · paid {money(o.totalCents)}
+                  </p>
+                </div>
+                {o.status === "paid" || o.status === "partially_refunded" ? (
+                  <OrderActions order={o} busy={busyId === o.id} onAction={(mode, amt, reason) => act(o, mode, amt, reason)} />
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {notice ? <p className="text-sm text-brand">{notice}</p> : null}
+      {error && orders ? <p className="text-sm text-destructive">{error}</p> : null}
+    </div>
+  );
+}
+
+/** Per-order "Refund / credit" control: full or partial card refund, or full credit. */
+function OrderActions({
+  order,
+  busy,
+  onAction,
+}: {
+  order: BookingOrder;
+  busy: boolean;
+  onAction: (mode: "refund" | "credit", amountCents?: number, reason?: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
+  const canRefundCard = order.refundableCents > 0;
+
+  if (!open) {
+    return (
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => setOpen(true)}>
+        Refund / credit
+      </Button>
+    );
+  }
+  return (
+    <div className="w-full space-y-2 rounded-lg border border-border bg-[#f4f6f7] p-3">
+      <Input
+        placeholder="Reason (optional, e.g. couldn't make it)"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        className="h-8 text-sm"
+        maxLength={192}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted-foreground">Refund to card:</span>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+          <Input
+            inputMode="decimal"
+            aria-label="Refund amount"
+            disabled={!canRefundCard}
+            className="h-8 w-24 pl-6"
+            placeholder={(order.refundableCents / 100).toFixed(2)}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </div>
+        <Button
+          size="sm"
+          disabled={busy || !canRefundCard}
+          onClick={() => {
+            const raw = amount.replace(/[$,\s]/g, "");
+            const cents = raw ? Math.round(Number(raw) * 100) : undefined;
+            onAction("refund", cents, reason.trim() || undefined);
+          }}
+        >
+          {busy ? "Working…" : amount.trim() ? "Refund amount" : `Refund ${money(order.refundableCents)}`}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.totalCents)} credit for a future booking? Their seat frees up and they keep their payment.`)) {
+              onAction("credit", undefined, reason.trim() || undefined);
+            }
+          }}
+        >
+          Give {money(order.totalCents)} credit instead
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+      {!canRefundCard ? (
+        <p className="text-xs text-muted-foreground">Nothing left to refund to a card — use credit.</p>
+      ) : null}
+    </div>
   );
 }
 

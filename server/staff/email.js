@@ -99,7 +99,7 @@ function escapeHtml(s) {
 }
 
 /** Shared wrapper: logo-free (images get blocked), brand colours, big button. */
-function layout({ heading, bodyHtml, buttonLabel, buttonUrl, footnote }) {
+function layout({ heading, bodyHtml, buttonLabel, buttonUrl, footnote, eyebrow = "Desert Paddleboards · Staff" }) {
   const button = buttonUrl
     ? `<p style="margin:28px 0;">
          <a href="${buttonUrl}" style="display:inline-block;background:${BRAND_NAVY};color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 26px;border-radius:999px;">${escapeHtml(buttonLabel)}</a>
@@ -108,7 +108,7 @@ function layout({ heading, bodyHtml, buttonLabel, buttonUrl, footnote }) {
     : "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f4f6f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1f2937;">
   <div style="max-width:560px;margin:0 auto;padding:32px 20px;">
-    <p style="margin:0 0 20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_TEAL};font-weight:700;">Desert Paddleboards · Staff</p>
+    <p style="margin:0 0 20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:${BRAND_TEAL};font-weight:700;">${escapeHtml(eyebrow)}</p>
     <div style="background:#ffffff;border-radius:16px;padding:32px 28px;box-shadow:0 1px 3px rgba(0,0,0,.06);">
       <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;color:${BRAND_NAVY};">${escapeHtml(heading)}</h1>
       <div style="font-size:16px;line-height:1.55;">${bodyHtml}</div>
@@ -369,5 +369,79 @@ export function shiftReminderEmail({ name, event, role, trailer, inCharge, conta
       footnote: "Can't make it? Text Sarah right away so she can find cover.",
     }),
     text: `${first ? `Hi ${first},` : "Hi,"}\n\nA reminder that you're working this shift:\n\n${text}${leadText}\nYour shifts: ${url}\n\nCan't make it? Text Sarah right away so she can find cover.`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Customer booking emails (native booking engine). Eyebrow is the plain brand,
+// not "· Staff" — these go to paying customers, not the team.
+
+const SUPPORT_PHONE = "602.456.0884";
+
+/** Sent to the customer when a native booking is paid. */
+export function bookingConfirmationEmail({ name, title, startAt, endAt, venue, address, qty, totalCents, cardCents, giftCents, receiptUrl }) {
+  const first = name ? escapeHtml(name.split(" ")[0]) : "there";
+  const whenLine = formatWhen(startAt, endAt);
+  const whereLine = [venue, address].filter(Boolean).join(" · ");
+  const paidBits = [];
+  if (giftCents > 0) paidBits.push(`${formatMoney(giftCents)} gift certificate`);
+  if (cardCents > 0) paidBits.push(`${formatMoney(cardCents)} on your card`);
+  const rows = [
+    ["What", escapeHtml(title)],
+    ["When", escapeHtml(whenLine)],
+    whereLine ? ["Where", escapeHtml(whereLine)] : null,
+    ["Tickets", String(qty)],
+    ["Paid", `${escapeHtml(formatMoney(totalCents))}${paidBits.length ? ` (${paidBits.join(" + ")})` : ""}`],
+  ].filter(Boolean);
+  const table = `<table style="width:100%;border-collapse:collapse;margin:12px 0 0;">${rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#6b7280;font-size:14px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;font-size:15px;font-weight:600;">${v}</td></tr>`,
+    )
+    .join("")}</table>`;
+  const footnote = `Plans change? Reply to this email or call <strong>${SUPPORT_PHONE}</strong> and we'll sort out a reschedule or credit. We can't refund within 24 hours of the event.${
+    receiptUrl ? ` <a href="${escapeHtml(receiptUrl)}" style="color:${BRAND_TEAL};">View your payment receipt</a>.` : ""
+  }`;
+  const text = `Hi ${name ? name.split(" ")[0] : "there"}, you're booked in.\n\nWhat: ${title}\nWhen: ${whenLine}\n${
+    whereLine ? `Where: ${whereLine}\n` : ""
+  }Tickets: ${qty}\nPaid: ${formatMoney(totalCents)}\n\nPlans change? Reply to this email or call ${SUPPORT_PHONE} — we'll sort out a reschedule or credit. We can't refund within 24 hours of the event.`;
+  return {
+    subject: `You're booked: ${title}`,
+    html: layout({ eyebrow: "Desert Paddleboards", heading: "You're booked in 🌊", bodyHtml: `<p>Hi ${first}, you're all set — we can't wait to see you on the water.</p>${table}`, footnote }),
+    text,
+  };
+}
+
+/** Sent to the customer when staff refund a booking to their card. */
+export function bookingRefundedEmail({ name, title, amountCents, partial }) {
+  const first = name ? escapeHtml(name.split(" ")[0]) : "there";
+  const amt = formatMoney(amountCents);
+  const bodyHtml = `<p>Hi ${first}, we've refunded <strong>${escapeHtml(amt)}</strong> for <strong>${escapeHtml(title)}</strong>${
+    partial ? " (a partial refund)" : ""
+  }.</p><p>It'll show back on the card you paid with within a few business days, depending on your bank.</p>`;
+  const text = `Hi ${name ? name.split(" ")[0] : "there"}, we've refunded ${amt} for ${title}${
+    partial ? " (a partial refund)" : ""
+  }. It'll show back on your card within a few business days.`;
+  return {
+    subject: `Refunded: ${title}`,
+    html: layout({ eyebrow: "Desert Paddleboards", heading: "Your refund is on its way", bodyHtml, footnote: `Questions? Reply to this email or call ${SUPPORT_PHONE}.` }),
+    text,
+  };
+}
+
+/** Sent to the customer when staff give credit instead of a cash refund. */
+export function bookingCreditEmail({ name, title, amountCents, code }) {
+  const first = name ? escapeHtml(name.split(" ")[0]) : "there";
+  const amt = formatMoney(amountCents);
+  const bodyHtml = `<p>Hi ${first}, sorry you can't make <strong>${escapeHtml(title)}</strong>. We've added <strong>${escapeHtml(
+    amt,
+  )}</strong> of credit for you to use on a future booking.</p><p style="margin:18px 0 6px;font-size:15px;color:#6b7280;">Your credit code</p><p style="font-size:22px;font-weight:700;letter-spacing:.06em;color:${BRAND_NAVY};margin:0 0 8px;">${escapeHtml(
+    code,
+  )}</p><p style="font-size:14px;color:#6b7280;">Enter it at checkout next time you book — it never expires.</p>`;
+  const text = `Hi ${name ? name.split(" ")[0] : "there"}, we've added ${amt} of credit for a future booking.\n\nYour credit code: ${code}\n\nEnter it at checkout next time you book — it never expires.`;
+  return {
+    subject: `Your ${amt} credit from Desert Paddleboards`,
+    html: layout({ eyebrow: "Desert Paddleboards", heading: "Here's your credit 💧", bodyHtml, footnote: `Questions? Reply to this email or call ${SUPPORT_PHONE}.` }),
+    text,
   };
 }

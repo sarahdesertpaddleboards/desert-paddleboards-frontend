@@ -28,6 +28,7 @@ import { loadDiscount, evaluateDiscount, redeemDiscount } from "../../server/boo
 import { loadGift, evaluateGift, reserveGift, releaseGift } from "../../server/booking/gift.js";
 import { claimSeats, releaseSeats } from "../../server/booking/inventory.js";
 import { createPayment, squareConfigured, paymentFrom } from "../../server/booking/square.js";
+import { sendEmail, bookingConfirmationEmail } from "../../server/staff/email.js";
 
 const MAX_QTY = 10;
 const HOLD_MINUTES = 15;
@@ -63,9 +64,10 @@ export async function onRequestPost(context) {
   const row = await db
     .prepare(
       `SELECT s.id AS session_id, s.org_id, s.capacity, s.seats_sold, s.status AS session_status,
-              s.start_at,
+              s.start_at, s.end_at,
               p.id AS product_id, p.title, p.kind, p.price_cents, p.tax_rate, p.booking_fee_rate,
-              p.status AS product_status, p.waiver_required
+              p.status AS product_status, p.waiver_required, p.venue_key,
+              (SELECT e.address FROM events e WHERE e.id = s.staff_event_id) AS venue_address
          FROM booking_sessions s
          JOIN products p ON p.id = s.product_id
         WHERE s.id = ?1`,
@@ -236,6 +238,27 @@ export async function onRequestPost(context) {
   // Count the discount redemption (race-safe). The gift balance was already
   // spent when it was reserved above.
   if (discountRow) await redeemDiscount(db, discountRow.id);
+
+  // Confirmation email to the customer. Non-fatal: the booking is already paid,
+  // so a mail hiccup must not fail the request.
+  try {
+    const mail = bookingConfirmationEmail({
+      name,
+      title: row.title,
+      startAt: row.start_at,
+      endAt: row.end_at,
+      venue: row.venue_key,
+      address: row.venue_address,
+      qty,
+      totalCents: amounts.total_cents,
+      cardCents: amountDueCard,
+      giftCents,
+      receiptUrl: payment ? payment.receipt_url || null : null,
+    });
+    await sendEmail(env, db, { to: email, subject: mail.subject, html: mail.html, text: mail.text, kind: "booking_confirmation" });
+  } catch {
+    /* logged inside sendEmail; never block the confirmed booking */
+  }
 
   return json(200, {
     orderId,
