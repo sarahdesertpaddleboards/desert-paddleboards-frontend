@@ -337,6 +337,9 @@ export default function BookCheckout({
         <label className="text-sm font-medium">
           Phone (optional)
           <input className={inputCls + " mt-1"} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+          <span className="mt-1 block text-xs font-normal text-muted-foreground">
+            Only used to reach you about weather or a last-minute change to your class.
+          </span>
         </label>
       </div>
 
@@ -352,7 +355,13 @@ export default function BookCheckout({
       {session.waiverRequired && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
-          <span>I accept the liability waiver and participation terms.</span>
+          <span>
+            I accept the{" "}
+            <a href="/terms" target="_blank" rel="noreferrer" className="font-medium underline">
+              liability waiver and participation terms
+            </a>
+            .
+          </span>
         </label>
       )}
 
@@ -436,8 +445,10 @@ export default function BookCheckout({
             value={`−${fmtUSD(totals.discount)}`}
           />
         )}
-        <Row label="Sales tax (AZ TPT)" value={fmtUSD(totals.tax)} />
-        <Row label="Booking fee" value={fmtUSD(totals.fee)} />
+        <Row label={"Taxes & fees"} value={fmtUSD(totals.tax + totals.fee)} />
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Includes sales tax and the online booking &amp; payment-processing fee.
+        </p>
         <div className="mt-1 flex justify-between border-t pt-1 font-semibold">
           <span>Total</span>
           <span>{fmtUSD(totals.total)}</span>
@@ -452,6 +463,15 @@ export default function BookCheckout({
           </>
         )}
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">Cancellations:</span> no refunds within 24 hours of the event, but
+        we're happy to credit you toward a future booking.{" "}
+        <a href="/terms" target="_blank" rel="noreferrer" className="underline">
+          Full terms
+        </a>
+        .
+      </p>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
