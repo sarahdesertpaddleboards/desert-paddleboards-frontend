@@ -41,9 +41,9 @@ These all live on the checkout page — a tight first batch.
    hard pilot blocker, but worth checking early. — medium (investigate first).
 
 ## Tier 2 — Agreed, can trail just behind the pilot
-6. **Rename shift → event** across the staff UI (labels, buttons, headings; keep
-   URLs working). Internal-only, so not pilot-blocking, but it's agreed and
-   Shellie will be using it. — medium.
+6. ✅ **Rename shift → event** across the staff UI (labels, buttons, headings).
+   DONE (commit 09c169f) — all user-facing text now says "event"; routes, data
+   model and the SMS opt-in consent copy left as-is. Not pilot-blocking.
 7. **Venue dropdown on the event form.** Pick an existing venue instead of typing
    it; the field currently has no dropdown. — medium.
 8. **Clearer split on the event sheet** between "on sale / who's booked" and the
