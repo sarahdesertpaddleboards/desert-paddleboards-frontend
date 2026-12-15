@@ -18,7 +18,7 @@
  */
 import { newId, nowIso } from "./http.js";
 import { toE164 } from "./phone.js";
-import { formatMoney } from "./shifts.js";
+import { arrivalMs, clockTime, formatMoney } from "./shifts.js";
 
 export const SMS_BRAND = "Desert Paddleboards";
 
@@ -149,6 +149,12 @@ function shortWhen(startAt) {
   return `${day}, ${time}`;
 }
 
+/** "Tue, Dec 15: arrive 4:45pm, starts 5:30pm" */
+function dayAndArrival(startAt) {
+  const day = new Date(startAt).toLocaleDateString("en-US", { timeZone: "America/Phoenix", weekday: "short", month: "short", day: "numeric" });
+  return `${day}: arrive ${clockTime(arrivalMs(startAt), "short")}, starts ${clockTime(Date.parse(startAt), "short")}`;
+}
+
 export function welcomeText() {
   return `${SMS_BRAND}: You're signed up for staff shift texts (confirmations, changes, pay). Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.`;
 }
@@ -161,7 +167,7 @@ export function shiftConfirmedText({ event, payCents, role, trailer, url }) {
   const roleName = ROLE_NAMES[role] || "crew";
   const where = event.venue ? ` at ${event.venue}` : "";
   const pay = `${formatMoney(payCents)}${trailer ? " incl. trailer" : ""}`;
-  return `${SMS_BRAND}: You're confirmed for ${event.title}${where}, ${shortWhen(event.start_at)} as ${roleName}${trailer ? " + trailer driver" : ""}. Pay ${pay}. Details: ${url}`;
+  return `${SMS_BRAND}: You're confirmed for ${event.title}${where}, ${dayAndArrival(event.start_at)}, as ${roleName}${trailer ? " + trailer driver" : ""}. Pay ${pay}. Details: ${url}`;
 }
 
 export function paymentSentText({ totalCents, count, url }) {
@@ -175,7 +181,7 @@ export function shiftReminderText({ event, role, trailer, inCharge, contact, add
   const addr = address ? ` Address: ${address}.` : "";
   const contactLine = [contact?.contactName, contact?.contactPhone].filter(Boolean).join(" ");
   const lead = inCharge ? ` You're in charge.${contactLine ? ` On-site contact: ${contactLine} (please keep private).` : ""}` : "";
-  return `${SMS_BRAND}: Reminder, ${event.title}${where}, ${shortWhen(event.start_at)} as ${roleName}${trailer ? " + trailer" : ""}.${addr}${lead} Details: ${url}`;
+  return `${SMS_BRAND}: Reminder, ${event.title}${where}, ${dayAndArrival(event.start_at)}, as ${roleName}${trailer ? " + trailer" : ""}.${addr}${lead} Details: ${url}`;
 }
 
 export function shiftCancelledText({ event, url }) {

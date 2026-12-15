@@ -70,7 +70,7 @@ function Chrome() {
   }, [loading, staff, isPublic, location.pathname, location.search, navigate]);
 
   const nav = staff ? (
-    <nav className="-mx-2 flex max-w-full items-center gap-0.5 overflow-x-auto text-sm md:mx-0 md:gap-1">
+    <nav className="-mx-2 flex max-w-full flex-wrap items-center gap-0.5 text-sm md:mx-0 md:flex-nowrap md:gap-1">
       <NavItem to="/staff" end>
         Shifts
       </NavItem>

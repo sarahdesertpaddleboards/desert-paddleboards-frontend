@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { staffApi, type Application, type Role, type Shift, type Skill } from "../api";
 import { summarizeEarnings, type MyShift } from "../earnings";
-import { dayLabel, errMessage, money, timeRange, venueLine } from "../format";
+import { arriveBy, dayLabel, errMessage, money, timeRange, venueLine } from "../format";
 import { ROLE_LABELS, ROLE_SHORT, applicationRoleLabel, applyChoices, skillMatches } from "../roles";
 import { downloadIcs, googleCalendarUrl } from "../calendar";
 import { useStaff } from "../StaffContext";
@@ -188,6 +188,9 @@ function ShiftRow({
   roles?: React.ReactNode;
   action?: React.ReactNode;
 }) {
+  // Sarah opens the staff area on her phone and lands here: give admins a way
+  // straight to the shift's admin page (remove people, edit, cancel).
+  const isAdmin = useStaff().staff?.role === "admin";
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1">
@@ -200,12 +203,22 @@ function ShiftRow({
           {timeRange(shift.startAt, shift.endAt)}
           {venueLine(shift) ? ` · ${venueLine(shift)}` : ""}
         </p>
+        <p className="text-sm font-medium text-brand-dark">Arrive by {arriveBy(shift.startAt)}</p>
         {shift.address ? <p className="text-xs text-muted-foreground">📍 {shift.address}</p> : null}
         {sub ? <p className="text-sm font-medium text-brand-dark">{sub}</p> : null}
         {roles}
         {shift.notes ? <p className="text-sm">{shift.notes}</p> : null}
       </div>
-      {action ? <div className="shrink-0 sm:pt-5">{action}</div> : null}
+      {action || isAdmin ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:pt-5">
+          {action}
+          {isAdmin ? (
+            <Link to={`/staff/admin/shift?id=${shift.id}`} className="text-sm font-medium text-brand hover:underline">
+              Manage shift →
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   );
 }

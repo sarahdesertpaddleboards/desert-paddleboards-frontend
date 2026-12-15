@@ -8,7 +8,7 @@
  */
 import { newId } from "./http.js";
 import { googleCalendarUrl } from "./calendar.js";
-import { formatMoney, formatWhen } from "./shifts.js";
+import { ARRIVE_EARLY_MINUTES, arrivalMs, clockTime, formatMoney, formatWhen } from "./shifts.js";
 
 const BRAND_NAVY = "#1f3a4d";
 const BRAND_TEAL = "#3e7c84";
@@ -158,6 +158,7 @@ const ROLE_NAMES = { lead: "Event lead", teacher: "Teacher", artist: "Artist", g
 /** The shift facts both confirmation emails share, as HTML + text. */
 function shiftDetails({ event, payCents, role, trailer, calendar }) {
   const when = formatWhen(event.start_at, event.end_at);
+  const arrive = `${clockTime(arrivalMs(event.start_at))} (${ARRIVE_EARLY_MINUTES} min before the ${clockTime(Date.parse(event.start_at))} start)`;
   const where = [event.venue, event.city].filter(Boolean).join(", ");
   const address = event.address || event.venue_address || null;
   const pay = formatMoney(payCents);
@@ -177,10 +178,10 @@ function shiftDetails({ event, payCents, role, trailer, calendar }) {
   return {
     pay,
     html: `<table style="border-collapse:collapse;font-size:16px;margin:8px 0 0;">
-        ${row("Shift", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
+        ${row("Shift", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Arrive by", arrive)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
       </table>${notes}${trailerNote}${calendarLink(calendar)}`,
     text:
-      `Shift: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
+      `Shift: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\nArrive by: ${arrive}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
       `${event.notes ? `\n${event.notes}\n` : ""}` +
       `${trailer ? "\nYou're also driving the trailer: picking up the boards, towing them to the event and back.\n" : ""}` +
       `${calendar ? `\nAdd it to your calendar: ${googleCalendarUrl(calendar)} (or open the attached shift.ics)\n` : ""}`,

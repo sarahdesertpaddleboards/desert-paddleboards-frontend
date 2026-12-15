@@ -18,7 +18,7 @@ import {
 import MarkPaidControl from "../../components/MarkPaidControl";
 import ShiftMessages from "../../components/ShiftMessages";
 import ShiftForm, { shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
-import { dayLabel, describePaid, errMessage, money, shortDay, timeRange, venueLine } from "../../format";
+import { arriveBy, dayLabel, describePaid, errMessage, money, shortDay, timeRange, venueLine } from "../../format";
 import { ROLE_LABELS, SKILL_LABELS, SKILL_SHORT, applicationRoleLabel } from "../../roles";
 import { useStaff } from "../../StaffContext";
 import { ShiftBadges } from "./Shifts";
@@ -151,6 +151,7 @@ export default function AdminShiftDetail() {
           <CardDescription>
             {timeRange(event.startAt, event.endAt)}
             {venueLine(event) ? ` · ${venueLine(event)}` : ""}
+            <span className="block">Staff arrive by {arriveBy(event.startAt)} (texts and emails say so)</span>
           </CardDescription>
           <div className="flex flex-wrap gap-1.5 pt-1">
             <ShiftBadges shift={event} />

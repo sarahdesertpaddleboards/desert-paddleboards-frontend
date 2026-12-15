@@ -4,16 +4,21 @@
  * which attaches the same .ics to the confirmation email.
  */
 import type { Shift } from "./api";
+import { ARRIVE_EARLY_MINUTES, arriveBy } from "./format";
+import { fmtTime } from "@/lib/sessions";
 
 const DEFAULT_MINUTES = 90;
 
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 function span(shift: Pick<Shift, "startAt" | "endAt">) {
-  const start = Date.parse(shift.startAt);
+  // The calendar block starts when staff should arrive, not when the class starts.
+  const begins = Date.parse(shift.startAt);
   const end = shift.endAt ? Date.parse(shift.endAt) : NaN;
-  return { start, end: Number.isNaN(end) || end <= start ? start + DEFAULT_MINUTES * 60_000 : end };
+  return { start: begins - ARRIVE_EARLY_MINUTES * 60_000, end: Number.isNaN(end) || end <= begins ? begins + DEFAULT_MINUTES * 60_000 : end };
 }
+
+const arriveLine = (s: Pick<Shift, "startAt">) => `Arrive by ${arriveBy(s.startAt)} (${ARRIVE_EARLY_MINUTES} min early). Starts ${fmtTime(s.startAt)}.`;
 
 const where = (s: Pick<Shift, "venue" | "city" | "address">) => [s.venue, s.address || s.city].filter(Boolean).join(", ");
 
@@ -24,7 +29,7 @@ export function googleCalendarUrl(shift: Shift, role?: string): string {
     text: `Desert Paddleboards: ${shift.title}`,
     dates: `${stamp(start)}/${stamp(end)}`,
     location: where(shift),
-    details: [role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift."].filter(Boolean).join("\n"),
+    details: [arriveLine(shift), role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift."].filter(Boolean).join("\n"),
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
@@ -44,7 +49,7 @@ export function downloadIcs(shift: Shift, role?: string) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(`Desert Paddleboards: ${shift.title}`)}`,
     `LOCATION:${esc(where(shift))}`,
-    `DESCRIPTION:${esc([role ? `Your role: ${role}` : "", "Desert Paddleboards staff shift."].filter(Boolean).join("\n"))}`,
+    `DESCRIPTION:${esc([arriveLine(shift), role ? `Your role: ${role}` : "", "Desert Paddleboards staff shift."].filter(Boolean).join("\n"))}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",

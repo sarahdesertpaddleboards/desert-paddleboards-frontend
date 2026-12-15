@@ -190,6 +190,10 @@ Most staff check their phone, not email, so the key emails also go out as texts.
   "A message comes in" → Webhook, HTTP POST). Requests are checked with Twilio's signature
   (`server/staff/sms-inbound.js`); STOP/START replies also flip `sms_opt_in`, HELP isn't
   forwarded. Logged in `sms_log` as kind `inbound`.
+- **Arrival time:** staff arrive **45 minutes before** the start (`ARRIVE_EARLY_MINUTES` in
+  `server/staff/shifts.js` and `src/staff/format.ts`). Confirmation and reminder texts say
+  "arrive 4:45pm, starts 5:30pm"; emails have an "Arrive by" row; calendar invites start at
+  the arrival time; staff and admin shift pages show "Arrive by".
 - **Who was sent what:** each shift page (admin) ends with a **Messages sent** panel: every
   confirmation, reminder, removal and cancellation for that shift, by email and text, with
   its status. Texts show **Delivered** / **Didn't arrive** from Twilio's delivery reports
