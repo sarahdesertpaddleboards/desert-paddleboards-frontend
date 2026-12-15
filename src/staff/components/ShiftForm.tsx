@@ -446,7 +446,7 @@ export default function ShiftForm({
                 </label>
               </fieldset>
               <p className="text-xs text-muted-foreground">
-                Tax and the booking fee are added at checkout. You'll get the share link once the shift is posted.
+                Tax and the booking fee are added at checkout. You'll get the share link once the event is posted.
               </p>
             </div>
           ) : null}

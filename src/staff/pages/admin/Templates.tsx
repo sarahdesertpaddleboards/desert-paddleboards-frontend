@@ -79,8 +79,8 @@ export default function AdminTemplates() {
         <h1 className="mt-2 text-2xl font-bold text-brand-dark sm:text-3xl">Staffing templates</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Who each kind of session needs (no pay here: you set each person's pay when you confirm them). When a calendar session is posted automatically, it uses the first template below whose
-          keyword is in the session's name (for example "soundbath"), or the default at the bottom. Changes apply to shifts posted
-          from now on; existing shifts keep their roles.
+          keyword is in the session's name (for example "soundbath"), or the default at the bottom. Changes apply to events posted
+          from now on; existing events keep their roles.
         </p>
       </div>
 
@@ -139,7 +139,7 @@ function TemplateCard({
   }
 
   async function remove() {
-    if (!template || !window.confirm(`Delete the "${template.name}" template? Existing shifts keep their roles.`)) return;
+    if (!template || !window.confirm(`Delete the "${template.name}" template? Existing events keep their roles.`)) return;
     setBusy(true);
     try {
       await staffApi.admin.deleteTemplate(template.id);

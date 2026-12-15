@@ -30,7 +30,7 @@ export default function StaffHome() {
       setMine(res.mine);
       setError(null);
     } catch (err) {
-      setError(errMessage(err, "Couldn't load shifts. Check your connection and refresh."));
+      setError(errMessage(err, "Couldn't load events. Check your connection and refresh."));
     }
   }, []);
 
@@ -52,7 +52,7 @@ export default function StaffHome() {
       <div>
         <h1 className="text-2xl font-bold text-brand-dark sm:text-3xl">{first ? `Hi ${first}` : "Welcome"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Put your name down for the shifts you'd like. Sarah confirms the roster and emails you the pay.
+          Put your name down for the events you'd like. Sarah confirms the roster and emails you the pay.
         </p>
       </div>
 
@@ -63,7 +63,7 @@ export default function StaffHome() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {upcomingMine.length ? (
-        <Section title="Your upcoming shifts">
+        <Section title="Your upcoming events">
           {upcomingMine.map(({ application, event }) => (
             <ShiftRow
               key={application.id}
@@ -87,15 +87,15 @@ export default function StaffHome() {
       ) : null}
 
       <Section
-        title="Open shifts"
-        description={open && !openToApply.length ? "Nothing new right now. Sarah posts shifts here as they come up." : undefined}
+        title="Open events"
+        description={open && !openToApply.length ? "Nothing new right now. Sarah posts events here as they come up." : undefined}
       >
         {!open && !error ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : null}
         {openToApply.map((s) => (
           <ShiftRow
             key={s.id}
             shift={s}
-            badge={s.isFull ? <Badge variant="outline">Shifts filled</Badge> : null}
+            badge={s.isFull ? <Badge variant="outline">Fully staffed</Badge> : null}
             roles={
               <>
                 <OpenRoles shift={s} skills={staff.skills} />
@@ -142,7 +142,7 @@ export default function StaffHome() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Admin</CardTitle>
-            <CardDescription>Post shifts, confirm people with their pay, mark pay sent, and manage the team.</CardDescription>
+            <CardDescription>Post events, confirm people with their pay, mark pay sent, and manage the team.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button asChild>
@@ -398,9 +398,9 @@ function GettingStarted({ profileDone, applied }: { profileDone: boolean; applie
               <Link to="/staff/profile">Complete profile</Link>
             </Button>
           </Step>
-          <Step n={2} done={applied} title="Put your name down for shifts">
+          <Step n={2} done={applied} title="Put your name down for events">
             <p>
-              Tap <strong>I can work this</strong> on any open shift below. Sarah picks the team and you'll get a confirmation with
+              Tap <strong>I can work this</strong> on any open event below. Sarah picks the team and you'll get a confirmation with
               your pay.
             </p>
           </Step>

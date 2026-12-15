@@ -39,7 +39,7 @@ export default function StaffEarnings() {
       <div>
         <h1 className="text-2xl font-bold text-brand-dark sm:text-3xl">Earnings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pay for each shift is locked in when Sarah confirms you. It shows as paid once she's sent it.
+          Pay for each event is locked in when Sarah confirms you. It shows as paid once she's sent it.
         </p>
       </div>
 
@@ -55,7 +55,7 @@ export default function StaffEarnings() {
       {mine && months.length === 0 ? (
         <Card>
           <CardContent className="p-6 text-sm text-muted-foreground">
-            No shifts worked yet. Once you've worked a confirmed shift it shows up here with its pay.
+            No events worked yet. Once you've worked a confirmed event it shows up here with its pay.
           </CardContent>
         </Card>
       ) : null}

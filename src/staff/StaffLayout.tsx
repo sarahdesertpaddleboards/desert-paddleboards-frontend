@@ -72,7 +72,7 @@ function Chrome() {
   const nav = staff ? (
     <nav className="-mx-2 flex max-w-full items-center gap-0.5 overflow-x-auto text-sm md:mx-0 md:gap-1">
       <NavItem to="/staff" end>
-        Shifts
+        Events
       </NavItem>
       <NavItem to="/staff/earnings">Earnings</NavItem>
       <NavItem to="/staff/profile">Profile</NavItem>

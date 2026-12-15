@@ -6,7 +6,7 @@ export default function StaffNotFound() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold text-brand-dark">Page not found</h1>
       <Button asChild variant="outline">
-        <Link to="/staff">Back to shifts</Link>
+        <Link to="/staff">Back to events</Link>
       </Button>
     </div>
   );

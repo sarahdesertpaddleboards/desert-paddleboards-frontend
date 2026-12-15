@@ -68,7 +68,7 @@ export default function AdminVenues() {
         <h1 className="mt-2 text-2xl font-bold text-brand-dark sm:text-3xl">Venues</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Each place you work: the address staff see, and the on-site contact, which stays private. Only admins see it, and the event
-          lead gets it in their reminder the day before. Every shift at a venue picks these up by name.
+          lead gets it in their reminder the day before. Every event at a venue picks these up by name.
         </p>
       </div>
 
@@ -134,7 +134,7 @@ export default function AdminVenues() {
                       submitLabel="Save"
                       onCancel={() => setEditing(null)}
                       onDelete={async () => {
-                        if (!window.confirm(`Delete ${v.name}? Shifts keep anything set on them directly.`)) return;
+                        if (!window.confirm(`Delete ${v.name}? Events keep anything set on them directly.`)) return;
                         await staffApi.admin.deleteVenue(v.id);
                         setEditing(null);
                         await load();

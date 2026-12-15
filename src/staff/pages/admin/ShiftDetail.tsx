@@ -101,7 +101,7 @@ export default function AdminShiftDetail() {
         res.localMode
           ? `${what} Local dev: no email sent.${res.devLink ? ` Invite link: ${res.devLink}` : ""}`
           : res.emailed
-            ? `${what} ${res.invited ? "They've been emailed the shift and a link to set up their profile." : res.texted ? "Confirmation emailed and texted." : "Confirmation email sent."}`
+            ? `${what} ${res.invited ? "They've been emailed the event and a link to set up their profile." : res.texted ? "Confirmation emailed and texted." : "Confirmation email sent."}`
             : `${what} But the email failed (${res.emailError || "unknown error"}). Let them know directly.`,
       );
       ok = true;
@@ -114,13 +114,13 @@ export default function AdminShiftDetail() {
     let ok = false;
     await run(async () => {
       const res = await staffApi.admin.cancelEvent(event.id, { notify, note: note || undefined });
-      const parts = [event.status === "cancelled" ? "" : "Shift cancelled."];
+      const parts = [event.status === "cancelled" ? "" : "Event cancelled."];
       if (!notify) parts.push(confirmed.length ? "Nobody was emailed, so let confirmed people know yourself." : "");
       else {
         if (res.notified.length) parts.push(`Told ${res.notified.join(", ")}.`);
         if (res.skipped) parts.push(`${res.skipped} already had the notice.`);
         if (res.failed.length) parts.push(`Couldn't reach ${res.failed.join(", ")}. Let them know directly.`);
-        if (!res.notified.length && !res.skipped && !res.failed.length && confirmed.length) parts.push("Nobody was emailed (the shift has started or passed).");
+        if (!res.notified.length && !res.skipped && !res.failed.length && confirmed.length) parts.push("Nobody was emailed (the event has started or passed).");
       }
       setNotice(parts.filter(Boolean).join(" ") || "Done.");
       ok = true;
@@ -164,7 +164,7 @@ export default function AdminShiftDetail() {
           <RolesSummary event={event} />
           {event.offCalendar && !event.isPast && event.status !== "cancelled" ? (
             <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              This session isn't on the public calendar any more (cancelled or moved in FareHarbor?). Cancel the shift if it's
+              This session isn't on the public calendar any more (cancelled or moved in FareHarbor?). Cancel the event if it's
               not happening, and let anyone confirmed know.
             </p>
           ) : null}
@@ -189,7 +189,7 @@ export default function AdminShiftDetail() {
               </Button>
               {event.status === "cancelled" ? (
                 <>
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => staffApi.admin.updateEvent(event.id, { status: "open" }), "Shift reopened.")}>
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => staffApi.admin.updateEvent(event.id, { status: "open" }), "Event reopened.")}>
                     Reopen
                   </Button>
                   {!event.isPast && confirmed.length ? (
@@ -210,7 +210,7 @@ export default function AdminShiftDetail() {
                     </Button>
                   ) : null}
                   <CancelShiftControl
-                    label="Cancel shift"
+                    label="Cancel event"
                     confirmedCount={confirmed.length}
                     disabled={busy}
                     onSubmit={(notify, note) => cancelShift(notify, note)}
@@ -224,7 +224,7 @@ export default function AdminShiftDetail() {
                   className="text-destructive"
                   disabled={busy}
                   onClick={async () => {
-                    if (!window.confirm("Delete this shift for good?")) return;
+                    if (!window.confirm("Delete this event for good?")) return;
                     setBusy(true);
                     try {
                       await staffApi.admin.deleteEvent(event.id);
@@ -313,8 +313,8 @@ export default function AdminShiftDetail() {
                             const who = a.staff.name || a.staff.email;
                             setNotice(
                               res.notified
-                                ? `${who} is off the shift and has been told${res.texted ? " by email and text" : " by email"}.`
-                                : `${who} is off the shift.${notify ? " The email didn't go out, so let them know directly." : " They haven't been told."}`,
+                                ? `${who} is off the event and has been told${res.texted ? " by email and text" : " by email"}.`
+                                : `${who} is off the event.${notify ? " The email didn't go out, so let them know directly." : " They haven't been told."}`,
                             );
                             return res;
                           })
@@ -337,7 +337,7 @@ export default function AdminShiftDetail() {
           </CardTitle>
           <CardDescription>
             {event.isFull
-              ? "The shift is full. Edit it to add more spots."
+              ? "The event is full. Edit it to add more spots."
               : "Staff put their name down as event staff (or artist / teacher). You pick who leads and who tows the trailer: choose the role, tick + trailer if they're towing, type the pay, then confirm. They get an email from you with the details."}
           </CardDescription>
         </CardHeader>
@@ -818,7 +818,7 @@ function AssignCard({
         <CardTitle className="text-lg">Add someone directly</CardTitle>
         <CardDescription>
           Already agreed with someone? Confirm them without waiting for an application. Not on the team yet? Add them by email and
-          they'll get the shift plus a link to sign up.
+          they'll get the event plus a link to sign up.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -992,7 +992,7 @@ function CancelShiftControl({
   return (
     <div className="w-full space-y-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
       <p className="font-semibold">
-        {alreadyCancelled ? `Email the ${people} that this shift is cancelled?` : "Cancel this shift?"}
+        {alreadyCancelled ? `Email the ${people} that this event is cancelled?` : "Cancel this event?"}
       </p>
       {!alreadyCancelled && confirmedCount ? (
         <label className="flex items-center gap-2">
@@ -1004,7 +1004,7 @@ function CancelShiftControl({
       {(alreadyCancelled || (notify && confirmedCount)) ? (
         <Input placeholder="Optional note to include (e.g. the reason)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
       ) : null}
-      <p className="text-xs text-muted-foreground">Anyone who already got a cancel notice for this shift isn't emailed twice. Applicants aren't emailed.</p>
+      <p className="text-xs text-muted-foreground">Anyone who already got a cancel notice for this event isn't emailed twice. Applicants aren't emailed.</p>
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
@@ -1017,7 +1017,7 @@ function CancelShiftControl({
             if (ok) setOpen(false);
           }}
         >
-          {busy ? "Working…" : alreadyCancelled ? "Send the notice" : notify && confirmedCount ? "Cancel and email them" : "Cancel shift"}
+          {busy ? "Working…" : alreadyCancelled ? "Send the notice" : notify && confirmedCount ? "Cancel and email them" : "Cancel event"}
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
           Never mind

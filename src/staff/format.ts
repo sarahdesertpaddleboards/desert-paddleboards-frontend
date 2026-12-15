@@ -73,7 +73,7 @@ export function monthLabel(iso: string): string {
 
 /** Feedback line after marking shifts paid. */
 export function describePaid(res: MarkPaidResult, notify: boolean): string {
-  const what = `${money(res.totalCents)} marked paid (${res.paidCount} shift${res.paidCount === 1 ? "" : "s"}).`;
+  const what = `${money(res.totalCents)} marked paid (${res.paidCount} event${res.paidCount === 1 ? "" : "s"}).`;
   if (!notify) return `${what} No email sent.`;
   if (res.localMode) return `${what} Local dev: no email sent.`;
   if (res.emailErrors.length) {

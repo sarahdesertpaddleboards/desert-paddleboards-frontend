@@ -119,7 +119,7 @@ export default function AdminPayroll() {
         owedByPerson.length === 0 ? (
           <Card>
             <CardContent className="p-6 text-sm text-muted-foreground">
-              Nobody's owed anything. Shifts show up here once they've happened.
+              Nobody's owed anything. Events show up here once they've happened.
             </CardContent>
           </Card>
         ) : (
@@ -343,7 +343,7 @@ function downloadCsv(rows: LedgerRow[], year: number) {
     const s = v == null ? "" : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const header = ["Paid date", "Name", "Email", "Payout method", "Payout handle", "Shift date", "Shift", "Venue", "Amount", "Note", "Marked paid by"];
+  const header = ["Paid date", "Name", "Email", "Payout method", "Payout handle", "Event date", "Event", "Venue", "Amount", "Note", "Marked paid by"];
   const lines = rows.map((r) =>
     [
       r.paidAt ? toInputs(r.paidAt).date : "",

@@ -31,7 +31,7 @@ export const SKILL_SHORT: Record<Skill, string> = {
 };
 
 export const SKILL_HINTS: Record<Skill, string> = {
-  lead: "Can run the event on the day. Sarah picks the lead for each shift",
+  lead: "Can run the event on the day. Sarah picks the lead for each event",
   teacher: "Yoga, pilates or aerobics",
   artist: "Sound bowls or music",
   general: "Set-up, boards, guests",
@@ -62,8 +62,8 @@ export const ROLE_GUIDE: Record<Skill, string[]> = {
   artist: [
     "Create the soundbath: bring your instruments (bowls, drum, handpan…) and play for the agreed length.",
     "Set up where the event lead shows you and do a sound check before guests arrive.",
-    "Check the shift notes for anything the client asked for (length, instruments, style).",
-    "If you're the only one working a shift, you're the event lead for it too.",
+    "Check the event notes for anything the client asked for (length, instruments, style).",
+    "If you're the only one working an event, you're the event lead for it too.",
   ],
   general: [
     "Help the event lead make it run smoothly: unload and inflate boards, set them out, welcome and check in guests.",
@@ -73,7 +73,7 @@ export const ROLE_GUIDE: Record<Skill, string[]> = {
   trailer: [
     "Pick up the trailer and boards, tow them to the event, and bring them back afterwards.",
     "You need a valid driver's license and a vehicle that can tow. Allow extra time to get there early.",
-    "Usually the trailer driver is also the event lead or event staff on that shift.",
+    "Usually the trailer driver is also the event lead or event staff on that event.",
   ],
 };
 
