@@ -6,6 +6,7 @@ import { useMergedSessions, type CalSession } from "@/lib/sessions";
 import { staffApi, type BookingProduct, type Shift, type ShiftInput, type ShiftTemplate } from "../../api";
 import ShiftForm, {
   applyTemplate,
+  createVenueIfNew,
   emptyShiftValues,
   matchTemplate,
   shiftInputFrom,
@@ -36,6 +37,7 @@ export default function AdminShiftNew() {
   const [posted, setPosted] = useState<Shift[] | null>(null);
   const [templates, setTemplates] = useState<ShiftTemplate[]>([]);
   const [products, setProducts] = useState<BookingProduct[]>([]);
+  const [venues, setVenues] = useState<string[]>([]);
   const [picked, setPicked] = useState<CalSession | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [initial, setInitial] = useState<ShiftFormValues>(emptyShiftValues);
@@ -65,7 +67,16 @@ export default function AdminShiftNew() {
       .bookingProducts()
       .then((r) => setProducts(r.products))
       .catch(() => setProducts([]));
+    staffApi.admin
+      .venues()
+      .then((r) => setVenues(r.venues.map((v) => v.name)))
+      .catch(() => setVenues([]));
   }, []);
+
+  const venueOptions = useMemo(
+    () => Array.from(new Set([...venues, ...products.map((p) => p.venueKey).filter((k): k is string => !!k)])).sort((a, b) => a.localeCompare(b)),
+    [venues, products],
+  );
 
   const candidates = useMemo(() => {
     const pks = new Set((posted ?? []).map((e) => e.fareharborAvailabilityPk).filter((pk) => pk != null));
@@ -111,6 +122,7 @@ export default function AdminShiftNew() {
     }
     try {
       const { event } = await staffApi.admin.createEvent(input);
+      await createVenueIfNew(values, venueOptions);
       navigate(`/staff/admin/shift?id=${event.id}`);
     } catch (err) {
       setError(errMessage(err, "Couldn't post the event."));
@@ -158,6 +170,8 @@ export default function AdminShiftNew() {
               onSubmit={submit}
               templates={templates}
               products={products}
+              venueOptions={venueOptions}
+              captureNewVenueAddress
             />
           </CardContent>
         </Card>

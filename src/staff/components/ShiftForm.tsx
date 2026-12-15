@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { BookingProduct, Role, ShiftInput, ShiftTemplate } from "../api";
+import { staffApi } from "../api";
 import { fromInputs, toInputs } from "../format";
 import { ROLE_LABELS, ROLES, SKILL_HINTS } from "../roles";
 
@@ -19,6 +20,9 @@ export interface ShiftFormValues {
   end: string;
   venue: string;
   city: string;
+  /** Transient: when adding a brand-new venue inline, its address to save to the
+   *  venue directory. Not part of the event payload (see createVenueIfNew). */
+  newVenueAddress: string;
   roles: RoleRow[];
   trailer: boolean;
   notes: string;
@@ -47,6 +51,7 @@ export function emptyShiftValues(): ShiftFormValues {
     end: "",
     venue: "",
     city: "",
+    newVenueAddress: "",
     roles: [{ role: "general", needed: "1" }],
     trailer: false,
     notes: "",
@@ -82,6 +87,7 @@ export function shiftValuesFrom(s: {
     end: end.time,
     venue: s.venue ?? "",
     city: s.city ?? "",
+    newVenueAddress: "",
     roles: s.roles?.length
       ? s.roles.map((r) => ({ role: r.role, needed: String(r.needed) }))
       : emptyShiftValues().roles,
@@ -148,6 +154,23 @@ export function shiftInputFrom(v: ShiftFormValues): ShiftInput {
     };
   }
   return input;
+}
+
+/**
+ * If the event names a brand-new venue and an address was given, save it to the
+ * venue directory so it's reusable next time (and reminders have the address).
+ * Matched by name, case-insensitive. Non-fatal: never blocks posting/saving.
+ */
+export async function createVenueIfNew(values: ShiftFormValues, knownVenues: string[]): Promise<void> {
+  const name = values.venue.trim();
+  const address = values.newVenueAddress.trim();
+  if (!name || !address) return;
+  if (knownVenues.some((n) => n.trim().toLowerCase() === name.toLowerCase())) return;
+  try {
+    await staffApi.admin.createVenue({ name, address });
+  } catch {
+    // Non-fatal: the event is already posted; Sarah can add venue details by hand.
+  }
 }
 
 /**
@@ -250,6 +273,8 @@ export default function ShiftForm({
   onCancel,
   templates,
   products,
+  venueOptions,
+  captureNewVenueAddress,
 }: {
   initial: ShiftFormValues;
   submitLabel: string;
@@ -261,9 +286,15 @@ export default function ShiftForm({
   templates?: ShiftTemplate[];
   /** When given, shows the "Sell tickets on the website" section (create only). */
   products?: BookingProduct[];
+  /** Known venue names for the picker. The current value is always selectable even if not listed. */
+  venueOptions?: string[];
+  /** Show an inline "address (optional)" when adding a new venue (caller saves it via createVenueIfNew). */
+  captureNewVenueAddress?: boolean;
 }) {
   const [v, setV] = useState<ShiftFormValues>(initial);
-  const set = (k: "title" | "date" | "start" | "end" | "venue" | "city" | "notes" | "address" | "contactName" | "contactPhone") =>
+  const [addingVenue, setAddingVenue] = useState(false);
+  const venueList = Array.from(new Set([...(venueOptions ?? []), ...(v.venue.trim() ? [v.venue.trim()] : [])])).sort((a, b) => a.localeCompare(b));
+  const set = (k: "title" | "date" | "start" | "end" | "venue" | "city" | "newVenueAddress" | "notes" | "address" | "contactName" | "contactPhone") =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((prev) => ({ ...prev, [k]: e.target.value }));
 
   return (
@@ -295,7 +326,49 @@ export default function ShiftForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="sf-venue">Venue</Label>
-          <Input id="sf-venue" value={v.venue} onChange={set("venue")} />
+          {addingVenue ? (
+            <div className="space-y-2">
+              <Input id="sf-venue" value={v.venue} onChange={set("venue")} placeholder="New venue name" autoFocus />
+              {captureNewVenueAddress ? (
+                <>
+                  <Input aria-label="New venue address" value={v.newVenueAddress} onChange={set("newVenueAddress")} placeholder="Address (optional)" />
+                  <p className="text-xs text-muted-foreground">Saved to your venues so you can pick it next time.</p>
+                </>
+              ) : null}
+              <button
+                type="button"
+                className="text-xs text-brand underline"
+                onClick={() => {
+                  setAddingVenue(false);
+                  setV((p) => ({ ...p, venue: "", newVenueAddress: "" }));
+                }}
+              >
+                ← Pick an existing venue
+              </button>
+            </div>
+          ) : (
+            <select
+              id="sf-venue"
+              className="border-input flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs"
+              value={v.venue}
+              onChange={(e) => {
+                if (e.target.value === "__new__") {
+                  setAddingVenue(true);
+                  setV((p) => ({ ...p, venue: "" }));
+                } else {
+                  setV((p) => ({ ...p, venue: e.target.value, newVenueAddress: "" }));
+                }
+              }}
+            >
+              <option value="">Choose a venue…</option>
+              {venueList.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+              <option value="__new__">➕ Add a new venue…</option>
+            </select>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="sf-city">City</Label>

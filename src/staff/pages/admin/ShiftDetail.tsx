@@ -18,7 +18,7 @@ import {
   type Staff,
 } from "../../api";
 import MarkPaidControl from "../../components/MarkPaidControl";
-import ShiftForm, { shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
+import ShiftForm, { createVenueIfNew, shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
 import { dayLabel, describePaid, errMessage, money, shortDay, timeRange, venueLine } from "../../format";
 import { ROLE_LABELS, SKILL_LABELS, SKILL_SHORT, applicationRoleLabel } from "../../roles";
 import { useStaff } from "../../StaffContext";
@@ -40,6 +40,7 @@ export default function AdminShiftDetail() {
   const [detail, setDetail] = useState<ShiftDetail | null>(null);
   const [roster, setRoster] = useState<Staff[]>([]);
   const [templates, setTemplates] = useState<ShiftTemplate[]>([]);
+  const [venueNames, setVenueNames] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +64,10 @@ export default function AdminShiftDetail() {
       .templates()
       .then((r) => setTemplates(r.templates))
       .catch(() => setTemplates([]));
+    staffApi.admin
+      .venues()
+      .then((r) => setVenueNames(r.venues.map((v) => v.name)))
+      .catch(() => setVenueNames([]));
   }, [load]);
 
   if (!me) return null;
@@ -132,6 +137,7 @@ export default function AdminShiftDetail() {
   async function saveEdit(values: ShiftFormValues) {
     await run(async () => {
       const res = await staffApi.admin.updateEvent(event.id, shiftInputFrom(values));
+      await createVenueIfNew(values, venueNames);
       setEditing(false);
       return res;
     }, "Saved.");
@@ -181,6 +187,8 @@ export default function AdminShiftDetail() {
               error={error}
               onSubmit={saveEdit}
               onCancel={() => setEditing(false)}
+              venueOptions={venueNames}
+              captureNewVenueAddress
             />
           ) : (
             <div className="flex flex-wrap gap-2">
