@@ -11,8 +11,9 @@ import { useStaff } from "../../StaffContext";
 /**
  * Experiences = the sellable catalog. Create a new one here and it's instantly
  * available in the "Sell tickets online" picker on the event form, so you can
- * put it on sale (share link + public calendar) right away. Publishing a public
- * website page for it comes with the public-page build (Phase 2).
+ * put it on sale (share link + public calendar) right away. Tick "List on the
+ * website" to also give it its own Google-indexed /locations page (appears after
+ * the next site rebuild).
  */
 export default function AdminExperiences() {
   const { staff: me } = useStaff();
@@ -121,6 +122,9 @@ function ExperienceForm({ onSave, onCancel }: { onSave: (input: ProductInput) =>
   const [price, setPrice] = useState("");
   const [seats, setSeats] = useState("");
   const [waiver, setWaiver] = useState(true);
+  const [listed, setListed] = useState(false);
+  const [summary, setSummary] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,6 +133,10 @@ function ExperienceForm({ onSave, onCancel }: { onSave: (input: ProductInput) =>
     const priceCents = Math.round(Number(price.replace(/[$,\s]/g, "")) * 100);
     if (!Number.isFinite(priceCents) || priceCents < 0) {
       setError("Set a ticket price (0 or more).");
+      return;
+    }
+    if (listed && !address.trim()) {
+      setError("Add the venue address so the public page can show a map and directions.");
       return;
     }
     setBusy(true);
@@ -142,6 +150,9 @@ function ExperienceForm({ onSave, onCancel }: { onSave: (input: ProductInput) =>
         priceCents,
         capacityDefault: seats.trim() ? Number(seats) : null,
         waiverRequired: waiver,
+        listedPublic: listed,
+        summary: listed ? summary.trim() || null : null,
+        imageUrl: listed ? imageUrl.trim() || null : null,
       });
     } catch (err) {
       setError(errMessage(err, "That didn't save."));
@@ -186,6 +197,39 @@ function ExperienceForm({ onSave, onCancel }: { onSave: (input: ProductInput) =>
         <input type="checkbox" className="size-4 accent-[#1f3a4d]" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
         <span>Customers must accept the liability waiver at checkout</span>
       </label>
+
+      <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-0.5 size-4 accent-[#1f3a4d]" checked={listed} onChange={(e) => setListed(e.target.checked)} />
+          <span>
+            <span className="font-medium">List this on the website</span>
+            <span className="block text-xs text-muted-foreground">
+              Gives it its own Google-indexed <code>/locations</code> page with a map and in-site booking. Appears after the next site
+              rebuild. Leave off for a one-off or private event — it still sells through its share link.
+            </span>
+          </span>
+        </label>
+        {listed ? (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="ex-summary">Short description (for the page)</Label>
+              <textarea
+                id="ex-summary"
+                rows={3}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="A sentence or two about this experience — shown on the page and in search results."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ex-image">Photo URL (optional)</Label>
+              <Input id="ex-image" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://… — a hero photo for the page" />
+            </div>
+          </>
+        ) : null}
+      </div>
+
       <p className="text-xs text-muted-foreground">Sales tax (5.6%) and the online booking fee are added at checkout. You can change these per experience later.</p>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <div className="flex gap-2">

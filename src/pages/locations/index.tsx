@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { experiences } from "@/data/locations";
+import { experiences, nativeExperiences, nextNativeDate } from "@/data/locations";
 import { cityClasses } from "@/data/city-classes";
 import { useMergedSessions, TZ } from "@/lib/sessions";
 import buildTimeUpcoming from "@/data/upcoming.generated.json";
@@ -98,10 +98,22 @@ export default function LocationsIndex() {
         next: nextBySlug.get(c.slug),
       }));
 
+    // Native experiences (sold in-site) with their own published page.
+    const fromNative: VenueCard[] = nativeExperiences.map((e) => ({
+      key: e.slug,
+      slug: e.slug,
+      title: e.title,
+      heading: locationSeoFor(e).h1,
+      venue: e.venue,
+      city: e.city,
+      image: e.image,
+      next: nextNativeDate(e),
+    }));
+
     // Only surface venues that are actually bookable — a card with no date is a
     // dead end for someone trying to book. Dateless venues drop to the quiet
     // list below the grid so their pages keep an internal link (and their SEO).
-    return [...fromFareHarbor, ...fromCity]
+    return [...fromFareHarbor, ...fromCity, ...fromNative]
       .filter((v) => Boolean(v.next))
       .sort((a, b) => {
         const an = a.next ?? "9999";
@@ -120,7 +132,10 @@ export default function LocationsIndex() {
     const city = cityClasses
       .filter((c) => typeof c.fareharborItemId !== "number" && !shown.has(c.slug))
       .map((c) => ({ slug: c.slug, label: `${c.venue} · ${c.city}` }));
-    return [...fh, ...city].sort((a, b) => a.label.localeCompare(b.label));
+    const native = nativeExperiences
+      .filter((e) => !shown.has(e.slug))
+      .map((e) => ({ slug: e.slug, label: `${e.venue || e.title} · ${e.city}` }));
+    return [...fh, ...city, ...native].sort((a, b) => a.label.localeCompare(b.label));
   }, [venues]);
 
   return (

@@ -53,7 +53,7 @@ import StaffAdminBookingLinks from "./staff/pages/admin/BookingLinks";
 import StaffAdminExperiences from "./staff/pages/admin/Experiences";
 import StaffEarnings from "./staff/pages/Earnings";
 
-import { experiences } from "./data/locations";
+import { experiences, nativeExperiences } from "./data/locations";
 import { cityClassDetailSlugs } from "./data/city-classes";
 import { blogPosts } from "./data/blog-posts";
 
@@ -72,6 +72,7 @@ export const routes: RouteRecord[] = [
         // plus city-run classes (which share the same detail-page template).
         getStaticPaths: () => [
           ...experiences.map((e) => `/locations/${e.slug}`),
+          ...nativeExperiences.map((e) => `/locations/${e.slug}`),
           ...cityClassDetailSlugs.map((s) => `/locations/${s}`),
         ],
       },

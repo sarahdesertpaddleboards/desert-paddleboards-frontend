@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { QRCodeSVG } from "qrcode.react";
 import { MapPin, Navigation } from "lucide-react";
-import { getExperienceBySlug, fareHarborBookUrl } from "@/data/locations";
+import { getExperienceBySlug, getNativeExperienceBySlug, fareHarborBookUrl } from "@/data/locations";
 import { getCityClassBySlug } from "@/data/city-classes";
 import {
   directionsUrl,
@@ -29,6 +29,7 @@ import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
 import {
+  getBookingAvailability,
   getNativeAvailabilityByItem,
   type BookingSession,
 } from "@/lib/bookingApi";
@@ -50,6 +51,8 @@ export default function LocationDetail() {
   const slug = params.slug ?? "";
   const exp = getExperienceBySlug(slug);
   const city = exp ? undefined : getCityClassBySlug(slug);
+  // A native experience: sold in-site (Square), its own indexed /locations page.
+  const native = exp || city ? undefined : getNativeExperienceBySlug(slug);
   const upcomingSessions = useUpcomingSessions();
 
   // --- Native-checkout SANDBOX (test only; behind ?native) ----------------
@@ -64,6 +67,14 @@ export default function LocationDetail() {
   const [nativeSessions, setNativeSessions] = useState<BookingSession[]>([]);
   const itemIdForNative = exp ? exp.itemId : city?.fareharborItemId;
   useEffect(() => {
+    // A published native experience ALWAYS books in-site (not a sandbox flag).
+    if (native) {
+      getBookingAvailability(native.productId)
+        .then(setNativeSessions)
+        .catch(() => setNativeSessions([]));
+      return;
+    }
+    // FareHarbor venues / city classes only offer in-site checkout under ?native.
     if (!nativeMode || typeof itemIdForNative !== "number") {
       setNativeSessions([]);
       return;
@@ -71,11 +82,11 @@ export default function LocationDetail() {
     getNativeAvailabilityByItem(itemIdForNative)
       .then(setNativeSessions)
       .catch(() => setNativeSessions([]));
-  }, [nativeMode, itemIdForNative]);
+  }, [native, nativeMode, itemIdForNative]);
 
   // Unknown slug — no pre-rendered page exists, so Cloudflare served 404.html
   // (with a 404 status). Render the same page so hydration matches it.
-  if (!exp && !city) return <NotFound />;
+  if (!exp && !city && !native) return <NotFound />;
 
   // Normalised view model so one template renders both FareHarbor venues and
   // city-run classes.
@@ -90,6 +101,23 @@ export default function LocationDetail() {
         blurb: exp.blurb,
         isCity: false,
         address: exp.address || undefined,
+        isFree: false,
+        bookingUrl: undefined as string | undefined,
+        bookingLabel: undefined as string | undefined,
+        note: undefined as string | undefined,
+        sessions: [] as { startAt: string; endAt?: string; bookingUrl?: string }[],
+      }
+    : native
+    ? {
+        slug: native.slug,
+        title: native.title,
+        venue: native.venue,
+        city: native.city,
+        state: native.state,
+        image: native.image,
+        blurb: native.blurb,
+        isCity: false,
+        address: native.address || undefined,
         isFree: false,
         bookingUrl: undefined as string | undefined,
         bookingLabel: undefined as string | undefined,
@@ -118,7 +146,7 @@ export default function LocationDetail() {
 
   // Booking flips to FareHarbor whenever an item id exists — a real FareHarbor
   // venue, OR a city class migrated into FareHarbor via `fareharborItemId`.
-  const fhItemId = exp ? exp.itemId : city!.fareharborItemId;
+  const fhItemId = exp ? exp.itemId : native ? undefined : city!.fareharborItemId;
 
   // Queen Creek posts a separate listing per date, so the class-level link only
   // reaches the full city catalog and the visitor has to search for the right
@@ -150,15 +178,39 @@ export default function LocationDetail() {
 
   // Native sandbox is "active" only when the flag is on AND we actually have
   // native dates to sell; otherwise the page behaves exactly as it does live.
-  const nativeActive = nativeMode && nativeSessions.length > 0;
-  const soonestNativeId = nativeSessions[0]?.sessionId;
+  // Native dates to render. Prefer live availability once it loads; otherwise
+  // fall back to the dates baked into this page at build, so the prerendered
+  // HTML (what Google and the first paint see) is already bookable — no flash.
+  const bakedNativeSlots = native
+    ? native.sessions
+        .filter((s) => Date.parse(s.startAt) > Date.now())
+        .map((s) => ({ sessionId: s.sessionId, startAt: s.startAt, priceCents: s.priceCents, soldOut: s.soldOut }))
+    : [];
+  const liveNativeSlots = nativeSessions.map((s) => ({
+    sessionId: s.sessionId,
+    startAt: s.startAt,
+    priceCents: s.priceCents,
+    soldOut: s.soldOut || s.remaining <= 0,
+  }));
+  const nativeSlots = liveNativeSlots.length > 0 ? liveNativeSlots : bakedNativeSlots;
+
+  const nativeActive = (native != null || nativeMode) && nativeSlots.length > 0;
+  const soonestNativeId = nativeSlots[0]?.sessionId;
+  const soonestNativePrice = nativeSlots[0]?.priceCents ?? 0;
 
   // "Getting there" — directions destination for this venue, if we can route.
   const dest = exp
     ? venueDestination(exp)
-    : city
-      ? cityClassDestination(city)
-      : null;
+    : native
+      ? {
+          label: [native.venue, native.city, native.state].filter(Boolean).join(", "),
+          address: native.address || undefined,
+          lat: native.lat || undefined,
+          lng: native.lng || undefined,
+        }
+      : city
+        ? cityClassDestination(city)
+        : null;
   const showDirections = dest ? hasRoutableLocation(dest) : false;
 
   const longDescription = locationContent[view.slug];
@@ -213,6 +265,46 @@ export default function LocationDetail() {
         }))
       : [];
 
+  // Native experiences: Event markup from the build-time snapshot of their
+  // upcoming dates, so the indexed page ships real dates in its static HTML.
+  const nativeEvents =
+    native && native.sessions.length > 0
+      ? native.sessions
+          .filter((s) => Date.parse(s.startAt) > Date.now())
+          .map((s) => ({
+            "@context": "https://schema.org",
+            "@type": "Event",
+            name: `${view.title}${view.venue ? ` at ${view.venue}` : ""} — ${view.city}`,
+            description: view.blurb,
+            startDate: s.startAt,
+            eventStatus: "https://schema.org/EventScheduled",
+            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+            ...(s.endAt ? { endDate: s.endAt } : {}),
+            location: {
+              "@type": "Place",
+              name: view.venue,
+              address: {
+                "@type": "PostalAddress",
+                ...(view.address ? { streetAddress: view.address } : {}),
+                addressLocality: view.city,
+                addressRegion: view.state,
+                addressCountry: "US",
+              },
+            },
+            image: [absoluteImage(view.image)],
+            organizer: { "@id": `${SITE_URL}/#organization` },
+            offers: {
+              "@type": "Offer",
+              url: `${SITE_URL}/locations/${view.slug}`,
+              price: (s.priceCents / 100).toFixed(2),
+              priceCurrency: "USD",
+              availability: s.soldOut
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+            },
+          }))
+      : [];
+
   const structuredData = graph([
     breadcrumbLd([
       { name: "Home", path: "/" },
@@ -221,6 +313,7 @@ export default function LocationDetail() {
     ]),
     ...fhEvents,
     ...cityEvents,
+    ...nativeEvents,
   ]);
 
   return (
@@ -282,8 +375,9 @@ export default function LocationDetail() {
             </p>
           )}
 
-          {/* Native-checkout sandbox banner (test only; behind ?native). */}
-          {nativeMode ? (
+          {/* Native-checkout sandbox banner (test only; behind ?native). Not
+              shown for real published native experiences — those just book. */}
+          {nativeMode && !native ? (
             <div className="rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-3 text-sm">
               <p className="font-semibold text-primary">Sandbox: native checkout (test)</p>
               <p className="mt-1 text-muted-foreground">
@@ -299,8 +393,8 @@ export default function LocationDetail() {
             <div className="space-y-3">
               <h2 className="text-xl font-bold">Upcoming dates</h2>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
-                {nativeSessions.map((s) => {
-                  const soldOut = s.soldOut || s.remaining <= 0;
+                {nativeSlots.map((s) => {
+                  const soldOut = s.soldOut;
                   return (
                     <li
                       key={s.sessionId}
@@ -502,7 +596,7 @@ export default function LocationDetail() {
               <>
                 <h2 className="text-xl font-bold">Book this experience</h2>
                 <p className="text-sm text-muted-foreground">
-                  Pay directly on our site — no redirect. {usd(nativeSessions[0].priceCents)} per person.
+                  Pay directly on our site — no redirect. {usd(soonestNativePrice)} per person.
                 </p>
                 <Link
                   to={`/checkout?s=${encodeURIComponent(soonestNativeId!)}`}

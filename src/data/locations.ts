@@ -27,6 +27,7 @@
  *    TODO (pre-launch): self-host these for performance + reliability.
  */
 import catalogJson from "./fareharbor-items.generated.json";
+import nativeJson from "./native-venues.generated.json";
 
 export const FAREHARBOR_SHORTNAME = "desertpaddleboards";
 
@@ -560,4 +561,103 @@ export const PRIVATE_SOUNDBATH_ITEM_ID = 161553;
 export function getExperienceBySlug(slug: string): Experience | undefined {
   if (slug === membership.slug) return membership;
   return experiences.find((e) => e.slug === slug);
+}
+
+// ---------------------------------------------------------------------------
+// Native experiences — sold in-site (Square), not on FareHarbor
+// ---------------------------------------------------------------------------
+
+/**
+ * A native booking product published to the website (listed_public = 1 with a
+ * slug) from the staff tool. It gets its own Google-indexed /locations/<slug>
+ * page that books directly on our site (/checkout) instead of the FareHarbor
+ * lightframe. The data is snapshotted at build by scripts/generate-native-venues.mjs
+ * (committed baseline is empty), so a venue published in the staff tool appears
+ * after the next build. Kept SEPARATE from `experiences` (which is keyed on the
+ * FareHarbor item id) so none of the FareHarbor-keyed code paths are affected.
+ */
+export interface NativeExperience {
+  /** Native products id (prod_…) — the booking key, in place of a FareHarbor item id. */
+  productId: string;
+  slug: string;
+  title: string;
+  venue: string;
+  city: string;
+  state: string;
+  lat: number;
+  lng: number;
+  address: string;
+  blurb: string;
+  image: string;
+  kind: ExperienceKind;
+  /** List price in cents (sessions may override). */
+  priceCents: number;
+  /** FareHarbor item id this product also mirrors, if any (usually null). */
+  fareharborItemId: number | null;
+  /** Upcoming open/sold-out dates baked at build, for the index + Event JSON-LD + static checkout links. */
+  sessions: { sessionId: string; startAt: string; endAt: string | null; priceCents: number; soldOut: boolean }[];
+}
+
+interface NativeVenueJson {
+  productId: string;
+  slug: string;
+  title: string;
+  venueKey: string | null;
+  kind: string;
+  priceCents: number;
+  summary: string | null;
+  imageUrl: string | null;
+  city: string | null;
+  address: string | null;
+  fareharborItemId: number | null;
+  lat: number | null;
+  lng: number | null;
+  sessions?: { sessionId: string; startAt: string; endAt: string | null; priceCents: number; soldOut: boolean }[];
+}
+
+const NATIVE_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
+
+const KNOWN_KINDS = new Set<ExperienceKind>(["soundbath", "class", "membership", "private"]);
+function toKind(k: string): ExperienceKind {
+  return KNOWN_KINDS.has(k as ExperienceKind) ? (k as ExperienceKind) : "soundbath";
+}
+
+function toNativeExperience(v: NativeVenueJson): NativeExperience {
+  const venue = v.venueKey ?? "";
+  const city = v.city ?? "";
+  return {
+    productId: v.productId,
+    slug: v.slug,
+    title: v.title,
+    venue,
+    city,
+    state: "AZ",
+    lat: typeof v.lat === "number" ? v.lat : 0,
+    lng: typeof v.lng === "number" ? v.lng : 0,
+    address: v.address ?? "",
+    blurb:
+      (v.summary && v.summary.trim()) ||
+      `A floating sound bath${venue ? ` at ${venue}` : ""}${city ? ` in ${city}` : ""}.`,
+    image: (v.imageUrl && v.imageUrl.trim()) || NATIVE_FALLBACK_IMAGE,
+    kind: toKind(v.kind),
+    priceCents: v.priceCents,
+    fareharborItemId: v.fareharborItemId ?? null,
+    sessions: v.sessions ?? [],
+  };
+}
+
+export const nativeExperiences: NativeExperience[] = (
+  (nativeJson.venues ?? []) as NativeVenueJson[]
+).map(toNativeExperience);
+
+export function getNativeExperienceBySlug(slug: string): NativeExperience | undefined {
+  return nativeExperiences.find((e) => e.slug === slug);
+}
+
+/** Soonest future date for a native experience (ISO), if any — for the index card. */
+export function nextNativeDate(e: NativeExperience): string | undefined {
+  const now = Date.now();
+  return [...e.sessions]
+    .filter((s) => Date.parse(s.startAt) > now)
+    .sort((a, b) => a.startAt.localeCompare(b.startAt))[0]?.startAt;
 }

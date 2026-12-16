@@ -58,6 +58,13 @@ jobs:
           # no referrer restriction, restricted to Places API (New) in Cloud
           # Console. If unset, the build keeps the committed reviews snapshot.
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          # Native booking engine: where scripts/generate-native-venues.mjs reads
+          # the published (listed_public) venues from — the deployment whose
+          # STAFF_DB binding matches this branch. main → production (dpb-staff);
+          # the feature/booking-engine preview → its own preview (dpb-staff-preview).
+          # Publishing a venue is a D1 change with no git push, so re-run this
+          # workflow (workflow_dispatch) to pick up a new/changed public venue.
+          NATIVE_VENUES_URL: ${{ github.ref_name == 'main' && 'https://desertpaddleboards.com' || 'https://feature-booking-engine.desert-paddleboards.pages.dev' }}
           # Google Analytics 4 Measurement ID — public by design (exposed in
           # client JS), so kept here in plain text. This is Sarah's existing
           # GA4 property (stream "Desert Paddleboards - GA4"), which already
