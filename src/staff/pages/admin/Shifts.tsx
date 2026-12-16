@@ -93,6 +93,9 @@ export default function AdminShifts() {
             <Link to="/staff/admin/venues">Venues</Link>
           </Button>
           <Button asChild variant="outline">
+            <Link to="/staff/admin/experiences">Experiences</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link to="/staff/admin/templates">Staffing templates</Link>
           </Button>
           <Button asChild>

@@ -209,6 +209,32 @@ export interface BookingProduct {
   feeRate: number;
   capacityDefault: number | null;
   fareharborItemId: number | null;
+  /** Present once migration 0011 is applied (create-a-product + public-page fields). */
+  kind?: string;
+  city?: string | null;
+  address?: string | null;
+  slug?: string | null;
+  summary?: string | null;
+  imageUrl?: string | null;
+  listedPublic?: boolean;
+  status?: string;
+}
+
+/** Fields for creating a new sellable experience. Price is in integer cents. */
+export interface ProductInput {
+  title: string;
+  venueKey?: string | null;
+  city?: string | null;
+  address?: string | null;
+  priceCents: number;
+  capacityDefault?: number | null;
+  waiverRequired?: boolean;
+  kind?: string;
+  fareharborItemId?: number | null;
+  slug?: string | null;
+  summary?: string | null;
+  imageUrl?: string | null;
+  listedPublic?: boolean;
 }
 
 /** A confirmed shift on Sarah's payroll: the application plus its shift and person. */
@@ -401,6 +427,7 @@ export const staffApi = {
       ),
     bookingLinks: () => call<BookingLinksData>("GET", "/admin/booking-links"),
     bookingProducts: () => call<{ products: BookingProduct[] }>("GET", "/admin/booking-products"),
+    createBookingProduct: (input: ProductInput) => call<{ product: BookingProduct }>("POST", "/admin/booking-products", input),
     bookingOrders: (sessionId: string) =>
       call<{ orders: BookingOrder[]; attending: number }>("GET", `/admin/booking-orders?session=${encodeURIComponent(sessionId)}`),
     refundOrder: (input: { orderId: string; mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) =>

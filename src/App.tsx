@@ -50,6 +50,7 @@ import StaffAdminPayroll from "./staff/pages/admin/Payroll";
 import StaffAdminTemplates from "./staff/pages/admin/Templates";
 import StaffAdminVenues from "./staff/pages/admin/Venues";
 import StaffAdminBookingLinks from "./staff/pages/admin/BookingLinks";
+import StaffAdminExperiences from "./staff/pages/admin/Experiences";
 import StaffEarnings from "./staff/pages/Earnings";
 
 import { experiences } from "./data/locations";
@@ -151,6 +152,7 @@ export const routes: RouteRecord[] = [
       { path: "admin/payroll", element: <StaffAdminPayroll /> },
       { path: "admin/templates", element: <StaffAdminTemplates /> },
       { path: "admin/venues", element: <StaffAdminVenues /> },
+      { path: "admin/experiences", element: <StaffAdminExperiences /> },
       { path: "admin/booking-links", element: <StaffAdminBookingLinks /> },
       { path: "admin/shifts", element: <StaffAdminShifts /> },
       { path: "admin/shifts/new", element: <StaffAdminShiftNew /> },
