@@ -412,6 +412,40 @@ export function bookingConfirmationEmail({ name, title, startAt, endAt, venue, a
   };
 }
 
+/** Internal heads-up to the business for every website booking (not sent to the customer). */
+export function bookingOwnerAlertEmail({ name, email, phone, title, startAt, endAt, venue, address, qty, totalCents, cardCents, giftCents, orderId }) {
+  const whenLine = formatWhen(startAt, endAt);
+  const whereLine = [venue, address].filter(Boolean).join(" · ");
+  const paidBits = [];
+  if (giftCents > 0) paidBits.push(`${formatMoney(giftCents)} gift certificate`);
+  if (cardCents > 0) paidBits.push(`${formatMoney(cardCents)} card`);
+  const rows = [
+    ["Customer", escapeHtml(name || "—")],
+    ["Email", escapeHtml(email || "—")],
+    phone ? ["Phone", escapeHtml(phone)] : null,
+    ["What", escapeHtml(title)],
+    ["When", escapeHtml(whenLine)],
+    whereLine ? ["Where", escapeHtml(whereLine)] : null,
+    ["Tickets", String(qty)],
+    ["Paid", `${escapeHtml(formatMoney(totalCents))}${paidBits.length ? ` (${paidBits.join(" + ")})` : ""}`],
+    ["Order", escapeHtml(orderId || "—")],
+  ].filter(Boolean);
+  const table = `<table style="width:100%;border-collapse:collapse;margin:12px 0 0;">${rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#6b7280;font-size:14px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;font-size:15px;font-weight:600;">${v}</td></tr>`,
+    )
+    .join("")}</table>`;
+  const text = `New website booking.\n\nCustomer: ${name || "—"} (${email || "—"})${phone ? ` · ${phone}` : ""}\nWhat: ${title}\nWhen: ${whenLine}\n${
+    whereLine ? `Where: ${whereLine}\n` : ""
+  }Tickets: ${qty}\nPaid: ${formatMoney(totalCents)}\nOrder: ${orderId || "—"}`;
+  return {
+    subject: `New booking · ${title} · ${name || email || "customer"}`,
+    html: layout({ eyebrow: "Desert Paddleboards", heading: "New booking 🛶", bodyHtml: `<p>A booking just came in on the website.</p>${table}`, footnote: "Automatic alert for every website booking — manage it in the staff dashboard." }),
+    text,
+  };
+}
+
 /** Sent to the customer when staff refund a booking to their card. */
 export function bookingRefundedEmail({ name, title, amountCents, partial }) {
   const first = name ? escapeHtml(name.split(" ")[0]) : "there";

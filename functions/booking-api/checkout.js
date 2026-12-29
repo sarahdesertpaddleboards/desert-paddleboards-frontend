@@ -28,7 +28,7 @@ import { loadDiscount, evaluateDiscount, redeemDiscount } from "../../server/boo
 import { loadGift, evaluateGift, reserveGift, releaseGift } from "../../server/booking/gift.js";
 import { claimSeats, releaseSeats } from "../../server/booking/inventory.js";
 import { createPayment, squareConfigured, paymentFrom } from "../../server/booking/square.js";
-import { sendEmail, bookingConfirmationEmail } from "../../server/staff/email.js";
+import { sendEmail, bookingConfirmationEmail, bookingOwnerAlertEmail } from "../../server/staff/email.js";
 
 const MAX_QTY = 10;
 const HOLD_MINUTES = 15;
@@ -256,6 +256,31 @@ export async function onRequestPost(context) {
       receiptUrl: payment ? payment.receipt_url || null : null,
     });
     await sendEmail(env, db, { to: email, subject: mail.subject, html: mail.html, text: mail.text, kind: "booking_confirmation" });
+  } catch {
+    /* logged inside sendEmail; never block the confirmed booking */
+  }
+
+  // Internal heads-up to the business for every booking. Address is
+  // configurable (BOOKING_OWNER_EMAIL) so previews can point it at a tester
+  // instead of the real inbox. Non-fatal, same as the customer email.
+  try {
+    const ownerTo = env.BOOKING_OWNER_EMAIL || "sarah@desertpaddleboards.com";
+    const alert = bookingOwnerAlertEmail({
+      name,
+      email,
+      phone,
+      title: row.title,
+      startAt: row.start_at,
+      endAt: row.end_at,
+      venue: row.venue_key,
+      address: row.venue_address,
+      qty,
+      totalCents: amounts.total_cents,
+      cardCents: amountDueCard,
+      giftCents,
+      orderId,
+    });
+    await sendEmail(env, db, { to: ownerTo, subject: alert.subject, html: alert.html, text: alert.text, kind: "booking_owner_alert" });
   } catch {
     /* logged inside sendEmail; never block the confirmed booking */
   }
