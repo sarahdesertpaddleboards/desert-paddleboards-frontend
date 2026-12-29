@@ -16,6 +16,15 @@ export function timeRange(startAt: string, endAt?: string | null): string {
   return endAt ? `${fmtTime(startAt)} – ${fmtTime(endAt)}` : fmtTime(startAt);
 }
 
+/** Staff arrive this long before a shift starts. Keep in step with server/staff/shifts.js. */
+export const ARRIVE_EARLY_MINUTES = 45;
+
+/** "4:45 PM": when staff should get there (start minus ARRIVE_EARLY_MINUTES). */
+export function arriveBy(startAt: string): string {
+  const ms = Date.parse(startAt) - ARRIVE_EARLY_MINUTES * 60_000;
+  return Number.isNaN(ms) ? "" : fmtTime(new Date(ms).toISOString());
+}
+
 /** "Sat, Nov 7" */
 export function shortDay(iso: string): string {
   const d = new Date(iso);

@@ -6,6 +6,11 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["config/**/*.test.{js,ts}", "functions/**/*.test.{js,ts}", "src/lib/**/*.test.{js,ts}"],
+    include: [
+      "config/**/*.test.{js,ts}",
+      "functions/**/*.test.{js,ts}",
+      "server/**/*.test.{js,ts}",
+      "src/lib/**/*.test.{js,ts}",
+    ],
   },
 });

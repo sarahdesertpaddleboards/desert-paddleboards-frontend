@@ -95,7 +95,7 @@ const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 // and leaves new google.maps.Map() silently producing no map.
 let mapsScriptPromise: Promise<void> | null = null;
 
-function loadMapScript(): Promise<void> {
+export function loadMapScript(): Promise<void> {
   if (typeof window !== "undefined" && window.google?.maps?.Map) {
     return Promise.resolve();
   }
@@ -180,8 +180,26 @@ export function MapView({
     }, 15000);
   });
 
+  // Lazy-load: only fetch the (heavy) Google Maps script when the map is
+  // about to scroll into view, not on every page load. Falls back to loading
+  // straight away where IntersectionObserver isn't available.
   useEffect(() => {
-    init();
+    const el = mapContainer.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      init();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          init();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, [init]);
 
   return (

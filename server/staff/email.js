@@ -8,7 +8,7 @@
  */
 import { newId } from "./http.js";
 import { googleCalendarUrl } from "./calendar.js";
-import { formatMoney, formatWhen } from "./shifts.js";
+import { ARRIVE_EARLY_MINUTES, arrivalMs, clockTime, formatMoney, formatWhen } from "./shifts.js";
 
 const BRAND_NAVY = "#1f3a4d";
 const BRAND_TEAL = "#3e7c84";
@@ -26,8 +26,8 @@ async function logEmail(db, entry) {
   try {
     await db
       .prepare(
-        `INSERT INTO email_log (id, staff_id, to_email, kind, subject, provider_id, status, error)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+        `INSERT INTO email_log (id, staff_id, to_email, kind, subject, provider_id, status, error, event_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
       )
       .bind(
         newId("eml"),
@@ -38,6 +38,7 @@ async function logEmail(db, entry) {
         entry.providerId ?? null,
         entry.status,
         entry.error ?? null,
+        entry.eventId ?? null,
       )
       .run();
   } catch (err) {
@@ -49,15 +50,15 @@ async function logEmail(db, entry) {
  * Send one email. Resolves to { ok, skipped?, error? } — never throws, so a
  * mail outage can't break the request that triggered it.
  */
-export async function sendEmail(env, db, { to, subject, html, text, kind, staffId, attachments }) {
+export async function sendEmail(env, db, { to, subject, html, text, kind, staffId, eventId, attachments, replyTo }) {
   // Sample people for demos (scripts/staff-demo) use the reserved .invalid
   // domain: act as if sent so the demo reads normally, but never send.
   if (isDemoAddress(to)) {
-    await logEmail(db, { to, subject, kind, staffId, status: "skipped", error: "demo_address" });
+    await logEmail(db, { to, subject, kind, staffId, eventId, status: "skipped", error: "demo_address" });
     return { ok: true, skipped: true };
   }
   if (!env.RESEND_API_KEY) {
-    await logEmail(db, { to, subject, kind, staffId, status: "skipped", error: "RESEND_API_KEY not set" });
+    await logEmail(db, { to, subject, kind, staffId, eventId, status: "skipped", error: "RESEND_API_KEY not set" });
     return { ok: false, skipped: true, error: "not_configured" };
   }
   try {
@@ -70,7 +71,7 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
       body: JSON.stringify({
         from: env.STAFF_EMAIL_FROM || "Desert Paddleboards <sarah@desertpaddleboards.com>",
         to: [to],
-        reply_to: env.STAFF_EMAIL_REPLY_TO || undefined,
+        reply_to: replyTo || env.STAFF_EMAIL_REPLY_TO || undefined,
         subject,
         html,
         text,
@@ -80,13 +81,13 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       const error = `${res.status} ${body?.message || body?.name || "resend_error"}`;
-      await logEmail(db, { to, subject, kind, staffId, status: "failed", error });
+      await logEmail(db, { to, subject, kind, staffId, eventId, status: "failed", error });
       return { ok: false, error };
     }
-    await logEmail(db, { to, subject, kind, staffId, status: "sent", providerId: body?.id });
+    await logEmail(db, { to, subject, kind, staffId, eventId, status: "sent", providerId: body?.id });
     return { ok: true, id: body?.id };
   } catch (err) {
-    await logEmail(db, { to, subject, kind, staffId, status: "failed", error: String(err) });
+    await logEmail(db, { to, subject, kind, staffId, eventId, status: "failed", error: String(err) });
     return { ok: false, error: String(err) };
   }
 }
@@ -94,7 +95,7 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
 // ---------------------------------------------------------------------------
 // Templates
 
-function escapeHtml(s) {
+export function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
@@ -157,6 +158,7 @@ const ROLE_NAMES = { lead: "Event lead", teacher: "Teacher", artist: "Artist", g
 /** The shift facts both confirmation emails share, as HTML + text. */
 function shiftDetails({ event, payCents, role, trailer, calendar }) {
   const when = formatWhen(event.start_at, event.end_at);
+  const arrive = `${clockTime(arrivalMs(event.start_at))} (${ARRIVE_EARLY_MINUTES} min before the ${clockTime(Date.parse(event.start_at))} start)`;
   const where = [event.venue, event.city].filter(Boolean).join(", ");
   const address = event.address || event.venue_address || null;
   const pay = formatMoney(payCents);
@@ -176,10 +178,10 @@ function shiftDetails({ event, payCents, role, trailer, calendar }) {
   return {
     pay,
     html: `<table style="border-collapse:collapse;font-size:16px;margin:8px 0 0;">
-        ${row("Shift", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
+        ${row("Shift", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Arrive by", arrive)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
       </table>${notes}${trailerNote}${calendarLink(calendar)}`,
     text:
-      `Shift: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
+      `Shift: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\nArrive by: ${arrive}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
       `${event.notes ? `\n${event.notes}\n` : ""}` +
       `${trailer ? "\nYou're also driving the trailer: picking up the boards, towing them to the event and back.\n" : ""}` +
       `${calendar ? `\nAdd it to your calendar: ${googleCalendarUrl(calendar)} (or open the attached shift.ics)\n` : ""}`,

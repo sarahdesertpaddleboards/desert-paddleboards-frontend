@@ -112,6 +112,20 @@ export interface ShiftContact {
   own: { address: string | null; contactName: string | null; contactPhone: string | null };
 }
 
+/** Admin-only: one email or text sent about a shift. */
+export interface ShiftMessage {
+  id: string;
+  channel: "email" | "sms";
+  staffId: string | null;
+  kind: string;
+  /** sent = handed over to email/Twilio; texts later become delivered / undelivered. */
+  status: "sent" | "delivered" | "undelivered" | "failed" | "skipped";
+  error: string | null;
+  createdAt: string;
+  statusAt: string | null;
+  to: string;
+}
+
 export interface ShiftDetail {
   event: Shift;
   contact: ShiftContact;
@@ -304,6 +318,7 @@ export const staffApi = {
       call<{ scope: string; events: Shift[] }>("GET", `/admin/events?scope=${scope}`),
     createEvent: (input: ShiftInput) => call<{ event: Shift }>("POST", "/admin/events", input),
     getEvent: (id: string) => call<ShiftDetail>("GET", `/admin/events/${id}`),
+    eventMessages: (id: string) => call<{ messages: ShiftMessage[] }>("GET", `/admin/events/${id}/messages`),
     updateEvent: (id: string, patch: ShiftInput) => call<ShiftDetail>("PATCH", `/admin/events/${id}`, patch),
     /** Cancel a shift; notify (default true) emails/texts everyone confirmed. Also re-sends for an already-cancelled shift (skips anyone already told). */
     cancelEvent: (id: string, input: { notify: boolean; note?: string }) =>
