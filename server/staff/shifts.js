@@ -53,6 +53,22 @@ export function formatMoney(cents) {
 }
 
 /** "Saturday, November 7 · 5:30 PM – 6:30 PM" in Arizona time. */
+/** Staff arrive this long before a shift starts (Sarah, 15 Dec 2026: "arrive 45 minutes early"). */
+export const ARRIVE_EARLY_MINUTES = 45;
+
+/** When staff should get there: the start time minus ARRIVE_EARLY_MINUTES. */
+export function arrivalMs(startAt) {
+  return Date.parse(startAt) - ARRIVE_EARLY_MINUTES * 60_000;
+}
+
+/** "4:45 PM" in Arizona time (style "short" → "4:45pm"). */
+export function clockTime(ms, style) {
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return "";
+  const t = d.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+  return style === "short" ? t.replace(":00", "").replace(/[\s\u202f]*(AM|PM)/, (_, m) => m.toLowerCase()) : t;
+}
+
 export function formatWhen(startAt, endAt) {
   const start = new Date(startAt);
   if (Number.isNaN(start.getTime())) return String(startAt);
@@ -267,7 +283,7 @@ export async function loadEventDetail(db, id) {
   if (!event) throw new HttpError(404, "not_found", "No such shift.");
   const { results } = await db
     .prepare(
-      `SELECT a.*, s.id AS s_id, s.email, s.name, s.phone, s.payout_method, s.payout_handle, s.role AS s_role, s.skills, s.status AS s_status
+      `SELECT a.*, s.id AS s_id, s.email, s.name, s.phone, s.payout_method, s.payout_handle, s.role AS s_role, s.skills, s.sms_opt_in, s.status AS s_status
          FROM applications a JOIN staff s ON s.id = a.staff_id
         WHERE a.event_id = ?1
         ORDER BY ${STATUS_ORDER}, a.created_at`,

@@ -45,7 +45,7 @@ const faqData: { category: string; items: FAQItem[] }[] = [
       },
       {
         question: "Are there age restrictions?",
-        answer: "Our classes are generally designed for adults and teens (14+). For younger children, we occasionally offer special family-friendly sessions. Please contact us if you'd like to bring children under 14, and we can discuss options or recommend appropriate classes."
+        answer: "Kids 10 and up are welcome! The fine print: a floating sound bath is a full hour of lying down and meditating, so kids need to stay quiet and still the whole time and let everyone around them relax. If yours can do that, bring them along. If an hour of silence sounds like wishful thinking, make it your night off."
       },
       {
         question: "What if I have physical limitations or injuries?",

@@ -1,7 +1,7 @@
 /// <reference types="@types/google.maps" />
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { MapView } from "@/components/Map";
+import { MapView, loadMapScript } from "@/components/Map";
 import FareHarborButton from "@/components/FareHarborButton";
 import DirectionsButton from "@/components/DirectionsButton";
 import { experiences, type Experience } from "@/data/locations";
@@ -362,16 +362,24 @@ export default function LocationFinder({
     map.fitBounds(bounds, 48);
   }
 
-  function handleSearch(e: React.FormEvent) {
+  async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setGeoError(null);
+    const term = query.trim();
+    if (!term) return;
+    // The map script is lazy-loaded on scroll, so a search from the hero may
+    // arrive first — load it on demand rather than failing.
+    try {
+      await loadMapScript();
+    } catch {
+      setGeoError("Search is unavailable right now — please browse the list below.");
+      return;
+    }
     const g = (window as any).google;
     if (!g?.maps?.Geocoder) {
       setGeoError("Map is still loading — try again in a moment.");
       return;
     }
-    const term = query.trim();
-    if (!term) return;
     const geocoder = new g.maps.Geocoder();
     geocoder.geocode(
       { address: `${term}, Arizona, USA` },

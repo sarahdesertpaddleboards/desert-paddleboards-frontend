@@ -99,7 +99,11 @@ mistakes. Follow them before answering.
   `decline {notify:false}`, then `confirm` again at the new pay (that sends a
   fresh confirmation). Never guess a pay amount. Ask.
 - Editing a shift (PATCH) sends no email.
-- **Texting (Twilio) isn't working.** All staff notices go by email.
+- **Texting (Twilio) is live for staff only** (toll-free +1 888 839 3550, verified 11 Dec
+  2026). Staff who ticked the box get texts as well as emails; replies are emailed to
+  sarah@. The approval covers staff notices, **not customers**. See `docs/staff-tool.md`.
+- To check who got a shift's emails/texts: the **Messages sent** panel at the bottom of the
+  shift page (`/staff/admin/shift?id=…`). Or query `email_log` / `sms_log` by `event_id`.
 
 **FareHarbor**
 - Real headcounts come from the dashboard manifest API, called from Sarah's

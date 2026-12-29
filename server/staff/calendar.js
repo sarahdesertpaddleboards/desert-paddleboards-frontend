@@ -5,22 +5,28 @@
  * Keep the text in step with src/staff/calendar.ts (the in-app button).
  */
 
+import { ARRIVE_EARLY_MINUTES, arrivalMs, clockTime } from "./shifts.js";
+
 const DEFAULT_MINUTES = 90;
 
 const utcStamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 function times(event) {
-  const start = Date.parse(event.start_at);
+  // The calendar block starts when staff should arrive, not when the class starts.
+  const begins = Date.parse(event.start_at);
   const end = event.end_at ? Date.parse(event.end_at) : NaN;
-  return { start, end: Number.isNaN(end) || end <= start ? start + DEFAULT_MINUTES * 60_000 : end };
+  return { start: arrivalMs(event.start_at), end: Number.isNaN(end) || end <= begins ? begins + DEFAULT_MINUTES * 60_000 : end };
 }
 
 function location(event, address) {
   return [event.venue, address || event.city].filter(Boolean).join(", ");
 }
 
-function description({ role, url }) {
-  return [role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift.", url ? `Details: ${url}` : null]
+function description({ event, role, url }) {
+  const arrive = event?.start_at
+    ? `Arrive by ${clockTime(arrivalMs(event.start_at))} (${ARRIVE_EARLY_MINUTES} min early). Starts ${clockTime(Date.parse(event.start_at))}.`
+    : null;
+  return [arrive, role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift.", url ? `Details: ${url}` : null]
     .filter(Boolean)
     .join("\n");
 }
@@ -55,7 +61,7 @@ export function shiftIcs({ event, address, role, url }) {
     `DTEND:${utcStamp(end)}`,
     `SUMMARY:${icsEscape(`Desert Paddleboards: ${event.title}`)}`,
     `LOCATION:${icsEscape(location(event, address))}`,
-    `DESCRIPTION:${icsEscape(description({ role, url }))}`,
+    `DESCRIPTION:${icsEscape(description({ event, role, url }))}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
@@ -75,7 +81,7 @@ export function googleCalendarUrl({ event, address, role, url }) {
     text: `Desert Paddleboards: ${event.title}`,
     dates: `${utcStamp(start)}/${utcStamp(end)}`,
     location: location(event, address),
-    details: description({ role, url }),
+    details: description({ event, role, url }),
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
