@@ -48,6 +48,7 @@ import StaffAdminPayroll from "./staff/pages/admin/Payroll";
 import StaffAdminTemplates from "./staff/pages/admin/Templates";
 import StaffAdminVenues from "./staff/pages/admin/Venues";
 import StaffEarnings from "./staff/pages/Earnings";
+import StaffHandbook from "./staff/pages/Handbook";
 
 import { experiences } from "./data/locations";
 import { cityClassDetailSlugs } from "./data/city-classes";
@@ -137,6 +138,7 @@ export const routes: RouteRecord[] = [
       { path: "verify", element: <StaffVerify /> },
       { path: "profile", element: <StaffProfile /> },
       { path: "earnings", element: <StaffEarnings /> },
+      { path: "handbook", element: <StaffHandbook /> }, // ?key=crew|lead|talent (static path: Pages serves prerendered shell)
       { path: "admin/people", element: <StaffPeople /> },
       { path: "admin/payroll", element: <StaffAdminPayroll /> },
       { path: "admin/templates", element: <StaffAdminTemplates /> },

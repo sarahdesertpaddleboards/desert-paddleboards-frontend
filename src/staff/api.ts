@@ -255,6 +255,13 @@ export interface SyncState {
   fareharborOk?: boolean;
 }
 
+/** A staff member's "I've read and understood" tick for one handbook (Staff Book). */
+export interface PlaybookAck {
+  bookKey: string;
+  bookVersion: string;
+  ackedAt: string;
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -293,6 +300,12 @@ export const staffApi = {
   verify: (token: string) => call<{ ok: true; staff: Staff; next: string }>("POST", "/auth/verify", { token }),
   logout: () => call<{ ok: true }>("POST", "/auth/logout"),
 
+  /** My handbook read-acknowledgements. */
+  playbook: () => call<{ acks: PlaybookAck[] }>("GET", "/playbook"),
+  /** Tick "I've read and understood" for a handbook. */
+  ackPlaybook: (bookKey: string, bookVersion: string) =>
+    call<{ ack: PlaybookAck }>("POST", "/playbook", { bookKey, bookVersion }),
+
   shifts: () =>
     call<{ shifts: (Shift & { my: Application | null })[]; mine: { application: Application; event: Shift }[] }>(
       "GET",
@@ -304,6 +317,8 @@ export const staffApi = {
 
   admin: {
     listStaff: () => call<{ staff: Staff[] }>("GET", "/admin/staff"),
+    /** Every staff member's handbook acknowledgements, keyed by staff id. */
+    playbookAcks: () => call<{ acks: Record<string, PlaybookAck[]> }>("GET", "/admin/playbook"),
     invite: (input: { email: string; name?: string; role?: "staff" | "admin" }) =>
       call<{ staff: Staff; emailed?: boolean; emailError?: string; devLink?: string }>("POST", "/admin/staff", input),
     updateStaff: (id: string, patch: Record<string, unknown>) =>

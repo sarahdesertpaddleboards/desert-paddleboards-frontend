@@ -75,6 +75,7 @@ function Chrome() {
         Shifts
       </NavItem>
       <NavItem to="/staff/earnings">Earnings</NavItem>
+      <NavItem to="/staff/handbook">Handbook</NavItem>
       <NavItem to="/staff/profile">Profile</NavItem>
       {staff.role === "admin" ? (
         <>
