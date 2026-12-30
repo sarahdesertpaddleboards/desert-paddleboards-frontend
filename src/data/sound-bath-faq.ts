@@ -22,7 +22,7 @@ export const SOUND_BATH_FAQ: FaqItem[] = [
   {
     question: "What's the difference between a sound bath and a floating sound bath?",
     answer:
-      "A regular sound bath happens on a mat on the floor. A floating sound bath moves the whole thing onto the water, so you're gently rocking on the pool while the music plays. Sound vibrations travel through water more effectively than air, so you feel the sound healing through your whole body, and a pool under the open sky feels nothing like a studio. Also: no hard floor.",
+      "A regular sound bath happens on a mat on the floor. A floating sound bath moves the whole thing onto the water, so you're gently rocking on the pool while live musicians play around you. And a pool under the open sky feels nothing like a studio. Also: no hard floor.",
   },
   {
     question: "Do I need to know how to swim, or have any experience?",
@@ -53,7 +53,7 @@ export const SOUND_BATH_FAQ: FaqItem[] = [
   {
     question: "Can I book a private floating sound bath?",
     answer:
-      "Yes! We bring the whole experience to private pools: homes, vacation rentals, and HOA or community pools. It's a hit for bachelorettes, birthdays, retreats and team events. Hotel and resort pools are public classes only, so for those, grab a spot on the calendar.",
+      "Yes! We bring the whole experience to private pools: homes, vacation rentals, and HOA or community pools. It's a hit for bachelorettes, birthdays, retreats and team events.",
     link: { href: "/private-events", label: "Plan a private floating sound bath" },
   },
   {

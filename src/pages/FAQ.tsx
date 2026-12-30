@@ -62,7 +62,8 @@ const faqData: { category: string; items: FAQItem[] }[] = [
     items: [
       {
         question: "How do I book a session?",
-        answer: "You can book directly through our website by browsing our Experiences page and selecting your preferred date and location. Payment is processed securely through Stripe, and you'll receive an email confirmation with all the details you need."
+        answer: "Head to our calendar, pick the date and location you like, and book right there. You pay securely through FareHarbor, our booking partner, and you'll receive an email confirmation with all the details you need.",
+        link: { href: "/calendar", label: "See the calendar" }
       },
       {
         question: "What is your cancellation policy?",
@@ -74,7 +75,8 @@ const faqData: { category: string; items: FAQItem[] }[] = [
       },
       {
         question: "Can I purchase a gift certificate?",
-        answer: "Yes! Gift certificates are available in any amount and make wonderful gifts for birthdays, holidays, or anyone seeking relaxation and unique experiences. You can purchase them through our Shop page, and they can be used toward any of our sessions or private events."
+        answer: "Yes! Each gift certificate is good for one person at one floating sound bath: $40 for a public pool or $75 for a resort. We email a code, and your lucky person picks a date and enters it when they book. It's an easy win for birthdays, holidays, or anyone overdue for a nap.",
+        link: { href: "/gift", label: "Buy a gift certificate" }
       },
       {
         question: "What's the difference between resort and public pool sessions?",
