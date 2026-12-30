@@ -16,7 +16,13 @@ on:
     # `staff` deploys as a Cloudflare Pages *preview* (staff.desert-paddleboards.pages.dev)
     # with the [env.preview] bindings in wrangler.toml — a safe place to test the
     # staff tool before it reaches main/production. See docs/staff-tool.md.
-    branches: [main, staff]
+    #
+    # `feature/staff-playbooks` is the staff handbooks / read-acknowledgement
+    # feature. It deploys as a preview (feature-staff-playbooks.desert-paddleboards.pages.dev)
+    # against [env.preview] (D1 dpb-staff-preview). The old staff.* preview host
+    # now redirects to the live site, so a feature branch gets its own clean
+    # preview alias. Remove this entry once it merges to main or is retired.
+    branches: [main, staff, feature/staff-playbooks]
   workflow_dispatch: # lets you trigger a deploy by hand from the Actions tab
 
 env:
