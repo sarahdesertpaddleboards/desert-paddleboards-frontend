@@ -7,7 +7,7 @@
  * changes materially: anyone who ticked an older version is shown as needing to
  * read it again (see playbookAckStatus / server playbook ack).
  */
-import type { Skill } from "./api";
+import type { Role, Skill } from "./api";
 
 export type PlaybookKey = "crew" | "lead" | "talent";
 
@@ -725,4 +725,19 @@ export const PLAYBOOKS_BY_KEY: Record<PlaybookKey, Playbook> = {
 export function booksForSkills(skills: Skill[] | undefined): Playbook[] {
   const have = skills ?? [];
   return PLAYBOOKS.filter((b) => b.key === "crew" || b.forSkills.some((s) => have.includes(s)));
+}
+
+/**
+ * The handbook a person must have read before they can put their name down for
+ * this role. Event staff / teachers need the Crew book (the baseline for
+ * everyone); artists need the Talent book. (Lead isn't an apply role — Sarah
+ * assigns it — but map it to Crew for completeness.)
+ */
+export function requiredBookKeyForRole(role: Role): PlaybookKey {
+  return role === "artist" ? "talent" : "crew";
+}
+
+/** Has this person ticked the CURRENT version of a book? */
+export function hasReadCurrent(acks: { bookKey: string; bookVersion: string }[], key: PlaybookKey): boolean {
+  return acks.some((a) => a.bookKey === key && a.bookVersion === PLAYBOOKS_BY_KEY[key].version);
 }

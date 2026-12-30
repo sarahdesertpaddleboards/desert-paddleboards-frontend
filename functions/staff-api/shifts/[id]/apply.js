@@ -50,6 +50,24 @@ export async function onRequestPost(context) {
   if (openSpotsFor(event.roles, role) === 0) {
     throw new HttpError(409, "role_full", `${ROLE_LABELS[role]} is already filled on this shift.`);
   }
+
+  // Must have read the handbook for this role before putting your name down.
+  // Mirrors requiredBookKeyForRole in src/staff/playbooks.ts (kept in step here
+  // because that file is TS content the Function can't import). Any ticked
+  // version counts server-side; the UI also nudges to re-read a changed book.
+  const requiredBook = role === "artist" ? { key: "talent", title: "Talent" } : { key: "crew", title: "Event Crew" };
+  const hasRead = await db
+    .prepare("SELECT 1 FROM playbook_ack WHERE staff_id = ?1 AND book_key = ?2")
+    .bind(me.id, requiredBook.key)
+    .first();
+  if (!hasRead) {
+    throw new HttpError(
+      412,
+      "handbook_unread",
+      `Please read the ${requiredBook.title} handbook and tick that you've read it, then put your name down.`,
+    );
+  }
+
   const trailer = 0;
 
   const now = nowIso();

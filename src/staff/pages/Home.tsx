@@ -4,10 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { staffApi, type Application, type Role, type Shift, type Skill } from "../api";
+import { staffApi, type Application, type PlaybookAck, type Role, type Shift, type Skill } from "../api";
 import { summarizeEarnings, type MyShift } from "../earnings";
 import { arriveBy, dayLabel, errMessage, money, timeRange, venueLine } from "../format";
 import { ROLE_LABELS, ROLE_SHORT, applicationRoleLabel, applyChoices, skillMatches } from "../roles";
+import { hasReadCurrent, PLAYBOOKS_BY_KEY, requiredBookKeyForRole } from "../playbooks";
 import { downloadIcs, googleCalendarUrl } from "../calendar";
 import { useStaff } from "../StaffContext";
 
@@ -21,6 +22,7 @@ export default function StaffHome() {
   const { staff } = useStaff();
   const [open, setOpen] = useState<OpenShift[] | null>(null);
   const [mine, setMine] = useState<MyShift[]>([]);
+  const [acks, setAcks] = useState<PlaybookAck[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -31,6 +33,12 @@ export default function StaffHome() {
       setError(null);
     } catch (err) {
       setError(errMessage(err, "Couldn't load shifts. Check your connection and refresh."));
+    }
+    try {
+      const { acks } = await staffApi.playbook();
+      setAcks(acks);
+    } catch {
+      /* Handbook status is a UI convenience; the apply API enforces it too. */
     }
   }, []);
 
@@ -104,7 +112,7 @@ export default function StaffHome() {
             }
             action={
               s.isFull ? null : (
-                <ApplyButton shift={s} skills={staff.skills} previous={s.my} disabled={!staff.profileComplete} onDone={load} />
+                <ApplyButton shift={s} skills={staff.skills} acks={acks} previous={s.my} disabled={!staff.profileComplete} onDone={load} />
               )
             }
           />
@@ -263,12 +271,14 @@ function Team({ shift, meId }: { shift: Shift; meId: string }) {
 function ApplyButton({
   shift,
   skills,
+  acks,
   previous,
   disabled,
   onDone,
 }: {
   shift: Shift;
   skills: Skill[];
+  acks: PlaybookAck[];
   previous: Application | null;
   disabled: boolean;
   onDone: () => Promise<void>;
@@ -282,6 +292,11 @@ function ApplyButton({
   const [role, setRole] = useState<Role | undefined>(start);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // Must have read the handbook for the chosen role before putting your name
+  // down. The apply API enforces this too; this just blocks early with a link.
+  const needKey = role ? requiredBookKeyForRole(role) : null;
+  const mustRead = needKey ? !hasReadCurrent(acks, needKey) : false;
 
   async function send() {
     if (!role) return;
@@ -337,15 +352,34 @@ function ApplyButton({
         maxLength={300}
         onChange={(e) => setNote(e.target.value)}
       />
-      <div className="flex gap-2">
-        <Button size="sm" onClick={send} disabled={step === "busy" || !role}>
-          {step === "busy" ? "Sending…" : "Put my name down"}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setStep("idle")} disabled={step === "busy"}>
-          Cancel
-        </Button>
-      </div>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {mustRead && needKey ? (
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900">
+          <p className="font-medium">Read your handbook first</p>
+          <p className="mt-0.5">
+            Please read the {PLAYBOOKS_BY_KEY[needKey].title} handbook and tick that you've read it before you put your name down.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to={`/staff/handbook?key=${needKey}`}>Read the {PLAYBOOKS_BY_KEY[needKey].title} handbook →</Link>
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setStep("idle")}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={send} disabled={step === "busy" || !role}>
+              {step === "busy" ? "Sending…" : "Put my name down"}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setStep("idle")} disabled={step === "busy"}>
+              Cancel
+            </Button>
+          </div>
+          {error ? <p className="text-xs text-destructive">{error}</p> : null}
+        </>
+      )}
     </div>
   );
 }
