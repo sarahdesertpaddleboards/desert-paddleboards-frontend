@@ -66,6 +66,21 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/phoenix-sound-bath" className="text-muted-foreground hover:text-primary transition-colors">
+                  Sound Bath in Phoenix
+                </Link>
+              </li>
+              <li>
+                <Link to="/scottsdale-sound-bath" className="text-muted-foreground hover:text-primary transition-colors">
+                  Sound Bath in Scottsdale
+                </Link>
+              </li>
+              <li>
+                <Link to="/mesa-sound-bath" className="text-muted-foreground hover:text-primary transition-colors">
+                  Sound Bath in Mesa
+                </Link>
+              </li>
+              <li>
                 <Link to="/calendar" className="text-muted-foreground hover:text-primary transition-colors">
                   Session Calendar
                 </Link>

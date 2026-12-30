@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getUpcomingSessions, type UpcomingSession } from "@/lib/experiencesApi";
 import buildTimeUpcoming from "@/data/upcoming.generated.json";
 import { mergeSessions, TZ, type CalSession } from "./merge-sessions";
+import { isUpcoming } from "./phoenix-date";
 
 /**
  * Upcoming FareHarbor sessions. Seeded from the build-time snapshot so the
@@ -13,15 +14,15 @@ import { mergeSessions, TZ, type CalSession } from "./merge-sessions";
 export function useUpcomingSessions(): UpcomingSession[] {
   const [sessions, setSessions] = useState<UpcomingSession[]>(() => {
     const now = Date.now();
-    return (buildTimeUpcoming.sessions as UpcomingSession[]).filter(
-      (s) => Date.parse(s.startAt) > now,
+    return (buildTimeUpcoming.sessions as UpcomingSession[]).filter((s) =>
+      isUpcoming(s.startAt, now),
     );
   });
 
   useEffect(() => {
     let cancelled = false;
     getUpcomingSessions().then((s) => {
-      if (!cancelled && s.length > 0) setSessions(s);
+      if (!cancelled && s.length > 0) setSessions(s.filter((x) => isUpcoming(x.startAt)));
     });
     return () => {
       cancelled = true;
@@ -32,6 +33,7 @@ export function useUpcomingSessions(): UpcomingSession[] {
 }
 
 export { TZ, dateKey, type CalSession } from "./merge-sessions";
+export { isUpcoming } from "./phoenix-date";
 
 export function fmtDateHeader(iso: string): string {
   const d = new Date(iso);
@@ -56,7 +58,7 @@ export function fmtTime(iso: string): string {
 
 /**
  * Fetch + merge upcoming sessions (live FareHarbor feed + static city classes),
- * filtered to the future and sorted chronologically. Used by both the calendar
+ * filtered to today onward (Arizona) and sorted chronologically. Used by both the calendar
  * and the list so they always agree.
  */
 export function useMergedSessions(): CalSession[] {
@@ -69,8 +71,8 @@ export function useMergedSessions(): CalSession[] {
   // with fresh availability; both cover ~6 months ahead.
   const [fhSessions, setFhSessions] = useState<UpcomingSession[]>(() => {
     const now = Date.now();
-    return (buildTimeUpcoming.sessions as UpcomingSession[]).filter(
-      (s) => Date.parse(s.startAt) > now,
+    return (buildTimeUpcoming.sessions as UpcomingSession[]).filter((s) =>
+      isUpcoming(s.startAt, now),
     );
   });
 

@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { experiences } from "@/data/locations";
+import { experiences, fromPriceLabel } from "@/data/locations";
 import { cityClasses } from "@/data/city-classes";
-import { useMergedSessions, TZ } from "@/lib/sessions";
+import { useMergedSessions, isUpcoming, TZ } from "@/lib/sessions";
 import buildTimeUpcoming from "@/data/upcoming.generated.json";
 import Seo from "@/components/Seo";
 import JsonLd from "@/components/JsonLd";
@@ -35,6 +35,8 @@ interface VenueCard {
   image: string;
   /** Soonest upcoming session (ISO), if known. */
   next?: string;
+  /** Per-person price in USD, if known (0 = free). */
+  price?: number;
 }
 
 export default function LocationsIndex() {
@@ -53,7 +55,7 @@ export default function LocationsIndex() {
     const bySlug = new Map<string, string>();
     const now = Date.now();
     for (const s of (buildTimeUpcoming.sessions ?? []) as { itemId: number; startAt: string }[]) {
-      if (Date.parse(s.startAt) <= now) continue;
+      if (!isUpcoming(s.startAt, now)) continue;
       const cur = byItem.get(s.itemId);
       if (!cur || s.startAt < cur) byItem.set(s.itemId, s.startAt);
     }
@@ -80,6 +82,7 @@ export default function LocationsIndex() {
       city: e.city,
       image: e.image,
       next: nextByItem.get(e.itemId),
+      price: e.price,
     }));
 
     // City-run sound baths (Avondale, Queen Creek, Sedona). Featured events that
@@ -96,6 +99,7 @@ export default function LocationsIndex() {
         city: c.city,
         image: c.image || CITY_FALLBACK_IMAGE,
         next: nextBySlug.get(c.slug),
+        price: c.isFree ? 0 : c.price,
       }));
 
     // Only surface venues that are actually bookable — a card with no date is a
@@ -126,7 +130,7 @@ export default function LocationsIndex() {
   return (
     <main className="container py-16">
       <Seo
-        title="Floating Sound Bath Locations in Phoenix, Scottsdale & Mesa"
+        title="Floating Sound Baths in Phoenix, Scottsdale, Mesa & Tempe | Desert Paddleboards"
         description="Every floating sound bath location in Arizona: resort, rooftop and city pools in Phoenix, Scottsdale, Mesa, Tempe, Chandler, Gilbert and Sedona."
       />
       <JsonLd
@@ -172,6 +176,11 @@ export default function LocationsIndex() {
                 {v.next ? (
                   <p className="pt-1 text-sm font-medium text-brand">
                     Next: {fmtNext(v.next)}
+                  </p>
+                ) : null}
+                {typeof v.price === "number" ? (
+                  <p className="text-sm font-semibold text-foreground">
+                    {fromPriceLabel(v.price)}
                   </p>
                 ) : null}
               </div>

@@ -107,7 +107,7 @@ making a purchase, you agree to these Terms. Please read them carefully — they
 include important information about risk, safety and liability.
 
 ## The services we offer
-Desert Paddleboards provides floating soundbaths, floating yoga and water-fitness classes, paddleboard rentals, guided adventures and retreats, life coaching, private and community events, and related products, across Arizona.
+Desert Paddleboards provides floating sound baths, floating yoga and water-fitness classes, paddleboard rentals, guided adventures and retreats, life coaching, private and community events, and related products, across Arizona.
 
 ## Bookings, payments and pricing
 - Most experiences are booked and paid for online through **FareHarbor**, and shop purchases are processed through **Stripe**. Your use of those services is also subject to their own terms, presented at checkout.
@@ -145,7 +145,7 @@ We frequently photograph and record our experiences for our photo albums, market
 - Digital products (such as guides and music) are licensed for your personal, non-commercial use and may not be copied, redistributed or resold. As they are delivered instantly, digital purchases are generally non-refundable.
 
 ## Wellness disclaimer
-Our soundbaths, classes and related experiences are intended for relaxation and general wellbeing. **They are not medical care and are not a substitute for professional medical, psychological or therapeutic advice or treatment.** If you have a health concern, please consult a qualified professional.
+Our sound baths, classes and related experiences are intended for relaxation and general wellbeing. **They are not medical care and are not a substitute for professional medical, psychological or therapeutic advice or treatment.** If you have a health concern, please consult a qualified professional.
 
 ## Intellectual property
 All content on this website — including text, photographs, audio, logos, the "Life is Better on the Water" branding and the site design — is owned by or licensed to Desert Paddleboards and may not be copied, reproduced or used without our written permission.

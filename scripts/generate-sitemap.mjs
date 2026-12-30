@@ -2,7 +2,13 @@
  * Post-build step: scan the built dist/ folder for pre-rendered .html pages
  * and write dist/sitemap.xml + dist/robots.txt. Driving it off the actual
  * built files means the sitemap always matches what shipped — no hardcoded
- * route list to drift out of sync.
+ * route list to drift out of sync: every /locations page and city page
+ * (/phoenix-sound-bath etc.) that builds is listed.
+ *
+ * It also fails the build if a built page is the source of a redirect in
+ * public/_redirects (e.g. an old "soundbath" URL, or a retired venue that was
+ * restored): Cloudflare would redirect visitors away from that page, so it
+ * must not be in the sitemap, and the redirect line needs removing.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -47,6 +53,14 @@ function toRoute(htmlPath) {
 const isNoindex = (htmlPath) =>
   /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(readFileSync(htmlPath, "utf8"));
 
+// Exact-path sources in public/_redirects (wildcard rules are skipped).
+const redirectSources = new Set(
+  readFileSync(join(__dirname, "../public/_redirects"), "utf8")
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/)[0])
+    .filter((from) => from && from.startsWith("/") && !from.includes("*") && !from.includes(":")),
+);
+
 const routes = [
   ...new Set(
     walk(DIST)
@@ -55,6 +69,14 @@ const routes = [
       .filter((r) => !EXCLUDE.some((re) => re.test(r.replace(/^\//, "")))),
   ),
 ].sort();
+
+const shadowed = routes.filter((r) => redirectSources.has(r));
+if (shadowed.length > 0) {
+  console.error(
+    `[sitemap] These pages build but public/_redirects sends visitors away from them:\n  ${shadowed.join("\n  ")}\nRemove their redirect lines (or stop building the pages).`,
+  );
+  process.exit(1);
+}
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = routes

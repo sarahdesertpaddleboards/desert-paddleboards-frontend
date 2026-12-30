@@ -7,7 +7,16 @@ type NavItem = NavLink | { name: string; children: NavLink[] };
 
 const navigation: NavItem[] = [
   { name: "Home", href: "/" },
-  { name: "Floating Sessions", href: "/locations" },
+  {
+    name: "Floating Sessions",
+    children: [
+      { name: "All locations", href: "/locations" },
+      { name: "Phoenix", href: "/phoenix-sound-bath" },
+      { name: "Scottsdale", href: "/scottsdale-sound-bath" },
+      { name: "Mesa", href: "/mesa-sound-bath" },
+      { name: "Calendar", href: "/calendar" },
+    ],
+  },
   { name: "Community Events", href: "/community-events" },
   {
     name: "Other Services",

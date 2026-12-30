@@ -74,7 +74,7 @@ export default function SmsTerms() {
           <li>A note when their pay has been sent.</li>
           <li>One-time login links they request.</li>
         </ul>
-        <p>Example: <em>"Desert Paddleboards: You're confirmed for Floating Soundbath at Kierland, Sat, Nov 8, 6:30pm as crew. Pay $85. Details: https://desertpaddleboards.com/staff"</em></p>
+        <p>Example: <em>"Desert Paddleboards: You're confirmed for Floating Sound Bath at Kierland, Sat, Nov 8, 6:30pm as crew. Pay $85. Details: https://desertpaddleboards.com/staff"</em></p>
         <p>Message frequency varies with how many shifts someone works, typically a few texts a month. Message and data rates may apply.</p>
 
         <h2>How to stop</h2>

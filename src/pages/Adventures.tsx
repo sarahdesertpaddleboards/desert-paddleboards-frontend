@@ -8,6 +8,7 @@ import { breadcrumbLd, graph } from "@/lib/jsonld";
 import { SITE_URL, business } from "@/data/site";
 import { products, formatPrice } from "@/data/shop";
 import { trackEvent } from "@/lib/analytics";
+import { isUpcoming } from "@/lib/phoenix-date";
 
 /**
  * /adventures — upcoming intentional trips + our private Colorado River tour.
@@ -16,8 +17,11 @@ import { trackEvent } from "@/lib/analytics";
 export default function Adventures() {
   // Upcoming trips — first entry is featured at the top. Add `image` (a path
   // under /images/…) once we have a photo; otherwise a branded placeholder shows.
-  const upcoming: {
+  // Give a trip `endsIso` (its last day) and it drops off the page once that
+  // day has passed (Arizona time, as of the last build).
+  const allTrips: {
     when: string;
+    endsIso?: string;
     title: string;
     blurb: string;
     image?: string;
@@ -50,6 +54,7 @@ export default function Adventures() {
     },
     {
       when: "Nov 10–19, 2026",
+      endsIso: "2026-11-19T12:00:00-07:00",
       title: "Thailand — Limited Groups",
       blurb:
         "An intentional small-group journey through Bangkok, Chiang Mai and Krabi — nine days of temples, jungle, elephants and island seas. These trips require a short conversation before booking, so we can make sure it's the right fit.",
@@ -96,6 +101,7 @@ export default function Adventures() {
     },
   ];
 
+  const upcoming = allTrips.filter((t) => !t.endsIso || isUpcoming(t.endsIso));
   const [featuredTrip, ...moreTrips] = upcoming;
 
   // Downloadable river guides (digital products checked out via Stripe).
@@ -131,7 +137,7 @@ export default function Adventures() {
     <div className="min-h-screen">
       <Seo
         title="Greenland Expedition & Group Trips | Desert Paddleboards"
-        description="Join our 14-day Greenland & Arctic Iceland small-group expedition — icebergs, fjords and hot springs, limited to 12. Plus Thailand and Whitefish ski trips."
+        description="Join our 14-day Greenland & Arctic Iceland small-group expedition — icebergs, fjords and hot springs, limited to 12. Plus a Whitefish ski trip and a winter wellness escape in the Alps."
         image="/images/adventures/black-canyon-hot-springs.jpg"
       />
       <JsonLd data={structuredData} />
@@ -473,12 +479,12 @@ export default function Adventures() {
           <Mountain className="h-10 w-10 mx-auto mb-4 opacity-90" />
           <h2 className="text-2xl md:text-3xl font-bold mb-4">Prefer something calmer?</h2>
           <p className="text-lg opacity-90 mb-8">
-            Find a floating soundbath near you, grab a paddleboard, or pick up one of our river guides for
+            Find a floating sound bath near you, grab a paddleboard, or pick up one of our river guides for
             your own trip.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" variant="secondary" asChild>
-              <Link to="/locations">Floating soundbaths</Link>
+              <Link to="/locations">Floating sound baths</Link>
             </Button>
             <Button
               size="lg"
