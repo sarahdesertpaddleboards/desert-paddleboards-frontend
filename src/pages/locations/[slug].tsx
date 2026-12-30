@@ -3,8 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { QRCodeSVG } from "qrcode.react";
 import { MapPin, Navigation } from "lucide-react";
-import { getExperienceBySlug, getNativeExperienceBySlug, fareHarborBookUrl } from "@/data/locations";
-import { getCityClassBySlug } from "@/data/city-classes";
+import { experiences, getExperienceBySlug, getNativeExperienceBySlug, fareHarborBookUrl, fromPriceLabel } from "@/data/locations";
+import { cityClasses, getCityClassBySlug, nextCitySessionIso } from "@/data/city-classes";
 import {
   directionsUrl,
   hasRoutableLocation,
@@ -20,11 +20,12 @@ import {
 } from "@/data/location-seo";
 import FareHarborButton from "@/components/FareHarborButton";
 import VolunteerSignup from "@/components/VolunteerSignup";
+import VisitInfo from "@/components/VisitInfo";
 import Seo from "@/components/Seo";
 import NotFound from "@/pages/NotFound";
 import JsonLd from "@/components/JsonLd";
-import { breadcrumbLd, fareHarborEventsLd, graph } from "@/lib/jsonld";
-import { fmtDateHeader, fmtTime, useUpcomingSessions } from "@/lib/sessions";
+import { breadcrumbLd, datedClassEventsLd, fareHarborEventsLd, graph } from "@/lib/jsonld";
+import { fmtDateHeader, fmtTime, isUpcoming, useUpcomingSessions } from "@/lib/sessions";
 import { trackEvent } from "@/lib/analytics";
 import { appendUtms, markdownUrlTransform } from "@/lib/utm";
 import { SITE_URL } from "@/data/site";
@@ -34,6 +35,7 @@ import {
   type BookingSession,
 } from "@/lib/bookingApi";
 import { useNativeMode } from "@/lib/nativeMode";
+import { cityPageFor } from "@/data/city-pages";
 
 /** $35.00 from cents, for the native-checkout (test) panel. */
 function usd(cents: number): string {
@@ -42,9 +44,14 @@ function usd(cents: number): string {
 
 const CITY_FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
 
-function absoluteImage(src: string): string {
-  return src.startsWith("http") ? src : `${SITE_URL}${src}`;
-}
+/**
+ * A sound bath page whose own copy (intro + long description or blurb) is
+ * under this many words also gets the shared What to expect / What to bring /
+ * Arrival sections, so no location page is thin.
+ */
+const THIN_PAGE_WORDS = 300;
+
+const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 export default function LocationDetail() {
   const params = useParams();
@@ -102,6 +109,7 @@ export default function LocationDetail() {
         isCity: false,
         address: exp.address || undefined,
         isFree: false,
+        price: exp.price,
         bookingUrl: undefined as string | undefined,
         bookingLabel: undefined as string | undefined,
         note: undefined as string | undefined,
@@ -136,12 +144,11 @@ export default function LocationDetail() {
         isCity: true,
         address: city!.address,
         isFree: Boolean(city!.isFree),
+        price: city!.isFree ? 0 : city!.price,
         bookingUrl: city!.bookingUrl,
         bookingLabel: city!.bookingLabel,
         note: city!.note,
-        sessions: city!.sessions
-          .filter((s) => Date.parse(s.startAt) > Date.now())
-          .slice(0, 8),
+        sessions: city!.sessions.filter((s) => isUpcoming(s.startAt)),
       };
 
   // Booking flips to FareHarbor whenever an item id exists — a real FareHarbor
@@ -171,7 +178,7 @@ export default function LocationDetail() {
   // instead of only after opening the booking lightframe.
   const fhDates = exp
     ? upcomingSessions
-        .filter((s) => s.itemId === exp.itemId && Date.parse(s.startAt) > Date.now())
+        .filter((s) => s.itemId === exp.itemId && isUpcoming(s.startAt))
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
         .slice(0, 8)
     : [];
@@ -214,56 +221,33 @@ export default function LocationDetail() {
   const showDirections = dest ? hasRoutableLocation(dest) : false;
 
   const longDescription = locationContent[view.slug];
+  const isSoundBath = exp ? exp.kind === "soundbath" : /sound bath/i.test(view.title);
 
   // Title / H1 / meta description / intro — curated per page in
   // src/data/location-seo.ts, with a unique templated fallback for new venues.
   const seo = locationSeoFor(view);
-  const nearby = nearbySoundBaths(view.slug);
+  // Slugs with upcoming dates (FareHarbor feed + city classes) — the nearby
+  // links only point at venues someone can actually book.
+  const scheduledItems = new Set(upcomingSessions.map((s) => s.itemId));
+  const scheduledSlugs = new Set([
+    ...experiences.filter((e) => scheduledItems.has(e.itemId)).map((e) => e.slug),
+    ...cityClasses.filter((c) => nextCitySessionIso(c)).map((c) => c.slug),
+  ]);
+  const nearby = nearbySoundBaths(view.slug, scheduledSlugs);
+  const isThin =
+    isSoundBath && wordCount(`${seo.intro ?? ""} ${longDescription ?? view.blurb}`) < THIN_PAGE_WORDS;
+  const cityPage = cityPageFor(view.city);
 
-  // Structured data (Event markup) — from the build-time FareHarbor feed for
-  // venues, or the static city-class dates for city classes.
-  const fhEvents = exp ? fareHarborEventsLd({ itemId: exp.itemId, limit: 6 }) : [];
-  const cityEventOfferUrl = view.isCity
-    ? (view.bookingUrl ?? (fhItemId ? fareHarborBookUrl(fhItemId) : SITE_URL))
-    : SITE_URL;
-  const cityEvents =
-    view.isCity && view.sessions.length > 0
-      ? view.sessions.map((s) => ({
-          "@context": "https://schema.org",
-          "@type": "Event",
-          name: `${view.title} at ${view.venue} — ${view.city}`,
-          description: view.blurb,
-          startDate: s.startAt,
-          eventStatus: "https://schema.org/EventScheduled",
-          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-          ...(s.endAt ? { endDate: s.endAt } : {}),
-          location: {
-            "@type": "Place",
-            name: view.venue,
-            address: {
-              "@type": "PostalAddress",
-              // Full street line when we have one — Google needs it to place the
-              // event in local "things to do" results.
-              ...(view.address ? { streetAddress: view.address } : {}),
-              addressLocality: view.city,
-              addressRegion: view.state,
-              addressCountry: "US",
-            },
-          },
-          image: [absoluteImage(view.image)],
-          organizer: { "@id": `${SITE_URL}/#organization` },
-          offers: {
-            "@type": "Offer",
-            url: s.bookingUrl ?? cityEventOfferUrl,
-            availability: "https://schema.org/InStock",
-            // A free event must state price 0 explicitly to qualify for
-            // Google's free-event rich results.
-            ...(view.isFree
-              ? { price: "0", priceCurrency: "USD", validFrom: new Date().toISOString().slice(0, 10) }
-              : {}),
-          },
-        }))
-      : [];
+  // Structured data: one Event per upcoming date — from the build-time
+  // FareHarbor feed for venues, or the static dates for city classes.
+  const fhEvents = exp ? fareHarborEventsLd({ itemId: exp.itemId }) : [];
+  const cityEvents = view.isCity
+    ? datedClassEventsLd({
+        ...view,
+        description: view.blurb,
+        offerUrl: view.bookingUrl ?? (fhItemId ? fareHarborBookUrl(fhItemId) : `${SITE_URL}/locations/${view.slug}`),
+      })
+    : [];
 
   // Native experiences: Event markup from the build-time snapshot of their
   // upcoming dates, so the indexed page ships real dates in its static HTML.
@@ -349,6 +333,11 @@ export default function LocationDetail() {
               {view.venue ? `${view.venue} · ` : ""}
               {view.city}
             </p>
+            {typeof view.price === "number" ? (
+              <p className="mt-1 text-lg font-semibold text-white">
+                {fromPriceLabel(view.price)}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>
@@ -428,6 +417,8 @@ export default function LocationDetail() {
             </div>
           ) : null}
 
+          {isThin ? <VisitInfo venue={view.venue} /> : null}
+
           {/* Upcoming dates for FareHarbor venues — live feed (seeded from the
               build-time snapshot, so they're in the prerendered HTML too). */}
           {!nativeActive && fhDates.length > 0 ? (
@@ -480,7 +471,7 @@ export default function LocationDetail() {
             <div className="space-y-3">
               <h2 className="text-xl font-bold">Upcoming dates</h2>
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
-                {view.sessions.map((s, i) => (
+                {view.sessions.slice(0, 8).map((s, i) => (
                   <li
                     key={i}
                     className="flex items-center justify-between gap-3 bg-card px-4 py-3"
@@ -545,6 +536,16 @@ export default function LocationDetail() {
           <nav aria-label="Nearby floating sound baths" className="space-y-3 border-t border-border pt-6">
             <h2 className="text-xl font-bold">More floating sound baths near {view.city}</h2>
             <ul className="space-y-2">
+              {cityPage ? (
+                <li>
+                  <Link
+                    to={`/${cityPage.path}`}
+                    className="font-medium text-brand hover:text-brand-dark hover:underline"
+                  >
+                    Every floating sound bath in {cityPage.city}
+                  </Link>
+                </li>
+              ) : null}
               {nearby.map((n) => (
                 <li key={n.slug}>
                   <Link
@@ -608,6 +609,9 @@ export default function LocationDetail() {
             ) : fhItemId ? (
               <>
                 <h2 className="text-xl font-bold">Book this experience</h2>
+                {typeof view.price === "number" ? (
+                  <p className="text-lg font-semibold">{fromPriceLabel(view.price)}</p>
+                ) : null}
                 <p className="text-sm text-muted-foreground">
                   Live dates, availability and pricing are shown when you book.
                 </p>
@@ -621,6 +625,9 @@ export default function LocationDetail() {
             ) : (
               <>
                 <h2 className="text-xl font-bold">Register for this class</h2>
+                {typeof view.price === "number" ? (
+                  <p className="text-lg font-semibold">{fromPriceLabel(view.price)}</p>
+                ) : null}
                 <p className="text-sm text-muted-foreground">
                   This class is run with the city and booked through their
                   registration system. Tap below to reserve your spot.

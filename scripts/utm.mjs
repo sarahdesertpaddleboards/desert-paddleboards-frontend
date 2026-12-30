@@ -17,7 +17,7 @@
  * Examples:
  *   node scripts/utm.mjs /private-events --source instagram --medium social \
  *        --campaign corporate_q3
- *   node scripts/utm.mjs /locations/floating-soundbath-kino-aquatics-mesa \
+ *   node scripts/utm.mjs /locations/floating-sound-bath-kino-aquatics-mesa \
  *        --source instagram --medium social --campaign kino_aug --content reel
  *   node scripts/utm.mjs --list           # common presets
  */

@@ -5,6 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import FeaturedEvent from "@/components/FeaturedEvent";
 import SocialFollow from "@/components/SocialFollow";
 import { breadcrumbLd, graph } from "@/lib/jsonld";
+import { isUpcoming } from "@/lib/phoenix-date";
 
 /**
  * /community-events — public, show-up-and-join events for anyone who found us
@@ -15,6 +16,9 @@ import { breadcrumbLd, graph } from "@/lib/jsonld";
  */
 
 const heroImage = "/images/blog/witches-regatta-on-water.jpg";
+
+// The "Next up" date falls back to the evergreen line once the day has passed.
+const SANTA_PADDLE_START = "2026-12-12T10:00:00-07:00";
 
 const traditions = [
   {
@@ -27,7 +31,9 @@ const traditions = [
   },
   {
     icon: Gift,
-    when: "Next up · Sat Dec 12, 10am · Tempe Town Lake",
+    when: isUpcoming(SANTA_PADDLE_START)
+      ? "Next up · Sat Dec 12, 10am · Tempe Town Lake"
+      : "Every December · Tempe Town Lake",
     title: "Santa Paddle",
     body: "Santas, elves, reindeer and dogs in antlers on paddleboards and kayaks. Free, not a race. Pure holiday chaos on the lake.",
     href: "/santa-paddle",

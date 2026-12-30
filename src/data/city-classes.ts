@@ -7,11 +7,12 @@
  * The DATA lives in `city-classes.json` so dates can be added/edited through
  * the CMS (Pages CMS — see `.pages.yml`). Each session is a simple
  * { date: "2026-07-10", time: "20:00" } — this file converts that to an
- * Arizona-local ISO timestamp. Past sessions drop off the calendar
- * automatically.
+ * Arizona-local ISO timestamp. Dates before today (Arizona) drop off the site
+ * automatically; see src/lib/phoenix-date.ts.
  */
 import data from "./city-classes.json";
 import generatedCoords from "./city-venue-coords.generated.json";
+import { isUpcoming } from "../lib/phoenix-date";
 
 const AZ_OFFSET = "-07:00"; // Arizona does not observe daylight saving.
 
@@ -42,6 +43,11 @@ export interface CityClass {
    * near me" and similar).
    */
   isFree?: boolean;
+  /**
+   * Per-person price in USD, shown as "From $X per person" and used in the
+   * Event schema. Leave unset when the city sets the price and we don't know it.
+   */
+  price?: number;
   /** Venue photo (path under /public or absolute URL). */
   image?: string;
   sessions: CityClassSession[];
@@ -132,11 +138,11 @@ export function getCityClassBySlug(slug: string): CityClass | undefined {
  *  reachable the moment it's saved, even before its dates are entered. */
 export const cityClassDetailSlugs = cityClasses.map((c) => c.slug);
 
-/** Soonest still-upcoming session for a city class (ISO), if any. */
+/** Soonest session dated today or later (Arizona) for a city class (ISO), if any. */
 export function nextCitySessionIso(c: CityClass): string | undefined {
   const now = Date.now();
   return c.sessions
     .map((s) => s.startAt)
-    .filter((iso) => Date.parse(iso) > now)
+    .filter((iso) => isUpcoming(iso, now))
     .sort()[0];
 }

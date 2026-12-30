@@ -56,6 +56,8 @@ import StaffEarnings from "./staff/pages/Earnings";
 import { experiences, nativeExperiences } from "./data/locations";
 import { cityClassDetailSlugs } from "./data/city-classes";
 import { blogPosts } from "./data/blog-posts";
+import { CITY_PAGES } from "./data/city-pages";
+import CitySoundBath from "./pages/CitySoundBath";
 
 export const routes: RouteRecord[] = [
   {
@@ -104,6 +106,7 @@ export const routes: RouteRecord[] = [
       { path: "contact", element: <Contact /> },
       { path: "faq", element: <FAQ /> },
       { path: "santa-paddle", element: <SantaPaddle /> },
+      ...CITY_PAGES.map((p) => ({ path: p.path, element: <CitySoundBath path={p.path} /> })),
       { path: "witches-regatta", element: <WitchesRegatta /> },
 
       { path: "custom-boards", element: <CustomBoards /> },

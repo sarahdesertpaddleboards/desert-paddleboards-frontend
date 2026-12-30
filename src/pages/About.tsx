@@ -45,7 +45,7 @@ const timeline = [
   {
     year: "2022",
     title: "The 20-minute sellout",
-    body: "Presenting paddleboard yoga at a fitness conference, Sarah asked to try something new: a floating soundbath. It sold out in 20 minutes, faster than every boot camp on the schedule.",
+    body: "Presenting paddleboard yoga at a fitness conference, Sarah asked to try something new: a floating sound bath. It sold out in 20 minutes, faster than every boot camp on the schedule.",
   },
   {
     year: "2023",
@@ -209,7 +209,7 @@ export default function About() {
         <div className="max-w-3xl mx-auto space-y-6">
           <h2 className="text-3xl md:text-4xl font-bold">Why it can't be copied</h2>
           <p className="text-lg text-muted-foreground">
-            Lots of people have tried to copy the floating soundbath. Here's what
+            Lots of people have tried to copy the floating sound bath. Here's what
             they can't copy.
           </p>
           <ul className="space-y-3">
