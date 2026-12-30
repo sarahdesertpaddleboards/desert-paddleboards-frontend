@@ -53,6 +53,11 @@ const THIN_PAGE_WORDS = 300;
 
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
+/** Absolute URL for JSON-LD images — schema.org wants a full URL, not a path. */
+function absoluteImage(src: string): string {
+  return src.startsWith("http") ? src : `${SITE_URL}${src}`;
+}
+
 export default function LocationDetail() {
   const params = useParams();
   const slug = params.slug ?? "";

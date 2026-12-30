@@ -32,6 +32,13 @@ pages_build_output_dir = "dist"
 [vars]
 STAFF_EMAIL_FROM = "Desert Paddleboards <sarah@desertpaddleboards.com>"
 STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
+# Booking engine (Square) — PRODUCTION (the main deploy). SQUARE_ENV is public
+# and fixed, so it lives here. The production SQUARE_LOCATION_ID (public) and
+# SQUARE_ACCESS_TOKEN (secret) go in the Cloudflare PRODUCTION dashboard env
+# (Variables and Secrets → Production) — do NOT also set SQUARE_ENV there, a
+# duplicate binding fails the deploy. Branch/preview deploys stay on SANDBOX via
+# [env.preview] below, so testing never hits the real Square account.
+SQUARE_ENV = "production"
 
 [[d1_databases]]
 binding = "STAFF_DB"

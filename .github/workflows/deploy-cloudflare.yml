@@ -75,16 +75,20 @@ jobs:
           # on her Meta account. Set in the production build only, so it never
           # fires during local dev. Update the number here if the Pixel changes.
           VITE_META_PIXEL_ID: "616926074762012"
-          # Native booking-engine PILOT (Square). These are PUBLIC build vars
-          # (the Square application id + location id ship in client JS anyway),
-          # kept as repo *variables* (Settings → Secrets and variables → Actions
-          # → Variables), not secrets, so sandbox/production stay separable.
-          # The server-side SQUARE_ACCESS_TOKEN is a Cloudflare Pages secret
-          # (preview env), set in the dashboard — never here. If these are unset
-          # the checkout widget just shows "payments aren't configured".
-          VITE_SQUARE_ENV: ${{ vars.VITE_SQUARE_ENV }}
-          VITE_SQUARE_APP_ID: ${{ vars.VITE_SQUARE_APP_ID }}
-          VITE_SQUARE_LOCATION_ID: ${{ vars.VITE_SQUARE_LOCATION_ID }}
+          # Native booking-engine (Square). PUBLIC build vars (the Square app id
+          # + location id ship in client JS anyway), kept as repo *variables*
+          # (Settings → Secrets and variables → Actions → Variables), not secrets.
+          # Split by branch so PRODUCTION (main) and the SANDBOX preview never
+          # cross: a main build uses the *_PROD variables + the production SDK;
+          # every other branch (incl. the feature/booking-engine preview) stays
+          # on sandbox, so testing can never take real payments. Set the two
+          # _PROD variables before the booking engine merges to main; until then
+          # a main build just shows "payments aren't configured". The server-side
+          # SQUARE_ACCESS_TOKEN is a Cloudflare Pages secret (per environment),
+          # set in the dashboard — never here.
+          VITE_SQUARE_ENV: ${{ github.ref_name == 'main' && 'production' || 'sandbox' }}
+          VITE_SQUARE_APP_ID: ${{ github.ref_name == 'main' && vars.VITE_SQUARE_APP_ID_PROD || vars.VITE_SQUARE_APP_ID }}
+          VITE_SQUARE_LOCATION_ID: ${{ github.ref_name == 'main' && vars.VITE_SQUARE_LOCATION_ID_PROD || vars.VITE_SQUARE_LOCATION_ID }}
 
       # Recreate the Pages project if it doesn't exist yet (idempotent — fails
       # harmlessly if it's already there). Restores the desert-paddleboards.pages.dev
