@@ -28,7 +28,7 @@ const faqData: { category: string; items: FAQItem[] }[] = [
       },
       {
         question: "Do I need to bring my own paddleboard?",
-        answer: "No! All equipment is provided, including stable paddleboards specifically chosen for their comfort and stability during soundbaths. We use extra-wide boards that are perfect for lying down and relaxing."
+        answer: "No! All equipment is provided, including stable paddleboards specifically chosen for their comfort and stability during sound baths. We use extra-wide boards that are perfect for lying down and relaxing."
       }
     ]
   },

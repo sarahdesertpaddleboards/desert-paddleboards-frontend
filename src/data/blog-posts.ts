@@ -135,17 +135,17 @@ As temperatures rise, your body works harder to stay balanced. Dehydration can i
 
 ### Slow Down.
 
-Balance your high-energy outings (or surviving rush-hour traffic) with restorative practices. Think time in nature. Yoga. Meditation. And our favorite, a floating soundbath. A float session on the water isn't just about listening to music - it's an opportunity to rest and recover, supporting cortisol regulation.
+Balance your high-energy outings (or surviving rush-hour traffic) with restorative practices. Think time in nature. Yoga. Meditation. And our favorite, a floating sound bath. A float session on the water isn't just about listening to music - it's an opportunity to rest and recover, supporting cortisol regulation.
 
 ### Move Mindfully.
 
 Not every workout needs to push you to exhaustion. Gentle movement like paddleboarding, swimming, stretching, floating, or walking outdoors can help regulate your nervous system while still supporting your health. Our personal favorite? Rollerblading!
 
-Most people move directly from work stress to phone scrolling to television screens without any true rest. Simple habits like limiting screen time, listening to calming music, practicing deep breathing, and meditating can help you balance it all out. Floating soundbaths have become especially popular in Arizona because they check all those boxes.
+Most people move directly from work stress to phone scrolling to television screens without any true rest. Simple habits like limiting screen time, listening to calming music, practicing deep breathing, and meditating can help you balance it all out. Floating sound baths have become especially popular in Arizona because they check all those boxes.
 
 ### Float and Relax.
 
-At the end of the day, lowering cortisol isn't about doing more — it's about creating moments where your body and mind can feel safe enough to relax. Whether that looks like time in nature, exercise, meditation, or a floating soundbath in Scottsdale or Phoenix, small moments of rest can make a big impact on your overall wellness. Arizona may move fast, but your body still needs time to recover, reset, and recharge. Take care of yourself!`,
+At the end of the day, lowering cortisol isn't about doing more — it's about creating moments where your body and mind can feel safe enough to relax. Whether that looks like time in nature, exercise, meditation, or a floating sound bath in Scottsdale or Phoenix, small moments of rest can make a big impact on your overall wellness. Arizona may move fast, but your body still needs time to recover, reset, and recharge. Take care of yourself!`,
   },
   {
     slug: "blue-zone-wellness",
@@ -183,9 +183,9 @@ But, HOW? It's **The "Power Nine"!** Here are the 9 habits they all have in comm
 8. **Loved Ones First** — They don't ignore their family members. And probably, they answer the phone when Mom calls.
 9. **Right Tribe** — Blue Zone residents surround themselves with good people. Preferably ones who paddle.
 
-***What does this have to do with Floating Soundbaths?***
+***What does this have to do with Floating Sound Baths?***
 
-Honestly? More than you'd think. Despite Sarah with her endless business ideas, floating soundbaths actually hit several of these "Blue Zone" habits that can help you live longer and be healthier.
+Honestly? More than you'd think. Despite Sarah with her endless business ideas, floating sound baths actually hit several of these "Blue Zone" habits that can help you live longer and be healthier.
 
 For real.
 
@@ -218,7 +218,7 @@ Resorts in Scottsdale are always looking for innovative and unique experiences t
 
 **Try One in Scottsdale First**
 
-Want to float before you pitch it to the team? Join a public class at [Grand Hyatt Scottsdale](/locations/floating-soundbath-grand-hyatt-scottsdale), [Westin Kierland Resort & Spa](/locations/floating-soundbath-at-westin-kierland-resort-spa-scottsdale) or [Hotel Adeline](/locations/floating-soundbath-hotel-adeline-scottsdale), or browse every date on the [floating sound bath calendar](/calendar). Planning something just for your team? See [private floating sound bath events](/private-events).
+Want to float before you pitch it to the team? Join a public class at [Grand Hyatt Scottsdale](/locations/floating-sound-bath-grand-hyatt-scottsdale), [Westin Kierland Resort & Spa](/locations/floating-sound-bath-at-westin-kierland-resort-spa-scottsdale) or [Hotel Adeline](/locations/floating-sound-bath-hotel-adeline-scottsdale), or browse every date on the [floating sound bath calendar](/calendar). Planning something just for your team? See [private floating sound bath events](/private-events).
 
 **Conclusion**
 
@@ -264,7 +264,7 @@ Whether you prefer the controlled environment of a pool or the open, natural set
 
 ### Where to Float in Mesa
 
-Ready to try one? Our public floating sound baths in Mesa run at [Kino Aquatic Center](/locations/floating-soundbath-kino-aquatics-mesa), the TikTok-famous [sunset floating sound bath at Skyline Pool](/locations/sunset-floating-soundbath-skyline-pool-mesa), the [Mulberry community pool](/locations/mulberry-community-floating-soundbath-mesa) and pop-up nights at [Revel Surf Park](/locations/floating-soundbath-revel-surf-park). Every upcoming date is on the [floating sound bath calendar](/calendar), and new dates are added all the time.
+Ready to try one? Our public floating sound baths in Mesa run at [Kino Aquatic Center](/locations/floating-sound-bath-kino-aquatics-mesa), the TikTok-famous [sunset floating sound bath at Skyline Pool](/locations/sunset-floating-sound-bath-skyline-pool-mesa) and pop-up nights at [Revel Surf Park](/locations/floating-sound-bath-revel-surf-park). Every upcoming date is on the [floating sound bath calendar](/calendar), and new dates are added all the time.
 
 Embrace the serene bliss of a floating sound bath and discover the profound benefits of sound therapy in the most tranquil of settings.`,
   },
@@ -474,7 +474,7 @@ Questions: sarah@desertpaddleboards.com or 602.456.0884.
 
 The Regatta is the loud one. Most of what we do is the opposite.
 
-Desert Paddleboards runs **Floating Soundbaths** across the Phoenix metro — you lie back on a paddleboard, dry and not paddling, while live musicians play crystal bowls, gongs, and Native American flute. Most people fall asleep. We trademarked it: the Floating Nap™.
+Desert Paddleboards runs **Floating Sound Baths** across the Phoenix metro — you lie back on a paddleboard, dry and not paddling, while live musicians play crystal bowls, gongs, and Native American flute. Most people fall asleep. We trademarked it: the Floating Nap™.
 
 We run them at JW Marriott Desert Ridge, Grand Hyatt Scottsdale, Westin Kierland, The Wigwam, and about thirty other places across Phoenix, Scottsdale, Tempe, and Sedona — plus paddleboard yoga, private events, and corporate wellness.
 

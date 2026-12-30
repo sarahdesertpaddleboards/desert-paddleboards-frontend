@@ -124,15 +124,15 @@ function SessionRow({ s, showDate }: { s: CalSession; showDate?: boolean }) {
  * Time-boxed promo for the slot under the calendar. While `until` is in the
  * future it replaces the evergreen private-events card, then auto-reverts —
  * no code change needed when it expires. Times are Phoenix (UTC-07:00).
- * Currently: boosting the Sat Aug 8 Kino Aquatic Center class.
+ * Currently: featuring the indoor Kiwanis class in Tempe (Fri Feb 5, 2027).
  */
 const SLOT_PROMO = {
-  itemId: 171055,
-  until: "2026-08-09T02:00:00-07:00", // through Saturday night
-  eyebrow: "This Saturday",
-  title: "Floating Sound Bath at Kino Aquatic Center",
-  body: "Saturday, Aug 8 at 7:30 PM in Mesa — float under the summer night sky while live sound carries you. Spots are open, and evening on the water is the coolest place in town.",
-  learnMoreHref: "/locations/floating-soundbath-kino-aquatics-mesa",
+  itemId: 578505,
+  until: "2027-02-05T21:00:00-07:00", // through the end of class
+  eyebrow: "Featured · Fri, Feb 5",
+  title: "Indoor Floating Sound Bath at Kiwanis",
+  body: "Friday, Feb 5 at 7:00 PM in Tempe. An indoor, climate-controlled pool at the Kiwanis Recreation Center, so it's calm and comfortable on the water whatever the weather.",
+  learnMoreHref: "/locations/indoor-floating-sound-bath-kiwanis-tempe",
 };
 
 /**

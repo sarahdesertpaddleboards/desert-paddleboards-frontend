@@ -13,6 +13,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { breadcrumbLd, graph } from "@/lib/jsonld";
+import { isUpcoming } from "@/lib/phoenix-date";
 import { trackEvent } from "@/lib/analytics";
 
 /**
@@ -28,6 +29,8 @@ import { trackEvent } from "@/lib/analytics";
  */
 
 const SANTA_ITEM_ID = 146502;
+// The "Next up" date line hides once the day has passed (Arizona time).
+const SANTA_PADDLE_START = "2026-12-12T10:00:00-07:00";
 const DIR = "/witches-regatta-2026";
 
 const ZIP = { href: `${DIR}/witches-regatta-2026-photos.zip`, label: "Download all 30 photos (19MB)" };
@@ -293,10 +296,12 @@ export default function WitchesRegatta() {
             className="h-80 w-full object-cover object-[center_35%] md:h-full"
           />
           <div className="p-8 md:p-12">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-              Next up · Sat Dec 12 · 10am · Free
-            </p>
+            {isUpcoming(SANTA_PADDLE_START) ? (
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
+                <Calendar className="h-4 w-4" aria-hidden="true" />
+                Next up · Sat Dec 12 · 10am · Free
+              </p>
+            ) : null}
             <h2 className="mt-3 text-3xl italic md:text-4xl">Swap the broomstick for a sleigh</h2>
             <p className="mt-3 text-white/85">
               Our next free community paddle is the Santa Paddle on Tempe Town

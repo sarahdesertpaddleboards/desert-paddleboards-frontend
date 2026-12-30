@@ -1,34 +1,66 @@
 import { Link } from "react-router-dom";
 import FareHarborButton from "@/components/FareHarborButton";
 import { cityClasses, nextCitySessionIso } from "@/data/city-classes";
-import { fmtDateHeader, fmtTime } from "@/lib/sessions";
+import { fmtDateHeader, fmtTime, useUpcomingSessions } from "@/lib/sessions";
+import { experiences } from "@/data/locations";
 import { venueImageAlt } from "@/data/location-seo";
 
 const FALLBACK_IMAGE = "/floating-boards-sunset.jpg";
 
+interface FeaturedItem {
+  key: string;
+  slug: string;
+  title: string;
+  venue: string;
+  city: string;
+  image?: string;
+  note?: string;
+  itemId?: number;
+  iso: string;
+}
+
 /**
- * Highlights upcoming FEATURED EVENTS (static entries that book through
- * FareHarbor, e.g. the Witches Regatta, Salt River outing). Surfaced
- * regardless of how far out the date is — so a big annual event isn't buried
- * at the bottom of a date-sorted list. Renders nothing if there's no upcoming
- * featured event.
+ * Highlights upcoming FEATURED EVENTS, surfaced regardless of how far out the
+ * date is so a big event isn't buried at the bottom of a date-sorted list:
+ * - static city-classes entries that book through FareHarbor (Witches
+ *   Regatta, Santa Paddle, Salt River outing…), and
+ * - FareHarbor venues flagged `featuredEvent: true` in src/data/locations.ts
+ *   (their next scheduled date; e.g. Kiwanis).
+ * Renders nothing if there's no upcoming featured event.
  */
 export default function FeaturedEvent({ className = "" }: { className?: string }) {
-  const upcoming = cityClasses
+  const sessions = useUpcomingSessions();
+
+  const fromCityClasses: FeaturedItem[] = cityClasses
     .filter((c) => typeof c.fareharborItemId === "number")
-    .map((c) => ({ c, iso: nextCitySessionIso(c) }))
-    .filter((x): x is { c: (typeof cityClasses)[number]; iso: string } =>
-      Boolean(x.iso),
-    )
-    .sort((a, b) => a.iso.localeCompare(b.iso));
+    .flatMap((c) => {
+      const iso = nextCitySessionIso(c);
+      return iso
+        ? [{ key: c.id, slug: c.slug, title: c.title, venue: c.venue, city: c.city, image: c.image, note: c.note, itemId: c.fareharborItemId, iso }]
+        : [];
+    });
+
+  const fromVenues: FeaturedItem[] = experiences
+    .filter((e) => e.featuredEvent)
+    .flatMap((e) => {
+      const iso = sessions
+        .filter((s) => s.itemId === e.itemId)
+        .map((s) => s.startAt)
+        .sort()[0];
+      return iso
+        ? [{ key: `fh-${e.itemId}`, slug: e.slug, title: e.title, venue: e.venue, city: e.city, image: e.image, note: e.blurb, itemId: e.itemId, iso }]
+        : [];
+    });
+
+  const upcoming = [...fromCityClasses, ...fromVenues].sort((a, b) => a.iso.localeCompare(b.iso));
 
   if (upcoming.length === 0) return null;
 
   return (
     <section className={`mx-auto max-w-5xl space-y-6 px-4 ${className}`}>
-      {upcoming.map(({ c, iso }) => (
+      {upcoming.map((c) => (
         <div
-          key={c.id}
+          key={c.key}
           className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm md:grid md:grid-cols-2"
         >
           <Link to={`/locations/${c.slug}`} className="block">
@@ -49,16 +81,16 @@ export default function FeaturedEvent({ className = "" }: { className?: string }
               </h2>
             </Link>
             <p className="text-sm font-medium text-foreground">
-              {fmtDateHeader(iso)} · {fmtTime(iso)}
+              {fmtDateHeader(c.iso)} · {fmtTime(c.iso)}
               {c.venue ? ` · ${c.venue}` : ""}
             </p>
             {c.note ? (
               <p className="line-clamp-3 text-sm text-muted-foreground">{c.note}</p>
             ) : null}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              {c.fareharborItemId ? (
+              {c.itemId ? (
                 <FareHarborButton
-                  itemId={c.fareharborItemId}
+                  itemId={c.itemId}
                   placement="featured_event"
                   className="inline-flex cursor-pointer items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                 >
