@@ -4,6 +4,7 @@
  * Works with any MCP app (Claude, ChatGPT). Guide: docs/assistant-connector.md.
  */
 import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
+import { messagesHeld } from "../staff/email.js";
 import { HttpError } from "../staff/http.js";
 import { logAction } from "./approvals.js";
 import { bookingTools } from "./tools/bookings.js";
@@ -41,11 +42,24 @@ const REGISTRY = TOOLS.map((def) => ({
 }));
 
 /** Run one tool. `ctx`: { env, db, origin, staff, clientName, waitUntil }. */
+/** The staff API counts a held message as handled. On the test copy, say it was not sent. */
+function reportHeld(value) {
+  if (Array.isArray(value)) return value.map(reportHeld);
+  if (!value || typeof value !== "object") return value;
+  const { emailed, texted, told, ...rest } = value;
+  const out = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, reportHeld(v)]));
+  const people = Array.isArray(told) ? told : [];
+  if (emailed || texted || told === true || people.length) out.messages = "NOT sent. Held back because this is the test copy.";
+  if (people.length) out.would_have_told = people;
+  return out;
+}
+
 export async function runTool(def, ctx, args) {
   const entries = [];
   const t = { ...ctx, log: (summary) => entries.push(summary) };
   try {
-    const result = await def.run(t, args);
+    const raw = await def.run(t, args);
+    const result = messagesHeld(ctx.env) ? reportHeld(raw) : raw;
     return { content: [{ type: "text", text: JSON.stringify(result) }] };
   } catch (err) {
     if (!(err instanceof HttpError)) console.error("assistant tool failed", def.name, err?.stack || String(err));

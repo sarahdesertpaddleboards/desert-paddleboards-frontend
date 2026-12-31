@@ -258,6 +258,22 @@ describe("test site", () => {
     expect(db.raw.prepare("SELECT error FROM email_log").get().error).toBe("held_test_site");
     expect((await use("briefing")).test_site).toMatch(/held back/);
   });
+  it("never claims a held message was sent", async () => {
+    env.STAFF_HOLD_MESSAGES = "1";
+    const answers = [
+      (await approve("confirm_staff", confirmMaya)).results[0],
+      (await approve("remove_staff", { people: [{ event_id: "evt_aaaaaa", person: "Maya" }] })).results[0],
+      await approve("cancel_event", { event_id: "evt_cccccc" }),
+      await approve("mark_paid", { person: "Maya" }),
+      await approve("save_staff", { email: "zoe@example.com", name: "Zoe" }),
+    ];
+    for (const a of answers) {
+      expect(a.messages, JSON.stringify(a)).toMatch(/^NOT sent/);
+      for (const k of ["emailed", "texted", "told"]) expect(a).not.toHaveProperty(k);
+    }
+    expect(answers[2].would_have_told).toEqual(["Jordan Reyes"]);
+    expect(emails).toHaveLength(0);
+  });
 });
 
 describe("website", () => {

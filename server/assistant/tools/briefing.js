@@ -138,7 +138,7 @@ export const briefingTools = [
       const cut = (list) => list.slice(0, LIST);
       const extra = (list) => (list.length > LIST ? `${list.length - LIST} more: use list_events` : null);
       return compact({
-        test_site: messagesHeld(t.env) ? "This is the test copy. Emails and texts are held back." : null,
+        test_site: messagesHeld(t.env) ? "This is the test copy: old practice data, not the real schedule. Emails and texts are held back. Say this first, and don't suggest contacting real people about anything here." : null,
         now: when(nowIso()),
         next_days: days,
         totals: {
