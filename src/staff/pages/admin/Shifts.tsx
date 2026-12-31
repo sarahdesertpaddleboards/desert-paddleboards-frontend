@@ -96,7 +96,7 @@ export default function AdminShifts() {
             <Link to="/staff/admin/templates">Staffing templates</Link>
           </Button>
           <Button asChild>
-            <Link to="/staff/admin/shifts/new">Post a shift</Link>
+            <Link to="/staff/admin/shifts/new">Post an event</Link>
           </Button>
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function AdminShifts() {
             <p className="p-6 text-sm text-muted-foreground">Loading…</p>
           ) : events.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">
-              {scope === "past" ? "No past shifts yet." : "Nothing coming up yet. Press \"Sync now\" to pull in the calendar."}
+              {scope === "past" ? "No past events yet." : "Nothing coming up yet. Press \"Sync now\" to pull in the calendar."}
             </p>
           ) : (
             <ul className="divide-y divide-border">

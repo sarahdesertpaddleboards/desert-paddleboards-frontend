@@ -36,7 +36,7 @@ export function toArizonaIso(raw) {
 /** Dollars (number or "45", "45.50", "$45") → integer cents. Throws on nonsense. */
 export function parsePayCents(raw, { required = false } = {}) {
   if (raw == null || raw === "") {
-    if (required) throw new HttpError(400, "pay_required", "Enter the pay for this shift.");
+    if (required) throw new HttpError(400, "pay_required", "Enter the pay for this event.");
     return null;
   }
   const n = typeof raw === "number" ? raw : Number(String(raw).replace(/[$,\s]/g, ""));
@@ -85,7 +85,7 @@ export function readEventInput(body, { partial = false } = {}) {
 
   if (!partial || has("title")) {
     const title = cleanText(body.title, 120);
-    if (!title) throw new HttpError(400, "title_required", "Give the shift a title.");
+    if (!title) throw new HttpError(400, "title_required", "Give the event a title.");
     out.title = title;
   }
   if (!partial || has("startAt")) {
@@ -255,7 +255,7 @@ const STATUS_ORDER = "CASE a.status WHEN 'confirmed' THEN 0 WHEN 'applied' THEN 
 /** Event + every application on it, with the person's contact/payout details. */
 export async function loadEventDetail(db, id) {
   const event = await getEventWithCounts(db, id);
-  if (!event) throw new HttpError(404, "not_found", "No such shift.");
+  if (!event) throw new HttpError(404, "not_found", "No such event.");
   const { results } = await db
     .prepare(
       `SELECT a.*, s.id AS s_id, s.email, s.name, s.phone, s.payout_method, s.payout_handle, s.role AS s_role, s.skills, s.sms_opt_in, s.status AS s_status

@@ -67,7 +67,7 @@ export async function onRequestPost(context) {
         .bind(fields.title, fields.start_at)
         .first();
   if (dupe) {
-    return json(409, { error: "already_posted", message: "That session is already posted as a shift.", id: dupe.id });
+    return json(409, { error: "already_posted", message: "That session is already posted as an event.", id: dupe.id });
   }
 
   const id = newId("evt");

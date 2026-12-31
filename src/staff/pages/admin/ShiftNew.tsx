@@ -24,7 +24,7 @@ const keyOf = (title: string, startAt: string) => {
 };
 
 /**
- * Post a shift by hand: private events, community pools, anything not on the
+ * Post an event by hand: private events, community pools, anything not on the
  * public calendar. (Calendar sessions in the next 90 days are posted
  * automatically; the list below covers ones further out, or ones a template
  * skips.) Roles start from the matching staffing template.
@@ -108,7 +108,7 @@ export default function AdminShiftNew() {
       const { event } = await staffApi.admin.createEvent(input);
       navigate(`/staff/admin/shift?id=${event.id}`);
     } catch (err) {
-      setError(errMessage(err, "Couldn't post the shift."));
+      setError(errMessage(err, "Couldn't post the event."));
       setBusy(false);
     }
   }
@@ -119,7 +119,7 @@ export default function AdminShiftNew() {
         <Link to="/staff/admin/shifts" className="text-sm text-brand hover:underline">
           ← Schedule
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-brand-dark sm:text-3xl">Post a shift</h1>
+        <h1 className="mt-2 text-2xl font-bold text-brand-dark sm:text-3xl">Post an event</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Sessions on the public calendar are posted automatically for the next 90 days. Use this for private events, community
           pools and anything else that isn't on the calendar.
@@ -129,7 +129,7 @@ export default function AdminShiftNew() {
       <div ref={formRef} className="scroll-mt-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Shift details</CardTitle>
+            <CardTitle className="text-lg">Event details</CardTitle>
             <CardDescription>
               {picked ? (
                 <>
@@ -147,7 +147,7 @@ export default function AdminShiftNew() {
             <ShiftForm
               key={formKey}
               initial={initial}
-              submitLabel="Post shift"
+              submitLabel="Post event"
               busy={busy}
               error={error}
               onSubmit={submit}
@@ -159,7 +159,7 @@ export default function AdminShiftNew() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Calendar sessions without a shift</CardTitle>
+          <CardTitle className="text-lg">Calendar sessions without an event</CardTitle>
           <CardDescription>
             Sessions further out than 90 days, ones you deleted, or ones a template skips. Tap one to fill in the form.
           </CardDescription>
@@ -172,7 +172,7 @@ export default function AdminShiftNew() {
               </Button>
             </div>
           ) : candidates.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">Every calendar session in the next {DAYS_AHEAD} days has a shift.</p>
+            <p className="px-6 pb-6 text-sm text-muted-foreground">Every calendar session in the next {DAYS_AHEAD} days has an event.</p>
           ) : (
             <ul className="divide-y divide-border border-t border-border">
               {candidates.slice(0, shown).map((s) => (

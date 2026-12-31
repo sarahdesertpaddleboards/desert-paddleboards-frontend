@@ -14,7 +14,7 @@ export async function onRequestPost(context) {
     .prepare("SELECT * FROM applications WHERE event_id = ?1 AND staff_id = ?2")
     .bind(context.params.id, me.id)
     .first();
-  if (!app) throw new HttpError(404, "not_found", "You haven't applied for this shift.");
+  if (!app) throw new HttpError(404, "not_found", "You haven't applied for this event.");
   if (app.status === "confirmed") {
     throw new HttpError(
       409,

@@ -21,8 +21,8 @@ export async function onRequestPost(context) {
     .prepare("SELECT * FROM applications WHERE event_id = ?1 AND staff_id = ?2")
     .bind(context.params.id, String(body.staffId || ""))
     .first();
-  if (!app) throw new HttpError(404, "not_found", "That person isn't on this shift.");
-  if (app.paid_at) throw new HttpError(409, "paid", "This shift is already marked paid.");
+  if (!app) throw new HttpError(404, "not_found", "That person isn't on this event.");
+  if (app.paid_at) throw new HttpError(409, "paid", "This event is already marked paid.");
   const wasConfirmed = app.status === "confirmed";
   if (app.status === "applied" || wasConfirmed) {
     await db

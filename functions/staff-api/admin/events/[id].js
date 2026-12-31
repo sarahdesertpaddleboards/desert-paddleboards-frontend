@@ -22,7 +22,7 @@ export async function onRequestPatch(context) {
   const db = context.env.STAFF_DB;
   const id = context.params.id;
   const existing = await db.prepare("SELECT * FROM events WHERE id = ?1").bind(id).first();
-  if (!existing) throw new HttpError(404, "not_found", "No such shift.");
+  if (!existing) throw new HttpError(404, "not_found", "No such event.");
 
   const body = await readJson(context.request);
   const updates = readEventInput(body, { partial: true });
@@ -69,7 +69,7 @@ export async function onRequestDelete(context) {
     .bind(id)
     .first();
   if (c > 0) {
-    throw new HttpError(409, "has_people", "People have applied or are confirmed. Cancel the shift instead.");
+    throw new HttpError(409, "has_people", "People have applied or are confirmed. Cancel the event instead.");
   }
   const ev = await db.prepare("SELECT calendar_key FROM events WHERE id = ?1").bind(id).first();
   const stmts = [db.prepare("DELETE FROM events WHERE id = ?1").bind(id)];

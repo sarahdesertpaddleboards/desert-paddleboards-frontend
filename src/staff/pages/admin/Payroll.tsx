@@ -88,8 +88,8 @@ export default function AdminPayroll() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Owed now" value={data ? money(owedTotal) : "…"} sub={data ? `${data.owed.length} shift${data.owed.length === 1 ? "" : "s"}, ${owedByPerson.length} ${owedByPerson.length === 1 ? "person" : "people"}` : ""} strong />
-        <StatTile label="Coming up" value={data ? money(data.upcoming.totalCents) : "…"} sub={data ? `${data.upcoming.count} confirmed shift${data.upcoming.count === 1 ? "" : "s"}` : ""} />
+        <StatTile label="Owed now" value={data ? money(owedTotal) : "…"} sub={data ? `${data.owed.length} event${data.owed.length === 1 ? "" : "s"}, ${owedByPerson.length} ${owedByPerson.length === 1 ? "person" : "people"}` : ""} strong />
+        <StatTile label="Coming up" value={data ? money(data.upcoming.totalCents) : "…"} sub={data ? `${data.upcoming.count} confirmed event${data.upcoming.count === 1 ? "" : "s"}` : ""} />
         <StatTile label="Paid this month" value={data && year === azYear() ? money(paidThisMonth) : "–"} />
         <StatTile label={`Paid in ${year}`} value={data ? money(paidTotal) : "…"} />
       </div>
@@ -119,7 +119,7 @@ export default function AdminPayroll() {
         owedByPerson.length === 0 ? (
           <Card>
             <CardContent className="p-6 text-sm text-muted-foreground">
-              Nobody's owed anything. Shifts show up here once they've happened.
+              Nobody's owed anything. Events show up here once they've happened.
             </CardContent>
           </Card>
         ) : (
@@ -293,7 +293,7 @@ function PaidTab({
                 <li key={t.person.id} className="flex items-center justify-between gap-3 px-6 py-3 text-sm">
                   <span className="font-medium">{t.person.name || t.person.email}</span>
                   <span>
-                    <span className="text-muted-foreground">{t.count} shift{t.count === 1 ? "" : "s"} · </span>
+                    <span className="text-muted-foreground">{t.count} event{t.count === 1 ? "" : "s"} · </span>
                     <span className="font-semibold">{money(t.cents)}</span>
                   </span>
                 </li>
@@ -343,7 +343,7 @@ function downloadCsv(rows: LedgerRow[], year: number) {
     const s = v == null ? "" : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const header = ["Paid date", "Name", "Email", "Payout method", "Payout handle", "Shift date", "Shift", "Venue", "Amount", "Note", "Marked paid by"];
+  const header = ["Paid date", "Name", "Email", "Payout method", "Payout handle", "Event date", "Event", "Venue", "Amount", "Note", "Marked paid by"];
   const lines = rows.map((r) =>
     [
       r.paidAt ? toInputs(r.paidAt).date : "",

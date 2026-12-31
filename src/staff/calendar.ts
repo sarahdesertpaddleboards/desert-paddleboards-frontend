@@ -29,7 +29,7 @@ export function googleCalendarUrl(shift: Shift, role?: string): string {
     text: `Desert Paddleboards: ${shift.title}`,
     dates: `${stamp(start)}/${stamp(end)}`,
     location: where(shift),
-    details: [arriveLine(shift), role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift."].filter(Boolean).join("\n"),
+    details: [arriveLine(shift), role ? `Your role: ${role}` : null, "Desert Paddleboards staff event."].filter(Boolean).join("\n"),
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
@@ -49,11 +49,11 @@ export function downloadIcs(shift: Shift, role?: string) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${esc(`Desert Paddleboards: ${shift.title}`)}`,
     `LOCATION:${esc(where(shift))}`,
-    `DESCRIPTION:${esc([arriveLine(shift), role ? `Your role: ${role}` : "", "Desert Paddleboards staff shift."].filter(Boolean).join("\n"))}`,
+    `DESCRIPTION:${esc([arriveLine(shift), role ? `Your role: ${role}` : "", "Desert Paddleboards staff event."].filter(Boolean).join("\n"))}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Shift in 2 hours",
+    "DESCRIPTION:Event in 2 hours",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -61,7 +61,7 @@ export function downloadIcs(shift: Shift, role?: string) {
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "desert-paddleboards-shift.ics";
+  a.download = "desert-paddleboards-event.ics";
   document.body.appendChild(a);
   a.click();
   a.remove();

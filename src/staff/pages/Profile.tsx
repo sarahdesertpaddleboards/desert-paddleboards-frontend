@@ -81,7 +81,7 @@ export default function StaffProfile() {
           <CardTitle className="text-2xl text-brand-dark">{welcome ? "Welcome! Tell us about you" : "Your profile"}</CardTitle>
           <CardDescription>
             {welcome
-              ? "Two minutes: your name, your mobile (tick the box to get shift updates by text), what you can do, and how you'd like to be paid."
+              ? "Two minutes: your name, your mobile (tick the box to get event updates by text), what you can do, and how you'd like to be paid."
               : "Keep this current so confirmations and payments reach you."}
           </CardDescription>
         </CardHeader>
@@ -135,7 +135,7 @@ export default function StaffProfile() {
             </div>
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">What can you do?</legend>
-              <p className="text-xs text-muted-foreground">Tick everything that fits. Shifts that need you are highlighted.</p>
+              <p className="text-xs text-muted-foreground">Tick everything that fits. Events that need you are highlighted.</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {SKILLS.map((k) => (
                   <div key={k} className="rounded-lg border border-border p-2.5 text-sm">

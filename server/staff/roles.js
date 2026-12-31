@@ -67,7 +67,7 @@ export function readRole(raw) {
 export function readRolesInput(raw) {
   if (raw === undefined) return null;
   if (!Array.isArray(raw) || raw.length === 0) {
-    throw new HttpError(400, "roles_required", "A shift needs at least one role.");
+    throw new HttpError(400, "roles_required", "An event needs at least one role.");
   }
   const seen = new Set();
   const out = [];

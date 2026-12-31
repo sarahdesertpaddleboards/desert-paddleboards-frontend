@@ -81,7 +81,7 @@ const CREW: Playbook = {
         {
           k: "steps",
           items: [
-            "Show up 45 minutes before the start time. Your exact arrival time is in your shift confirmation.",
+            "Show up 45 minutes before the start time. Your exact arrival time is in your event confirmation.",
             "Before you get there, know where you're going to park. Make sure venue staff know a trailer is coming.",
             "Walk in and look at the facility.",
             "Get everything out of the trailer: boards, blankets, lane lines and lights.",
@@ -280,12 +280,12 @@ const CREW: Playbook = {
         {
           k: "steps",
           items: [
-            "Put your name down as Event staff on the shifts you want. Open shifts show up to 90 days ahead.",
+            "Put your name down as Event staff on the events you want. Open events show up to 90 days ahead.",
             "Sarah picks the team, including who leads and who tows the trailer, from the skills on your profile. Picked? You get a text and email with the time to arrive and your pay. Add it to your calendar.",
             "Not picked? You won't hear anything. That's normal.",
             "The day before, you get a reminder with the time and address.",
             "Changed your mind? Withdraw on the site before you're confirmed. After that, text Sarah straight away, never the venue.",
-            "Pay: the Desert Paddleboards office team pays you by the method on your profile. Every shift and payment is on the Earnings page.",
+            "Pay: the Desert Paddleboards office team pays you by the method on your profile. Every event and payment is on the Earnings page.",
           ],
         },
       ],
@@ -407,7 +407,7 @@ const LEAD: Playbook = {
         {
           k: "rows",
           rows: [
-            { label: "Once confirmed", body: "Your shift, the time and the address are on the staff site. Check who else is confirmed." },
+            { label: "Once confirmed", body: "Your event, the time and the address are on the staff site. Check who else is confirmed." },
             { label: "Day before", body: "Your reminder has the venue's on-site contact. Only the lead gets it, and only the day before. Call or text them to confirm access and where the trailer parks." },
             { label: "Day before", body: "Check the trailer has everything (list in the next section)." },
             { label: "On the day", body: "Anyone running late tells you, not the venue." },
@@ -608,7 +608,7 @@ const TALENT: Playbook = {
         {
           k: "rows",
           rows: [
-            { label: "Arrive", body: "Your arrival time is in your shift confirmation. Check in with the event lead." },
+            { label: "Arrive", body: "Your arrival time is in your event confirmation. Check in with the event lead." },
             { label: "Set up", body: "Your first job: get your music set up and be ready to play. After that, if you can help the crew with the boards, that's great." },
             { label: "Sound check", body: "Before guests arrive. A crew member can listen from the far side of the pool." },
             { label: "Guests in", body: "Crew float guests out. The practitioner opens the class." },
@@ -697,10 +697,10 @@ const TALENT: Playbook = {
         {
           k: "steps",
           items: [
-            "Put your name down as Artist on the shifts you want. Check the shift notes for anything the client asked for.",
+            "Put your name down as Artist on the events you want. Check the event notes for anything the client asked for.",
             "Sarah confirms you and sets your pay. You get a text and email with the time to arrive, then a reminder the day before. Not picked? You won't hear anything.",
             "Can't make it once confirmed? Tell Sarah as early as you can, never the venue.",
-            "Pay: the Desert Paddleboards office team pays you by the method on your profile. Every shift and payment is on the Earnings page.",
+            "Pay: the Desert Paddleboards office team pays you by the method on your profile. Every event and payment is on the Earnings page.",
           ],
         },
       ],
