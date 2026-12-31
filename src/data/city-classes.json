@@ -31,20 +31,7 @@
       "bookingLabel": "Register with City of Sedona",
       "image": "/sedona-soundbath.jpg",
       "note": "Booked through the City of Sedona — search \"swimming\" activities.",
-      "sessions": [
-        {
-          "date": "2026-08-01",
-          "time": "19:30"
-        },
-        {
-          "date": "2026-09-12",
-          "time": "19:00"
-        },
-        {
-          "date": "2026-10-10",
-          "time": "19:00"
-        }
-      ],
+      "sessions": [],
       "id": "sedona-soundbath"
     },
     {
