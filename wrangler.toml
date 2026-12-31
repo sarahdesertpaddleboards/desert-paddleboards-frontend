@@ -16,6 +16,11 @@ pages_build_output_dir = "dist"
 #   STAFF_BOOTSTRAP_ADMIN_EMAILS  — comma list; these emails become admins on first login
 #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM — shift texts (see docs/staff-tool.md)
 #   SMS_TEST_NUMBERS              — optional; when set, only these numbers get texts
+#   SQUARE_ENV                    — booking engine: "sandbox" (pilot) | "production"
+#   SQUARE_ACCESS_TOKEN           — booking engine: Square access token (sandbox for pilot)
+#   SQUARE_LOCATION_ID            — booking engine: Square location money is taken under
+#   SQUARE_WEBHOOK_SIGNATURE_KEY  — optional: verify Square webhook (checkout charges sync)
+#   (frontend uses public VITE_SQUARE_* build vars — see .dev.vars.example)
 # Vars: STAFF_EMAIL_FROM, STAFF_EMAIL_REPLY_TO (see [vars]).
 #
 # Databases live in the Desert Paddleboards Cloudflare account
@@ -27,6 +32,13 @@ pages_build_output_dir = "dist"
 [vars]
 STAFF_EMAIL_FROM = "Desert Paddleboards <sarah@desertpaddleboards.com>"
 STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
+# Booking engine (Square) — PRODUCTION (the main deploy). SQUARE_ENV is public
+# and fixed, so it lives here. The production SQUARE_LOCATION_ID (public) and
+# SQUARE_ACCESS_TOKEN (secret) go in the Cloudflare PRODUCTION dashboard env
+# (Variables and Secrets → Production) — do NOT also set SQUARE_ENV there, a
+# duplicate binding fails the deploy. Branch/preview deploys stay on SANDBOX via
+# [env.preview] below, so testing never hits the real Square account.
+SQUARE_ENV = "production"
 
 [[d1_databases]]
 binding = "STAFF_DB"
@@ -37,6 +49,15 @@ database_id = "7801177c-5e8f-4679-b0dd-319df6027cfe"
 [env.preview.vars]
 STAFF_EMAIL_FROM = "Desert Paddleboards (test) <sarah@desertpaddleboards.com>"
 STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
+# Booking engine (Square): SQUARE_ENV / SQUARE_LOCATION_ID / SQUARE_ACCESS_TOKEN
+# are set as PREVIEW-environment bindings in the Cloudflare dashboard (Pages
+# secrets/vars are per-environment; the production SQUARE_* secrets do NOT apply
+# to branch/preview deployments). Do NOT also declare them here — a duplicate
+# name fails the deploy with "Binding name '…' already in use".
+# SQUARE_LOCATION_ID is public (ships in client JS), so provide it here so the
+# Preview deploy always has it; leave SQUARE_ENV + SQUARE_ACCESS_TOKEN to the
+# dashboard Preview env.
+SQUARE_LOCATION_ID = "L40A7MWTB4PSW"
 
 [[env.preview.d1_databases]]
 binding = "STAFF_DB"

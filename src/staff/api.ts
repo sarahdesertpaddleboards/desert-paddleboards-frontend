@@ -72,6 +72,24 @@ export interface Shift {
   createdAt: string;
   /** Who's confirmed, by first name (staff shift lists only; empty elsewhere). */
   team: TeamMember[];
+  /** Present when this shift is also sold online (public calendar + checkout);
+   *  null/absent = a private/community event, staff schedule only. */
+  booking?: EventBooking | null;
+}
+
+/** The public, bookable session linked to a shift (native booking engine). */
+export interface EventBooking {
+  sessionId: string;
+  productTitle: string | null;
+  capacity: number;
+  seatsSold: number;
+  remaining: number;
+  priceCents: number | null;
+  status: string | null;
+  /** false = link-only (bookable by link but hidden from the public calendar). */
+  listed: boolean;
+  /** Share link to the ready-to-pay checkout, e.g. /checkout?s=sess_… */
+  checkoutPath: string;
 }
 
 export interface TeamMember {
@@ -165,6 +183,74 @@ export interface ShiftInput {
   source?: "manual" | "fareharbor" | "city";
   fareharborItemId?: number | null;
   fareharborAvailabilityPk?: number | null;
+  /** Sell this event online too: creates a public booking session (public
+   *  calendar + checkout) linked to the shift. Omit for staff-only events. */
+  publish?: { productId: string; capacity: number; priceCents?: number; listed?: boolean } | null;
+}
+
+/** One customer order on a session — the attendee manifest row. */
+export interface BookingOrder {
+  id: string;
+  customerName: string | null;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  qty: number;
+  /** Tickets already refunded on this order. */
+  refundedQty: number;
+  /** Tickets still live (people still coming) = qty − refundedQty. */
+  remainingQty: number;
+  totalCents: number;
+  giftCents: number;
+  status: "paid" | "partially_refunded" | "refunded" | string;
+  createdAt: string;
+  chargeCents: number;
+  refundedCents: number;
+  /** How much of the card charge can still be refunded. */
+  refundableCents: number;
+  /** Card amount per ticket, for previewing a per-ticket refund. */
+  cardPerTicketCents: number;
+  /** What "give credit" would issue: total less anything already returned. */
+  creditableCents: number;
+  /** Set when this order was credited (a gift code issued). */
+  creditCode: string | null;
+}
+
+/** A sellable venue/experience Sarah can attach to an event to sell online. */
+export interface BookingProduct {
+  id: string;
+  title: string;
+  venueKey: string | null;
+  priceCents: number;
+  taxRate: number;
+  feeRate: number;
+  capacityDefault: number | null;
+  fareharborItemId: number | null;
+  /** Present once migration 0011 is applied (create-a-product + public-page fields). */
+  kind?: string;
+  city?: string | null;
+  address?: string | null;
+  slug?: string | null;
+  summary?: string | null;
+  imageUrl?: string | null;
+  listedPublic?: boolean;
+  status?: string;
+}
+
+/** Fields for creating a new sellable experience. Price is in integer cents. */
+export interface ProductInput {
+  title: string;
+  venueKey?: string | null;
+  city?: string | null;
+  address?: string | null;
+  priceCents: number;
+  capacityDefault?: number | null;
+  waiverRequired?: boolean;
+  kind?: string;
+  fareharborItemId?: number | null;
+  slug?: string | null;
+  summary?: string | null;
+  imageUrl?: string | null;
+  listedPublic?: boolean;
 }
 
 /** A confirmed shift on Sarah's payroll: the application plus its shift and person. */
@@ -371,8 +457,71 @@ export const staffApi = {
         "/admin/staff/import",
         { text, sendInvites },
       ),
+    bookingLinks: () => call<BookingLinksData>("GET", "/admin/booking-links"),
+    bookingProducts: () => call<{ products: BookingProduct[] }>("GET", "/admin/booking-products"),
+    createBookingProduct: (input: ProductInput) => call<{ product: BookingProduct }>("POST", "/admin/booking-products", input),
+    bookingOrders: (sessionId: string) =>
+      call<{ orders: BookingOrder[]; attending: number }>("GET", `/admin/booking-orders?session=${encodeURIComponent(sessionId)}`),
+    refundOrder: (input: { orderId: string; mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) =>
+      call<{ ok: true; mode: "refund" | "credit"; amountCents: number; giftReturnedCents?: number; tickets?: number; creditCode?: string; fullyRefunded?: boolean }>(
+        "POST",
+        "/admin/booking-orders",
+        input,
+      ),
   },
 };
+
+/** A bookable session the admin can turn into a /checkout link. */
+export interface BookingLinkSession {
+  sessionId: string;
+  productId: string;
+  title: string;
+  venueKey: string | null;
+  kind: string;
+  startAt: string;
+  endAt: string | null;
+  priceCents: number;
+  taxRate: number;
+  feeRate: number;
+  capacity: number;
+  remaining: number;
+  soldOut: boolean;
+}
+
+/** An active discount code that can be baked into a link. */
+export interface BookingLinkDiscount {
+  id: string;
+  code: string;
+  description: string | null;
+  kind: "percent" | "fixed";
+  value: number;
+  /** null = applies to any product in the org. */
+  productId: string | null;
+  minSubtotalCents: number;
+  maxRedemptions: number | null;
+  timesRedeemed: number;
+  /** Usable right now (in window + under its cap). Checkout re-validates. */
+  live: boolean;
+}
+
+/** An issued gift certificate (admin view). */
+export interface BookingLinkGiftCert {
+  id: string;
+  /** Display form (dashed). */
+  code: string;
+  initialCents: number;
+  balanceCents: number;
+  status: "active" | "disabled";
+  purchaserName: string | null;
+  recipientName: string | null;
+  createdAt: string;
+}
+
+export interface BookingLinksData {
+  sessions: BookingLinkSession[];
+  discounts: BookingLinkDiscount[];
+  giftCertificates: BookingLinkGiftCert[];
+}
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
   venmo: "Venmo",

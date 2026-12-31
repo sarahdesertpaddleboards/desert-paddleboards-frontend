@@ -153,3 +153,60 @@ export function trackEvent(
     }
   }
 }
+
+/**
+ * Record a completed native booking as revenue — GA4 ecommerce `purchase` and
+ * Meta standard `Purchase` — so native website sales show up alongside
+ * FareHarbor's own tracking during the transition.
+ *
+ * `totalCents` is the gross order total the customer paid (incl. sales tax + the
+ * booking fee); gift-certificate tender is part of it. `transactionId` is the
+ * order id, so GA4/Meta de-duplicate if the confirmation is re-rendered.
+ *
+ * NOTE: callers fire this only for real (production) payments — sandbox test
+ * bookings must never be counted as revenue. In GA4, mark `purchase` as a key
+ * event (Admin → Events) to count it as a conversion.
+ */
+export function trackPurchase(p: {
+  transactionId: string;
+  totalCents: number;
+  taxCents?: number;
+  itemId?: string | number | null;
+  itemName?: string;
+  priceCents?: number;
+  quantity?: number;
+  currency?: string;
+}): void {
+  if (typeof window === "undefined") return;
+  const value = Math.round(p.totalCents) / 100;
+  const currency = p.currency || "USD";
+  const id = String(p.itemId ?? "");
+  const quantity = p.quantity ?? 1;
+
+  if (window.gtag && GA_ID) {
+    window.gtag("event", "purchase", {
+      transaction_id: p.transactionId,
+      value,
+      currency,
+      ...(p.taxCents != null ? { tax: Math.round(p.taxCents) / 100 } : {}),
+      items: [
+        {
+          item_id: id,
+          item_name: p.itemName || "Booking",
+          ...(p.priceCents != null ? { price: Math.round(p.priceCents) / 100 } : {}),
+          quantity,
+        },
+      ],
+    });
+  }
+
+  if (window.fbq && META_ID) {
+    window.fbq("track", "Purchase", {
+      value,
+      currency,
+      content_type: "product",
+      contents: [{ id, quantity }],
+      ...(p.itemName ? { content_name: p.itemName } : {}),
+    });
+  }
+}

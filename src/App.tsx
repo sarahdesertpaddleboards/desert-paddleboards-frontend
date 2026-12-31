@@ -25,6 +25,8 @@ import BlogPost from "./pages/blog/[slug]";
 import LocationsIndex from "./pages/locations/index";
 import LocationDetail from "./pages/locations/[slug]";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
+import BookPilot from "./pages/BookPilot";
+import Checkout from "./pages/Checkout";
 import GuideThankYou from "./pages/GuideThankYou";
 import CustomBoards from "./pages/CustomBoards";
 import Airstream from "./pages/Airstream";
@@ -47,10 +49,12 @@ import StaffAdminShiftDetail from "./staff/pages/admin/ShiftDetail";
 import StaffAdminPayroll from "./staff/pages/admin/Payroll";
 import StaffAdminTemplates from "./staff/pages/admin/Templates";
 import StaffAdminVenues from "./staff/pages/admin/Venues";
+import StaffAdminBookingLinks from "./staff/pages/admin/BookingLinks";
+import StaffAdminExperiences from "./staff/pages/admin/Experiences";
 import StaffEarnings from "./staff/pages/Earnings";
 import StaffHandbook from "./staff/pages/Handbook";
 
-import { experiences } from "./data/locations";
+import { experiences, nativeExperiences } from "./data/locations";
 import { cityClassDetailSlugs } from "./data/city-classes";
 import { blogPosts } from "./data/blog-posts";
 import { CITY_PAGES } from "./data/city-pages";
@@ -71,12 +75,12 @@ export const routes: RouteRecord[] = [
         // plus city-run classes (which share the same detail-page template).
         getStaticPaths: () => [
           ...experiences.map((e) => `/locations/${e.slug}`),
+          ...nativeExperiences.map((e) => `/locations/${e.slug}`),
           ...cityClassDetailSlugs.map((s) => `/locations/${s}`),
         ],
       },
       { path: "membership", element: <Membership /> },
       { path: "shop", element: <Shop /> },
-      { path: "gift", element: <Gift /> },
       { path: "privacy", element: <Privacy /> },
       { path: "terms", element: <Terms /> },
       { path: "sms-terms", element: <SmsTerms /> },
@@ -113,6 +117,14 @@ export const routes: RouteRecord[] = [
       { path: "admin-login", element: <AdminLogin /> },
       { path: "admin/login", element: <AdminLogin /> },
       { path: "success", element: <CheckoutSuccess /> },
+      // Native booking engine PILOT (mat rentals, Square sandbox). Client-only,
+      // noindex, unlinked — excluded from prerender in vite.config.ts.
+      { path: "book-pilot", element: <BookPilot /> },
+      // Deep-linkable checkout: /checkout?s=<sessionId>[&qty=n]. Date/location/
+      // product/price are fed in from the session id; client-only, noindex.
+      { path: "checkout", element: <Checkout /> },
+      // Buy a gift certificate. Client-only (Square SDK), noindexed.
+      { path: "gift", element: <Gift /> },
       { path: "guides/black-canyon/thank-you", element: <GuideThankYou /> },
 
       { path: "*", element: <NotFound /> },
@@ -146,6 +158,8 @@ export const routes: RouteRecord[] = [
       { path: "admin/payroll", element: <StaffAdminPayroll /> },
       { path: "admin/templates", element: <StaffAdminTemplates /> },
       { path: "admin/venues", element: <StaffAdminVenues /> },
+      { path: "admin/experiences", element: <StaffAdminExperiences /> },
+      { path: "admin/booking-links", element: <StaffAdminBookingLinks /> },
       { path: "admin/shifts", element: <StaffAdminShifts /> },
       { path: "admin/shifts/new", element: <StaffAdminShiftNew /> },
       { path: "admin/shift", element: <StaffAdminShiftDetail /> }, // ?id=… (static path: Pages serves prerendered shells only)

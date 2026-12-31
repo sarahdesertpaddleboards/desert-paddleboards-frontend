@@ -79,6 +79,7 @@ function Chrome() {
           <NavItem to="/staff/admin/shifts">Schedule</NavItem>
           <NavItem to="/staff/admin/people">People</NavItem>
           <NavItem to="/staff/admin/payroll">Payroll</NavItem>
+          <NavItem to="/staff/admin/booking-links">Links</NavItem>
           <NavItem to="/staff/handbook">Handbook</NavItem>
           <span className="mx-1 hidden h-4 w-px bg-border sm:inline-block" aria-hidden />
           {/* Their own staff view stays reachable, just secondary. */}

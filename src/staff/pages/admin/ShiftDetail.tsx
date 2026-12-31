@@ -8,7 +8,9 @@ import {
   PAYOUT_METHOD_LABELS,
   staffApi,
   type Application,
+  type BookingOrder,
   type ConfirmInput,
+  type EventBooking,
   type Role,
   type Shift,
   type ShiftDetail,
@@ -17,7 +19,7 @@ import {
 } from "../../api";
 import MarkPaidControl from "../../components/MarkPaidControl";
 import ShiftMessages from "../../components/ShiftMessages";
-import ShiftForm, { shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
+import ShiftForm, { createVenueIfNew, shiftInputFrom, shiftValuesFrom, type ShiftFormValues } from "../../components/ShiftForm";
 import { arriveBy, dayLabel, describePaid, errMessage, money, shortDay, timeRange, venueLine } from "../../format";
 import { ROLE_LABELS, SKILL_LABELS, SKILL_SHORT, applicationRoleLabel } from "../../roles";
 import { useStaff } from "../../StaffContext";
@@ -39,6 +41,7 @@ export default function AdminShiftDetail() {
   const [detail, setDetail] = useState<ShiftDetail | null>(null);
   const [roster, setRoster] = useState<Staff[]>([]);
   const [templates, setTemplates] = useState<ShiftTemplate[]>([]);
+  const [venueNames, setVenueNames] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +65,10 @@ export default function AdminShiftDetail() {
       .templates()
       .then((r) => setTemplates(r.templates))
       .catch(() => setTemplates([]));
+    staffApi.admin
+      .venues()
+      .then((r) => setVenueNames(r.venues.map((v) => v.name)))
+      .catch(() => setVenueNames([]));
   }, [load]);
 
   if (!me) return null;
@@ -131,6 +138,7 @@ export default function AdminShiftDetail() {
   async function saveEdit(values: ShiftFormValues) {
     await run(async () => {
       const res = await staffApi.admin.updateEvent(event.id, shiftInputFrom(values));
+      await createVenueIfNew(values, venueNames);
       setEditing(false);
       return res;
     }, "Saved.");
@@ -181,6 +189,8 @@ export default function AdminShiftDetail() {
               error={error}
               onSubmit={saveEdit}
               onCancel={() => setEditing(false)}
+              venueOptions={venueNames}
+              captureNewVenueAddress
             />
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -244,6 +254,8 @@ export default function AdminShiftDetail() {
           {!editing && error ? <p className="text-sm text-destructive">{error}</p> : null}
         </CardContent>
       </Card>
+
+      {event.booking ? <PublicBookingCard booking={event.booking} /> : null}
 
       <Card>
         <CardHeader>
@@ -390,6 +402,272 @@ export default function AdminShiftDetail() {
       ) : null}
 
       <ShiftMessages eventId={event.id} applications={applications} version={detail} />
+    </div>
+  );
+}
+
+/**
+ * Shown when a shift is also sold online (it has a linked booking session):
+ * seats sold, price, and the share link to the ready-to-pay checkout. A
+ * discount-coded version of the link is built on the Links page.
+ */
+function PublicBookingCard({ booking }: { booking: EventBooking }) {
+  const [origin, setOrigin] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined") setOrigin(window.location.origin);
+  }, []);
+  const url = `${origin}${booking.checkoutPath}`;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">
+          On sale online
+          {!booking.listed ? (
+            <Badge variant="outline" className="ml-2 align-middle font-normal">
+              Link only
+            </Badge>
+          ) : null}
+        </CardTitle>
+        <CardDescription>
+          {booking.listed
+            ? "This event shows on the public calendar with a Buy ticket button. Share the link, or build a discount-coded one on Links."
+            : "Hidden from the public calendar. People can only book through this share link — send it to the community event's guests. You can also build a discount-coded one on Links."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
+          <span>
+            <span className="text-muted-foreground">Price </span>
+            <span className="font-semibold">{booking.priceCents != null ? money(booking.priceCents) : "—"}</span>
+          </span>
+          <span>
+            <span className="text-muted-foreground">Sold </span>
+            <span className="font-semibold">
+              {booking.seatsSold} / {booking.capacity}
+            </span>
+          </span>
+          <span>
+            <span className="text-muted-foreground">Left </span>
+            <span className="font-semibold">{booking.remaining}</span>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            readOnly
+            value={url}
+            aria-label="Share link"
+            className="h-8 max-w-md font-mono text-xs"
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              } catch {
+                /* clipboard blocked — the field is selectable to copy by hand */
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+          <a href={booking.checkoutPath} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
+            Open ↗
+          </a>
+        </div>
+        <Link to="/staff/admin/booking-links" className="inline-block text-xs font-semibold text-brand hover:underline">
+          Add a discount-code link →
+        </Link>
+
+        <BookingManifest sessionId={booking.sessionId} />
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Who's booked this session — the attendee list FareHarbor would give Sarah,
+ * with a per-order refund-to-card (full or partial) or give-credit control.
+ */
+function BookingManifest({ sessionId }: { sessionId: string }) {
+  const [orders, setOrders] = useState<BookingOrder[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    staffApi.admin
+      .bookingOrders(sessionId)
+      .then((r) => setOrders(r.orders))
+      .catch((e) => setError(errMessage(e, "Couldn't load who's booked.")));
+  }, [sessionId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function act(order: BookingOrder, input: { mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) {
+    setBusyId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await staffApi.admin.refundOrder({ orderId: order.id, ...input });
+      const who = order.customerName || order.customerEmail || "the customer";
+      const tix = res.tickets ? ` (${res.tickets} ticket${res.tickets === 1 ? "" : "s"})` : "";
+      setNotice(
+        res.mode === "credit"
+          ? `Gave ${who} ${money(res.amountCents)} credit (code ${res.creditCode}) and emailed them.`
+          : `Refunded ${money(res.amountCents)}${tix} to ${who}${res.fullyRefunded ? "" : ", partial"}${res.giftReturnedCents ? `, put ${money(res.giftReturnedCents)} back on their gift certificate,` : ""} and emailed them.`,
+      );
+      load();
+    } catch (e) {
+      setError(errMessage(e, "That didn't work."));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (error && !orders) return <p className="border-t border-border pt-3 text-sm text-destructive">{error}</p>;
+  if (!orders) return <p className="border-t border-border pt-3 text-sm text-muted-foreground">Loading who's booked…</p>;
+
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        Who's booked ({orders.filter((o) => o.status !== "refunded").reduce((n, o) => n + o.remainingQty, 0)} coming)
+      </p>
+      {orders.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No bookings yet.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {orders.map((o) => (
+            <li key={o.id} className="py-2.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {o.customerName || o.customerEmail || "Guest"}
+                    {o.status === "refunded" ? (
+                      <Badge variant="outline" className="ml-2 align-middle font-normal">
+                        {o.creditCode ? `Credited · ${o.creditCode}` : "Refunded"}
+                      </Badge>
+                    ) : (
+                      <>
+                        <span className="ml-2 font-normal text-muted-foreground">×{o.remainingQty}</span>
+                        {o.refundedQty > 0 ? (
+                          <Badge variant="outline" className="ml-2 align-middle font-normal">
+                            {o.refundedQty} of {o.qty} refunded
+                          </Badge>
+                        ) : null}
+                      </>
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {o.customerEmail}
+                    {o.customerPhone ? ` · ${o.customerPhone}` : ""} · paid {money(o.totalCents)}
+                  </p>
+                </div>
+                {o.status === "paid" || o.status === "partially_refunded" ? (
+                  <OrderActions order={o} busy={busyId === o.id} onAction={(input) => act(o, input)} />
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {notice ? <p className="text-sm text-brand">{notice}</p> : null}
+      {error && orders ? <p className="text-sm text-destructive">{error}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * Per-order refund control: refund some or all of the order's remaining tickets
+ * to the card (frees those seats, auto-computes the amount), or give full credit.
+ */
+function OrderActions({
+  order,
+  busy,
+  onAction,
+}: {
+  order: BookingOrder;
+  busy: boolean;
+  onAction: (input: { mode: "refund" | "credit"; tickets?: number; reason?: string }) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [tickets, setTickets] = useState(order.remainingQty);
+  const [reason, setReason] = useState("");
+  const canRefundCard = order.refundableCents > 0;
+  const refundingAll = tickets >= order.remainingQty;
+  // Match the server: refunding every remaining ticket clears the exact balance;
+  // fewer tickets is the per-ticket card amount × count.
+  const previewCents = refundingAll ? order.refundableCents : Math.min(order.cardPerTicketCents * tickets, order.refundableCents);
+
+  if (!open) {
+    return (
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => setOpen(true)}>
+        Refund / credit
+      </Button>
+    );
+  }
+  return (
+    <div className="w-full space-y-2 rounded-lg border border-border bg-[#f4f6f7] p-3">
+      <Input
+        placeholder="Reason (optional, e.g. couldn't make it)"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        className="h-8 text-sm"
+        maxLength={192}
+      />
+      {canRefundCard ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Refund to card:</span>
+          {order.remainingQty > 1 ? (
+            <select
+              aria-label="Tickets to refund"
+              className="h-8 rounded-md border border-border bg-white px-2 text-sm"
+              value={tickets}
+              onChange={(e) => setTickets(Number(e.target.value))}
+            >
+              {Array.from({ length: order.remainingQty }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n} of {order.remainingQty} ticket{n === 1 ? "" : "s"}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="text-sm font-medium">1 ticket</span>
+          )}
+          <Button
+            size="sm"
+            disabled={busy}
+            onClick={() => onAction({ mode: "refund", tickets, reason: reason.trim() || undefined })}
+          >
+            {busy ? "Working…" : `Refund ${money(previewCents)}`}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Nothing left to refund to a card — use credit.</p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.creditableCents)} credit for a future booking? Their seats free up and they keep their payment.`)) {
+              onAction({ mode: "credit", reason: reason.trim() || undefined });
+            }
+          }}
+        >
+          Give {money(order.creditableCents)} credit instead
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
