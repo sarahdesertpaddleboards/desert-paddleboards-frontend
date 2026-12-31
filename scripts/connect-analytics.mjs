@@ -12,15 +12,18 @@ import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+const PROJECT = "polar-cargo-499509-b6";
 const PROPERTY = "386930127";
 const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 const stop = (message) => { console.error(`\nStopped: ${message}`); process.exit(1); };
 
+const readClient = (path) => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
 const downloads = join(homedir(), "Downloads");
-const file = process.argv[2] ?? readdirSync(downloads).filter((f) => /^client_secret.*\.json$/.test(f)).map((f) => join(downloads, f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
-if (!file) stop("no client_secret file in Downloads. Create a Desktop app client in Google Cloud and download its JSON.");
-let client;
-try { client = JSON.parse(readFileSync(file, "utf8")).installed; } catch { stop("that file isn't the JSON Google gives you."); }
+const files = process.argv[2] ? [process.argv[2]] : readdirSync(downloads).filter((f) => /^client_secret.*\.json$/.test(f)).map((f) => join(downloads, f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+// Other Google projects' files can be in Downloads too: only ever use this project's.
+const file = files.find((f) => { const c = readClient(f); return (c?.installed ?? c?.web)?.project_id === PROJECT; });
+if (!file) stop(`no file for the Desert Paddleboards project in Downloads${files.length ? " (the one there belongs to another project)" : ""}. In Google Cloud, create a Desktop app client in ${PROJECT} and press Download JSON.`);
+const client = readClient(file).installed;
 if (!client?.client_id || !client.client_secret) stop("that client isn't a Desktop app. Create one with the type Desktop app.");
 
 const state = randomBytes(16).toString("base64url");
