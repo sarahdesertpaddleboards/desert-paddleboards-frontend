@@ -19,7 +19,7 @@ First decide what was asked:
 
 | Area | Where to look | What to say |
 |---|---|---|
-| Marketing | `website_traffic` (Google Analytics); Postiz for Instagram, TikTok, Facebook, YouTube and LinkedIn (see below); ads; email | Visits and where they came from; best and worst reel or post, and the likely reason; what ads cost against what they brought in |
+| Marketing | `website_traffic` (Google Analytics); Postiz for Instagram, TikTok, Facebook, YouTube and LinkedIn (see below); Meta Ads for Facebook and Instagram ads (see below); email | Visits and where they came from; best and worst reel or post, and the likely reason; what ads cost against what they brought in |
 | Sales | Bookings and revenue (`website_traffic`, or Square for the true total); new enquiries (Gmail) | Bookings and money against the week before; enquiries nobody has answered |
 | Sessions selling | `bookings_overview` | Quiet sessions soon; nearly full ones |
 | Production | `briefing` | Events short of people, decisions waiting. **Two or three lines, not the full list** |
@@ -28,6 +28,8 @@ First decide what was asked:
 | Projects and tasks | Business Map: `dashboards/next.md`, `dashboards/departments.md` | The first item waiting for the owner; departments with nothing logged for two weeks |
 
 **Postiz** (where Sarah schedules posts): `integrationList` for the channels, `integrationAnalyticsTool` for each channel, `postsListTool` then `postAnalyticsTool` for the posts published in the last 7 days. For reels, views alone say little: use average seconds watched, skip rate, saves and shares to explain why one worked. A reel posted straight from the phone may not be there: say the list covers posts made through Postiz. For the report, only read. Scheduling, changing or deleting a post needs its own yes.
+
+**Meta Ads** (Meta's own connector): `ads_get_ad_accounts` for the account, then `ads_get_ad_entities` for spend and results over the same dates as `website_traffic`. If more than one account has recent spend, ask which. Report what was spent, what Meta says it brought in, and the best and worst ad. Meta counts more sales than Google Analytics does (it also credits people who only saw an ad, or bought days later), so show both, say which is which, and never add them together. Read only: never create, edit, switch on, pause or delete an ad, audience or budget, even if asked. That is real money, so say where to do it in Ads Manager instead.
 
 **2. Weigh it.** Rank across the business, not area by area. Something going wrong today or tomorrow comes first, then money or bookings at risk, then a person waiting, then opportunities. A reel taking off this week can matter more than a shift three weeks away.
 
