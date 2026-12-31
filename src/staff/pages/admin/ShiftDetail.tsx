@@ -521,7 +521,7 @@ function BookingManifest({ sessionId }: { sessionId: string }) {
       setNotice(
         res.mode === "credit"
           ? `Gave ${who} ${money(res.amountCents)} credit (code ${res.creditCode}) and emailed them.`
-          : `Refunded ${money(res.amountCents)}${tix} to ${who}${res.fullyRefunded ? "" : ", partial"} and emailed them.`,
+          : `Refunded ${money(res.amountCents)}${tix} to ${who}${res.fullyRefunded ? "" : ", partial"}${res.giftReturnedCents ? `, put ${money(res.giftReturnedCents)} back on their gift certificate,` : ""} and emailed them.`,
       );
       load();
     } catch (e) {
@@ -657,12 +657,12 @@ function OrderActions({
           variant="outline"
           disabled={busy}
           onClick={() => {
-            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.totalCents)} credit for a future booking? Their seats free up and they keep their payment.`)) {
+            if (window.confirm(`Give ${order.customerName || "this customer"} ${money(order.creditableCents)} credit for a future booking? Their seats free up and they keep their payment.`)) {
               onAction({ mode: "credit", reason: reason.trim() || undefined });
             }
           }}
         >
-          Give {money(order.totalCents)} credit instead
+          Give {money(order.creditableCents)} credit instead
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
           Cancel

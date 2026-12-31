@@ -449,15 +449,19 @@ export function bookingOwnerAlertEmail({ name, email, phone, title, startAt, end
 }
 
 /** Sent to the customer when staff refund a booking to their card. */
-export function bookingRefundedEmail({ name, title, amountCents, partial }) {
+export function bookingRefundedEmail({ name, title, amountCents, giftCents = 0, partial }) {
   const first = name ? escapeHtml(name.split(" ")[0]) : "there";
   const amt = formatMoney(amountCents);
   const bodyHtml = `<p>Hi ${first}, we've refunded <strong>${escapeHtml(amt)}</strong> for <strong>${escapeHtml(title)}</strong>${
     partial ? " (a partial refund)" : ""
-  }.</p><p>It'll show back on the card you paid with within a few business days, depending on your bank.</p>`;
+  }.</p><p>It'll show back on the card you paid with within a few business days, depending on your bank.</p>${
+    giftCents > 0 ? `<p>We've also put <strong>${escapeHtml(formatMoney(giftCents))}</strong> back on your gift certificate.</p>` : ""
+  }`;
   const text = `Hi ${name ? name.split(" ")[0] : "there"}, we've refunded ${amt} for ${title}${
     partial ? " (a partial refund)" : ""
-  }. It'll show back on your card within a few business days.`;
+  }. It'll show back on your card within a few business days.${
+    giftCents > 0 ? ` We've also put ${formatMoney(giftCents)} back on your gift certificate.` : ""
+  }`;
   return {
     subject: `Refunded: ${title}`,
     html: layout({ eyebrow: "Desert Paddleboards", heading: "Your refund is on its way", bodyHtml, footnote: `Questions? Reply to this email or call ${SUPPORT_PHONE}.` }),

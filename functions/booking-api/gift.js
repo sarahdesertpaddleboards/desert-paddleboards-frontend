@@ -29,7 +29,7 @@ export async function onRequestGet(context) {
 
   const row = await db
     .prepare(
-      `SELECT s.org_id, p.id AS product_id, p.price_cents, p.tax_rate, p.booking_fee_rate
+      `SELECT s.org_id, p.id AS product_id, COALESCE(s.price_cents, p.price_cents) AS price_cents, p.tax_rate, p.booking_fee_rate
          FROM booking_sessions s
          JOIN products p ON p.id = s.product_id
         WHERE s.id = ?1`,

@@ -8,14 +8,18 @@
  *        the order's tickets (frees N seats, auto-computes the amount); or
  *        `amountCents` for an ad-hoc dollar refund (goodwill — keeps the seats).
  *        Omit both to refund everything still owed.
- *      - credit: issue a gift-certificate code for the full order (no cash moves),
+ *        Any gift-certificate share of the refunded tickets goes back on that
+ *        certificate.
+ *      - credit: issue a gift-certificate code for what's left of the order (no
+ *        cash moves; anything already refunded is not credited again),
  *        for "can't make it, give me credit". Both email the customer.
  */
 import { requireAdmin } from "../../../server/staff/auth.js";
 import { HttpError, json, newId, cleanText } from "../../../server/staff/http.js";
 import { refundPayment, squareConfigured } from "../../../server/booking/square.js";
 import { releaseSeats } from "../../../server/booking/inventory.js";
-import { generateGiftCode, formatGiftCode } from "../../../server/booking/gift.js";
+import { generateGiftCode, formatGiftCode, loadGift, releaseGift } from "../../../server/booking/gift.js";
+import { creditableCents, giftToReturnCents } from "../../../server/booking/refunds.js";
 import { sendEmail, bookingRefundedEmail, bookingCreditEmail } from "../../../server/staff/email.js";
 
 const ORG_ID = "dpb";
@@ -29,6 +33,7 @@ const ORDER_SUMMARY = `
          o.refunded_qty   AS refundedQty,
          o.total_cents    AS totalCents,
          o.gift_cents     AS giftCents,
+         o.gift_code      AS giftCode,
          o.status         AS status,
          o.created_at     AS createdAt,
          (SELECT pa.provider_ref FROM payments pa
@@ -60,6 +65,8 @@ function publicOrder(r) {
     refundableCents: Math.max(0, (r.chargeCents ?? 0) - (r.refundedCents ?? 0)),
     // Card amount per ticket, for the UI to preview a per-ticket refund.
     cardPerTicketCents: r.qty > 0 ? Math.round((r.chargeCents ?? 0) / r.qty) : 0,
+    // What "give credit" would issue: the total less anything already returned.
+    creditableCents: creditableCents(r),
     creditCode: r.creditCode ? formatGiftCode(r.creditCode) : null,
   };
 }
@@ -113,9 +120,10 @@ export async function onRequestPost(context) {
   const title = ctx?.title || "your booking";
 
   if (mode === "credit") {
-    // Full-order credit: no money moves; the customer gets a gift code and the
-    // seats free up (they're not coming).
-    const amountCents = r.totalCents;
+    // Credit for whatever is left of the order: no money moves; the customer
+    // gets a gift code and the seats free up (they're not coming).
+    const amountCents = creditableCents(r);
+    if (amountCents <= 0) throw new HttpError(409, "nothing_to_credit", "Nothing is left to credit on this order.");
     let code = "";
     for (let attempt = 0; attempt < 4; attempt++) {
       code = generateGiftCode();
@@ -214,17 +222,25 @@ export async function onRequestPost(context) {
     .prepare(`UPDATE orders SET status = ?2, refunded_qty = ?3, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
     .bind(orderId, fullyRefunded ? "refunded" : "partially_refunded", newRefundedQty)
     .run();
+  // Put the gift-certificate share of those tickets back on the certificate.
+  let giftReturnedCents = giftToReturnCents({ giftCents: r.giftCents, qty, fromQty: alreadyRefundedQty, toQty: newRefundedQty });
+  if (giftReturnedCents > 0) {
+    const gift = await loadGift(db, ORG_ID, r.giftCode);
+    if (gift) await releaseGift(db, gift.id, giftReturnedCents);
+    else giftReturnedCents = 0;
+  }
+
   // Free exactly the seats this refund retired.
   const seatsToFree = newRefundedQty - alreadyRefundedQty;
   if (seatsToFree > 0 && ctx?.sessionId) await releaseSeats(db, ctx.sessionId, seatsToFree);
 
   if (r.customerEmail) {
     try {
-      const mail = bookingRefundedEmail({ name: r.customerName, title, amountCents, partial: !fullyRefunded });
+      const mail = bookingRefundedEmail({ name: r.customerName, title, amountCents, giftCents: giftReturnedCents, partial: !fullyRefunded });
       await sendEmail(env, db, { to: r.customerEmail, subject: mail.subject, html: mail.html, text: mail.text, kind: "booking_refund", staffId: admin.id });
     } catch {
       /* logged in sendEmail */
     }
   }
-  return json(200, { ok: true, mode: "refund", amountCents, tickets: seatsToFree || undefined, fullyRefunded });
+  return json(200, { ok: true, mode: "refund", amountCents, giftReturnedCents, tickets: seatsToFree || undefined, fullyRefunded });
 }

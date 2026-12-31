@@ -65,7 +65,9 @@ export async function onRequestPost(context) {
     .prepare(
       `SELECT s.id AS session_id, s.org_id, s.capacity, s.seats_sold, s.status AS session_status,
               s.start_at, s.end_at,
-              p.id AS product_id, p.title, p.kind, p.price_cents, p.tax_rate, p.booking_fee_rate,
+              p.id AS product_id, p.title, p.kind,
+              -- the event's own price wins over the product default (same as session.js)
+              COALESCE(s.price_cents, p.price_cents) AS price_cents, p.tax_rate, p.booking_fee_rate,
               p.status AS product_status, p.waiver_required, p.venue_key,
               (SELECT e.address FROM events e WHERE e.id = s.staff_event_id) AS venue_address
          FROM booking_sessions s

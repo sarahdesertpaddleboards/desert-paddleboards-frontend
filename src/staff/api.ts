@@ -209,6 +209,8 @@ export interface BookingOrder {
   refundableCents: number;
   /** Card amount per ticket, for previewing a per-ticket refund. */
   cardPerTicketCents: number;
+  /** What "give credit" would issue: total less anything already returned. */
+  creditableCents: number;
   /** Set when this order was credited (a gift code issued). */
   creditCode: string | null;
 }
@@ -461,7 +463,7 @@ export const staffApi = {
     bookingOrders: (sessionId: string) =>
       call<{ orders: BookingOrder[]; attending: number }>("GET", `/admin/booking-orders?session=${encodeURIComponent(sessionId)}`),
     refundOrder: (input: { orderId: string; mode: "refund" | "credit"; tickets?: number; amountCents?: number; reason?: string }) =>
-      call<{ ok: true; mode: "refund" | "credit"; amountCents: number; tickets?: number; creditCode?: string; fullyRefunded?: boolean }>(
+      call<{ ok: true; mode: "refund" | "credit"; amountCents: number; giftReturnedCents?: number; tickets?: number; creditCode?: string; fullyRefunded?: boolean }>(
         "POST",
         "/admin/booking-orders",
         input,
