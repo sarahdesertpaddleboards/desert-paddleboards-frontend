@@ -84,12 +84,15 @@ Tests: `pnpm test` (runs the real handlers on an in-memory SQLite copy of the sc
    The test copy holds back every email and text except sign-in links (`STAFF_HOLD_MESSAGES`).
    This applies to anything deployed with `[env.preview]`, so booking emails are held there too.
 
-**Website editing** needs a GitHub key. Nick creates it: GitHub → Settings → Developer
-settings → Fine-grained tokens → only `desert-paddleboards-frontend` → Contents: read and
-write → longest expiry allowed (put a reminder in the calendar). Then:
-`pnpm cf pages secret put GITHUB_CONTENT_TOKEN --project-name desert-paddleboards --env preview`
-(and `--env production` later). On the test copy it writes to a branch called
-`assistant-content-test`, which has to exist. Without the key everything else still works.
+**Website editing** needs a GitHub key. It has to be made while signed in to GitHub as
+`sarahdesertpaddleboards`, the account that owns the repo: GitHub's fine-grained keys don't
+work for collaborators. Settings → Developer settings → Fine-grained tokens → only
+`desert-paddleboards-frontend` → Contents: read and write, nothing else → 1 year (put a
+reminder in the calendar). Then, from `desert-paddleboards-frontend/`:
+`pnpm cf pages secret put GITHUB_CONTENT_TOKEN --project-name desert-paddleboards`
+and redeploy, because a new secret only applies to the next deploy. For the test copy add
+`--env preview`; there it writes to a branch called `assistant-content-test`, which has to
+exist. Without the key everything else still works.
 
 **Production**
 1. `pnpm cf d1 migrations apply dpb-staff --remote`
