@@ -7,17 +7,20 @@ import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { messagesHeld } from "../staff/email.js";
 import { HttpError } from "../staff/http.js";
 import { logAction } from "./approvals.js";
+import { analyticsTools } from "./tools/analytics.js";
 import { bookingTools } from "./tools/bookings.js";
 import { briefingTools } from "./tools/briefing.js";
 import { payTools } from "./tools/pay.js";
 import { staffingTools } from "./tools/staffing.js";
 import { websiteTools } from "./tools/website.js";
 
-export const TOOLS = [...briefingTools, ...staffingTools, ...payTools, ...bookingTools, ...websiteTools];
+export const TOOLS = [...briefingTools, ...staffingTools, ...payTools, ...bookingTools, ...analyticsTools, ...websiteTools];
 
 export const INSTRUCTIONS = `Runs Desert Paddleboards (Arizona): staff events, sign-ups, pay records, bookings and website content. The user is an admin (Sarah, Shellie or Nick).
 
-- Questions like "where are we at?" or "who needs deciding on?": call briefing once, then lead with what needs a decision, soonest first. Go through decisions one event at a time and offer to act.
+- This covers events, staff, pay records, website content, session bookings, and website visits and sales (website_traffic, from Google Analytics). It does not see social media reach, ad spend, email or reviews.
+- "Where are we at?" or "how's the business?" means the whole business. briefing is only the events part: give it a few lines, add website_traffic and any other connected sources, and say plainly which areas you can't see.
+- "How are sign-ups?" or "who needs deciding on?": call briefing once, then lead with what needs a decision, soonest first. Go through decisions one event at a time and offer to act.
 - When a tool answers needs_yes, nothing has happened yet. Show the preview including any warnings, wait for a clear yes in the chat, then call it again with the same details plus approval_code. Never approve on the user's behalf.
 - Pay varies by person and event. Always ask for the amount. Never guess it, suggest it or copy it from another event.
 - When picking people, use skills, events worked and clashes from the tools. Recommend if asked; the user decides.
@@ -41,7 +44,6 @@ const REGISTRY = TOOLS.map((def) => ({
   config: { title: def.title, description: def.description, inputSchema: def.input.strict(), annotations: { title: def.title, ...HINTS[def.kind] } },
 }));
 
-/** Run one tool. `ctx`: { env, db, origin, staff, clientName, waitUntil }. */
 /** The staff API counts a held message as handled. On the test copy, say it was not sent. */
 function reportHeld(value) {
   if (Array.isArray(value)) return value.map(reportHeld);
@@ -54,6 +56,7 @@ function reportHeld(value) {
   return out;
 }
 
+/** Run one tool. `ctx`: { env, db, origin, staff, clientName, waitUntil }. */
 export async function runTool(def, ctx, args) {
   const entries = [];
   const t = { ...ctx, log: (summary) => entries.push(summary) };

@@ -100,7 +100,7 @@ export const briefingTools = [
     title: "Where are we at?",
     kind: "read",
     description:
-      "START HERE for 'where are we at', 'which events am I missing people for', 'who needs deciding on', 'what's new'. Covers sign-ups, gaps, people waiting for an answer, public sessions missing from the staff schedule, pay owed, website dates and bookings.",
+      "Events and staffing round-up: 'how are sign-ups', 'which events am I missing people for', 'who needs deciding on', 'what's new'. Only one part of a whole-business 'where are we at'. Covers sign-ups, gaps, people waiting for an answer, public sessions missing from the staff schedule, pay owed, website dates and bookings.",
     input: z.object({ days: z.number().int().min(1).max(120).optional().describe("How far ahead, default 30") }),
     async run(t, a) {
       const days = a.days ?? 30;

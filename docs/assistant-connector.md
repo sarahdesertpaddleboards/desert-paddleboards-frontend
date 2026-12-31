@@ -35,6 +35,7 @@ away admin or deactivate them: it stops on their next message.
 | Pay records | `pay_summary` `mark_paid` |
 | Venues, reminders, sync | `venues` `save_venue` `staff_tool_settings` |
 | Bookings (read-only) | `bookings_overview` `guest_list` |
+| Website visits and sales (read-only) | `website_traffic` |
 | Website (same files as Pages CMS) | `website_content` `change_class_dates` `save_class` `save_shop_product` `change_videos` `undo_website_change` |
 
 Left out on purpose: refunds and credits, admin rights, payout details, sign-in links,
@@ -93,6 +94,14 @@ reminder in the calendar). Then, from `desert-paddleboards-frontend/`:
 and redeploy, because a new secret only applies to the next deploy. For the test copy add
 `--env preview`; there it writes to a branch called `assistant-content-test`, which has to
 exist. Without the key everything else still works.
+
+**Google Analytics** needs a view-only Google key, stored as the `GA4_SERVICE_ACCOUNT` secret
+(the whole JSON file). In Google Cloud, project `polar-cargo-499509-b6`: switch on the
+"Google Analytics Data API", make a service account with no roles, and add a JSON key. In
+Google Analytics → Admin → Property access management, add the service account's email as
+**Viewer**. Then, from `desert-paddleboards-frontend/`:
+`pnpm cf pages secret put GA4_SERVICE_ACCOUNT --project-name desert-paddleboards < key.json`,
+delete the file, and redeploy. Without it, `website_traffic` says it isn't connected.
 
 **Production**
 1. `pnpm cf d1 migrations apply dpb-staff --remote`

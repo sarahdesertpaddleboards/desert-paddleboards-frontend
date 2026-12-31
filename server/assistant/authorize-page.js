@@ -37,7 +37,7 @@ export function page(view, status = 200) {
   } else {
     body = `<h1>Let ${app} help run Desert Paddleboards?</h1>
       <p>You're signed in as <strong>${escapeHtml(view.staffName)}</strong>. It will be able to:</p>
-      <ul><li>see and change events, staff and pay records</li><li>see bookings and guest lists</li><li>change class dates, shop items and videos on the website</li></ul>
+      <ul><li>see and change events, staff and pay records</li><li>see bookings and guest lists</li><li>see website visits and sales from Google Analytics</li><li>change class dates, shop items and videos on the website</li></ul>
       <p>It shows you first, and waits for your yes, before it messages anyone, changes a price or removes something. It can't move money.</p>
       <form method="post" action="/oauth/authorize${escapeHtml(view.query)}">
       <button name="decision" value="allow">Allow</button><button class="quiet" name="decision" value="deny">Not now</button></form>

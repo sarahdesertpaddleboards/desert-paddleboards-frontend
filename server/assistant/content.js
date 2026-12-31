@@ -9,7 +9,7 @@ import { when } from "./shared.js";
 
 const bad = (msg) => new HttpError(400, "check_failed", msg);
 const iso = (s) => `${s.date}T${s.time}:00-07:00`;
-const addDays = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const addDays = (key, n) => new Date(Date.parse(`${key}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const weekday = (s) => when(iso(s)).slice(0, 3);
 export const sessionText = (s) => when(iso(s), s.endTime ? `${s.date}T${s.endTime}:00-07:00` : null);
 
