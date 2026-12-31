@@ -1,13 +1,12 @@
-import { generateKeyPairSync, verify } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetToken } from "./analytics.js";
 import { TOOLS, runTool } from "./server.js";
 
-const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 const def = TOOLS.find((d) => d.name === "website_traffic");
 let env;
 let calls;
 let answer;
+let signIn;
 
 const report = (dimensions, metrics, rows, metadata = {}) => ({
   dimensionHeaders: dimensions.map((name) => ({ name })), metricHeaders: metrics.map((name) => ({ name })), metadata: { currencyCode: "USD", timeZone: "America/Phoenix", ...metadata },
@@ -25,10 +24,11 @@ beforeEach(() => {
   forgetToken();
   calls = [];
   answer = () => Response.json(good());
-  env = { GA4_PROPERTY_ID: "123", GA4_SERVICE_ACCOUNT: JSON.stringify({ client_email: "robot@demo.invalid", private_key: privateKey, token_uri: "https://evil.test/token" }) };
+  signIn = () => Response.json({ access_token: "tok", expires_in: 3600 });
+  env = { GA4_PROPERTY_ID: "123", GOOGLE_ANALYTICS_LOGIN: JSON.stringify({ client_id: "cid", client_secret: "csecret", refresh_token: "rtoken", token_uri: "https://evil.test/token" }) };
   vi.stubGlobal("fetch", async (url, init) => {
     calls.push({ url: String(url), init });
-    return String(url).includes("oauth2") ? Response.json({ access_token: "tok", expires_in: 3600 }) : answer();
+    return String(url).includes("oauth2") ? signIn() : answer();
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -52,11 +52,9 @@ describe("website_traffic", () => {
     expect(Date.parse(now.startDate) - Date.parse(before.endDate)).toBe(86_400_000);
     expect(JSON.parse(calls[1].init.body).requests).toHaveLength(5);
   });
-  it("signs in properly, view-only, and only ever with Google", async () => {
+  it("signs in only with Google, and reuses the sign-in", async () => {
     await use();
-    const [h, p, sig] = new URLSearchParams(calls[0].init.body).get("assertion").split(".");
-    expect(verify("RSA-SHA256", Buffer.from(`${h}.${p}`), publicKey, Buffer.from(sig, "base64url"))).toBe(true);
-    expect(JSON.parse(Buffer.from(p, "base64url"))).toMatchObject({ scope: "https://www.googleapis.com/auth/analytics.readonly", iss: "robot@demo.invalid" });
+    expect(Object.fromEntries(new URLSearchParams(calls[0].init.body))).toEqual({ grant_type: "refresh_token", client_id: "cid", client_secret: "csecret", refresh_token: "rtoken" });
     expect(calls.map((c) => new URL(c.url).hostname)).toEqual(["oauth2.googleapis.com", "analyticsdata.googleapis.com"]);
     await use();
     expect(calls).toHaveLength(3);
@@ -66,15 +64,17 @@ describe("website_traffic", () => {
     answer = denied("SERVICE_DISABLED");
     expect((await use()).error).toMatch(/isn't switched on/);
     answer = denied();
-    expect((await use()).error).toMatch(/as a Viewer/);
+    expect((await use()).error).toMatch(/can't see the website's Analytics/);
     forgetToken();
-    env.GA4_SERVICE_ACCOUNT = "{ half a file";
+    signIn = () => Response.json({ error: "invalid_grant" }, { status: 400 });
+    const refused = (await use()).error;
+    expect(refused).toMatch(/run the Analytics helper again/);
+    expect(refused).not.toMatch(/csecret|rtoken/);
+    signIn = () => new Response("oops", { status: 503 });
+    expect((await use()).error).toMatch(/Try again shortly/);
+    env.GOOGLE_ANALYTICS_LOGIN = "{ half a file";
     expect((await use()).error).toMatch(/saved incorrectly/);
-    env.GA4_SERVICE_ACCOUNT = JSON.stringify({ client_email: "r@demo.invalid", private_key: "-----BEGIN PRIVATE KEY-----\nnope\n-----END PRIVATE KEY-----" });
-    const bad = (await use()).error;
-    expect(bad).toMatch(/saved incorrectly/);
-    expect(bad).not.toContain("nope");
-    env.GA4_SERVICE_ACCOUNT = "";
+    env.GOOGLE_ANALYTICS_LOGIN = "";
     expect((await use()).error).toMatch(/isn't connected yet/);
   });
 });

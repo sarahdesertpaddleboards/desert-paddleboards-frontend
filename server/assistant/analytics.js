@@ -1,59 +1,47 @@
 /**
- * Google Analytics, read-only. A Google "service account" (a robot login that
- * can only view this one property) signs in with a key kept in the
- * GA4_SERVICE_ACCOUNT secret: the whole JSON file Google gives you.
+ * Google Analytics, read-only. Someone who can see the property approved
+ * view-only access once (scripts/connect-analytics.mjs). That approval is kept
+ * in the GOOGLE_ANALYTICS_LOGIN secret as { client_id, client_secret, refresh_token }.
+ * Service account keys are blocked by the organisation's Google policy; leave it on.
  */
 import { HttpError } from "../staff/http.js";
 
-const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const encoder = new TextEncoder();
-const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
-const b64json = (value) => b64url(encoder.encode(JSON.stringify(value)));
 
-let cached = null; // { email, token, until }: saves a sign-in when the same worker is reused.
+let cached = null; // { login, token, until }: saves a sign-in when the same worker is reused.
 export const forgetToken = () => { cached = null; };
 
-export const analyticsConfigured = (env) => Boolean(env.GA4_SERVICE_ACCOUNT && env.GA4_PROPERTY_ID);
+export const analyticsConfigured = (env) => Boolean(env.GOOGLE_ANALYTICS_LOGIN && env.GA4_PROPERTY_ID);
 
-function readKey(env) {
+function readLogin(env) {
   try {
-    const key = JSON.parse(env.GA4_SERVICE_ACCOUNT);
-    if (key.client_email && key.private_key) return key;
+    const login = JSON.parse(env.GOOGLE_ANALYTICS_LOGIN);
+    if (login.client_id && login.client_secret && login.refresh_token) return login;
   } catch { /* handled below */ }
-  throw new HttpError(503, "analytics_key", "The Google Analytics key was saved incorrectly. Nick needs to save the whole JSON file again.");
+  throw new HttpError(503, "analytics_login", "The Google Analytics approval was saved incorrectly. Nick needs to run the Analytics helper again.");
 }
 
 async function accessToken(env) {
-  const key = readKey(env);
-  if (cached?.email === key.client_email && cached.until > Date.now()) return cached.token;
-  const now = Math.floor(Date.now() / 1000);
-  const unsigned = `${b64json({ alg: "RS256", typ: "JWT" })}.${b64json({ iss: key.client_email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 })}`;
-  let signature;
-  try {
-    const der = Uint8Array.from(atob(key.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
-    const signer = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
-    signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", signer, encoder.encode(unsigned));
-  } catch {
-    throw new HttpError(503, "analytics_key", "The Google Analytics key was saved incorrectly. Nick needs to save the whole JSON file again.");
-  }
+  const login = readLogin(env);
+  if (cached?.login === login.refresh_token && cached.until > Date.now()) return cached.token;
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${b64url(signature)}` }).toString(),
+    body: new URLSearchParams({ grant_type: "refresh_token", client_id: login.client_id, client_secret: login.client_secret, refresh_token: login.refresh_token }).toString(),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {
     console.error("ga4 sign-in failed", res.status, data.error);
-    throw new HttpError(503, "analytics_signin", "Google refused the Analytics key. It may have been deleted. Nick needs to make a new one.");
+    if (res.status >= 500 || res.status === 429) throw new HttpError(502, "analytics_down", "Google didn't answer properly just now. Try again shortly.");
+    throw new HttpError(503, "analytics_signin", "Google no longer accepts the Analytics approval. Nick needs to run the Analytics helper again.");
   }
-  cached = { email: key.client_email, token: data.access_token, until: Date.now() + (Number(data.expires_in) - 120) * 1000 };
+  cached = { login: login.refresh_token, token: data.access_token, until: Date.now() + (Number(data.expires_in) - 120) * 1000 };
   return cached.token;
 }
 
 /** Up to 5 reports in one request. Rows come back as { dimension: value, metric: number }. */
 export async function runReports(env, requests) {
-  if (!analyticsConfigured(env)) throw new HttpError(503, "not_set_up", "Google Analytics isn't connected yet. Nick needs to add the key (docs/assistant-connector.md).");
+  if (!analyticsConfigured(env)) throw new HttpError(503, "not_set_up", "Google Analytics isn't connected yet. Nick needs to run the Analytics helper (docs/assistant-connector.md).");
   const token = await accessToken(env);
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(env.GA4_PROPERTY_ID)}:batchRunReports`, {
     method: "POST",
@@ -65,7 +53,7 @@ export async function runReports(env, requests) {
     const reason = data.error?.details?.find((d) => d.reason)?.reason;
     console.error("ga4 report failed", res.status, data.error?.status, reason);
     if (reason === "SERVICE_DISABLED") throw new HttpError(503, "analytics_api_off", "The Google Analytics Data API isn't switched on in Google Cloud yet. Nick can switch it on.");
-    if (res.status === 403) throw new HttpError(503, "analytics_access", "Google knows the key, but it can't see this Analytics property. Add the service account's email as a Viewer in Analytics.");
+    if (res.status === 403) throw new HttpError(503, "analytics_access", "The Google login that approved this can't see the website's Analytics. Nick needs to run the Analytics helper again with a login that can.");
     if (res.status === 429) throw new HttpError(503, "analytics_busy", "Google Analytics has had too many requests. Try again in an hour.");
     throw new HttpError(502, "analytics_down", "Google Analytics didn't answer properly just now. Try again shortly.");
   }

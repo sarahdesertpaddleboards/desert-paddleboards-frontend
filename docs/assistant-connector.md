@@ -95,13 +95,18 @@ and redeploy, because a new secret only applies to the next deploy. For the test
 `--env preview`; there it writes to a branch called `assistant-content-test`, which has to
 exist. Without the key everything else still works.
 
-**Google Analytics** needs a view-only Google key, stored as the `GA4_SERVICE_ACCOUNT` secret
-(the whole JSON file). In Google Cloud, project `polar-cargo-499509-b6`: switch on the
-"Google Analytics Data API", make a service account with no roles, and add a JSON key. In
-Google Analytics → Admin → Property access management, add the service account's email as
-**Viewer**. Then, from `desert-paddleboards-frontend/`:
-`pnpm cf pages secret put GA4_SERVICE_ACCOUNT --project-name desert-paddleboards < key.json`,
-delete the file, and redeploy. Without it, `website_traffic` says it isn't connected.
+**Google Analytics** is read with a one-time, view-only approval from a Google login that can
+see the property, stored as the `GOOGLE_ANALYTICS_LOGIN` secret. (Service account keys are
+blocked by the organisation's Google policy. Leave that on.) To set it up or renew it, in
+Google Cloud project `polar-cargo-499509-b6`:
+1. Switch on the "Google Analytics Data API".
+2. Google Auth Platform: audience **Internal**. Clients → Create client → **Desktop app** →
+   download the JSON.
+3. From `desert-paddleboards-frontend/`, run `node scripts/connect-analytics.mjs`, sign in as
+   admin@desertpaddleboards.com and allow it. The helper checks it works and saves the secret.
+4. Delete the downloaded JSON and redeploy.
+
+Without it, `website_traffic` says it isn't connected.
 
 **Production**
 1. `pnpm cf d1 migrations apply dpb-staff --remote`
