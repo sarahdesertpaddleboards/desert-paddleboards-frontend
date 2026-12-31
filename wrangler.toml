@@ -15,6 +15,7 @@ pages_build_output_dir = "dist"
 #   RESEND_API_KEY                — sends login links + confirmations
 #   STAFF_BOOTSTRAP_ADMIN_EMAILS  — comma list; these emails become admins on first login
 #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM — shift texts (see docs/staff-tool.md)
+#   GITHUB_CONTENT_TOKEN — lets the assistant connector edit website content (docs/assistant-connector.md)
 #   SMS_TEST_NUMBERS              — optional; when set, only these numbers get texts
 # Vars: STAFF_EMAIL_FROM, STAFF_EMAIL_REPLY_TO (see [vars]).
 #
@@ -25,6 +26,7 @@ pages_build_output_dir = "dist"
 # Use `pnpm cf …` to run wrangler against that account.
 
 [vars]
+CONTENT_BRANCH = "main"
 STAFF_EMAIL_FROM = "Desert Paddleboards <sarah@desertpaddleboards.com>"
 STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
 
@@ -35,6 +37,10 @@ database_id = "7801177c-5e8f-4679-b0dd-319df6027cfe"
 
 [env.preview]
 [env.preview.vars]
+# Test site: hold every email and text except sign-in links (server/staff/email.js).
+STAFF_HOLD_MESSAGES = "1"
+# Website edits made through the test connector go to this branch, never to main.
+CONTENT_BRANCH = "assistant-content-test"
 STAFF_EMAIL_FROM = "Desert Paddleboards (test) <sarah@desertpaddleboards.com>"
 STAFF_EMAIL_REPLY_TO = "sarah@desertpaddleboards.com"
 

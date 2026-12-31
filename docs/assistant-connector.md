@@ -1,0 +1,97 @@
+# Assistant connector (`/mcp`)
+
+Lets an admin run the staff tool, website content and bookings by asking their own
+Claude or ChatGPT, instead of having it click through the website. It is an MCP server
+inside this site: `https://desertpaddleboards.com/mcp`.
+
+Status: built 31 Dec 2026 on `feature/claude-connector`. **Not deployed.**
+
+## Connecting (Sarah, Shellie)
+
+You need to be an admin in the staff tool (People → Make admin). Do this on a computer.
+
+**Claude:** Settings → Connectors → Add custom connector → paste
+`https://desertpaddleboards.com/mcp` → Connect → sign in with your staff email → Allow.
+Works on every plan (the free plan allows one custom connector) and then in the phone app
+too. On a Team plan the account owner adds it first.
+
+**ChatGPT:** OpenAI's help page (checked 31 Dec 2026) lists custom MCP servers for
+Business, Enterprise and Edu, on the web only. It doesn't mention Plus, so assume Plus
+can't until someone has tried it.
+
+Optional, for Claude: add the skill in `assistant-skill/desert-paddleboards/`. The
+connector works without it; the skill adds the briefing order and the Business Map jobs.
+
+**Disconnecting:** remove it in Claude/ChatGPT. To cut someone off from our side, take
+away admin or deactivate them: it stops on their next message.
+
+## What it can do
+
+| Area | Tools |
+|---|---|
+| Overview | `briefing` |
+| Events | `list_events` `get_event` `create_event` `update_event` `cancel_event` |
+| People | `confirm_staff` `remove_staff` `list_staff` `save_staff` |
+| Pay records | `pay_summary` `mark_paid` |
+| Venues, reminders, sync | `venues` `save_venue` `staff_tool_settings` |
+| Bookings (read-only) | `bookings_overview` `guest_list` |
+| Website (same files as Pages CMS) | `website_content` `change_class_dates` `save_class` `save_shop_product` `change_videos` `undo_website_change` |
+
+Left out on purpose: refunds and credits, admin rights, payout details, sign-in links,
+staffing templates, photos, FareHarbor changes.
+
+### Show first, then do
+
+Anything that messages people, changes a price or removes something returns a preview and
+a code (`server/assistant/approvals.js`). It only goes ahead on a second call with the same
+details and that code. A code works once, for 15 minutes, for that person, and stops
+working if the facts behind the preview changed (someone else was confirmed, the file was edited).
+The code proves a preview was made, not that a person read it: Claude and ChatGPT's own
+"allow this tool?" prompts are the other half, so leave those on for the change tools.
+
+### Bookings before and after FareHarbor
+
+- **Now:** `bookings_overview` shows FareHarbor sessions with places still open and whether
+  anyone has booked. FareHarbor's public data has no head counts or names.
+- **After the switch:** both tools read `products`, `booking_sessions`, `orders` and
+  `payments`, and start working by themselves once the booking-engine migrations
+  (0005-0012) are in the database. If those tables change, update `server/assistant/bookings.js`.
+
+## How it's built
+
+- `functions/mcp.js` checks the token, then hands over to `server/assistant/server.js`
+  (tool list, rules given to every assistant) using `@modelcontextprotocol/server`.
+- Tools call the **existing** `functions/staff-api/admin/*` handlers in-process as the
+  signed-in admin, so the website and the assistant can't drift apart.
+- Sign-in: `server/assistant/oauth.js` + `functions/oauth/*` + `functions/.well-known/*`.
+  OAuth 2.1 with PKCE on top of the staff magic-link login. Codes are only ever sent to
+  claude.ai, claude.com, chatgpt.com or the user's own computer. Tokens are stored hashed;
+  1-hour access, 90-day refresh with rotation.
+- `assistant_log` records what was changed, by whom. No message text or guest details.
+- People are handled 3 at a time because the free Cloudflare plan allows about 50 database
+  queries per request.
+- Website edits commit to `CONTENT_BRANCH` with `[assistant]` in the message; the usual
+  deploy publishes them. "Put it back" only undoes the assistant's own latest change.
+
+Tests: `pnpm test` (runs the real handlers on an in-memory SQLite copy of the schema).
+
+## Going live
+
+**Test copy first**
+1. Migration on the test database: `pnpm cf d1 migrations apply dpb-staff-preview --remote --env preview`
+2. Push the branch. It deploys to `https://feature-claude-connector.desert-paddleboards.pages.dev`.
+3. Add `…pages.dev/mcp` as a connector in Nick's Claude and try it.
+   The test copy holds back every email and text except sign-in links (`STAFF_HOLD_MESSAGES`).
+   This applies to anything deployed with `[env.preview]`, so booking emails are held there too.
+
+**Website editing** needs a GitHub key. Nick creates it: GitHub → Settings → Developer
+settings → Fine-grained tokens → only `desert-paddleboards-frontend` → Contents: read and
+write → longest expiry allowed (put a reminder in the calendar). Then:
+`pnpm cf pages secret put GITHUB_CONTENT_TOKEN --project-name desert-paddleboards --env preview`
+(and `--env production` later). On the test copy it writes to a branch called
+`assistant-content-test`, which has to exist. Without the key everything else still works.
+
+**Production**
+1. `pnpm cf d1 migrations apply dpb-staff --remote`
+2. Merge `origin/staff`, then this branch, into `main`.
+3. Sarah connects first; Shellie after a few days.

@@ -22,6 +22,11 @@ export function isDemoAddress(email) {
   return /\.invalid$/i.test(String(email ?? "").trim());
 }
 
+/** The test site (wrangler.toml [env.preview]) holds back every message except sign-in links. */
+export function messagesHeld(env) {
+  return env.STAFF_HOLD_MESSAGES === "1";
+}
+
 async function logEmail(db, entry) {
   try {
     await db
@@ -55,6 +60,12 @@ export async function sendEmail(env, db, { to, subject, html, text, kind, staffI
   // domain: act as if sent so the demo reads normally, but never send.
   if (isDemoAddress(to)) {
     await logEmail(db, { to, subject, kind, staffId, eventId, status: "skipped", error: "demo_address" });
+    return { ok: true, skipped: true };
+  }
+  // Test site: only sign-in links go out; everything else acts as if sent, so
+  // trying things there can never message real staff or customers.
+  if (messagesHeld(env) && kind !== "login_link") {
+    await logEmail(db, { to, subject, kind, staffId, eventId, status: "skipped", error: "held_test_site" });
     return { ok: true, skipped: true };
   }
   if (!env.RESEND_API_KEY) {

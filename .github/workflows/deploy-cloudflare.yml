@@ -22,7 +22,10 @@ on:
     # against [env.preview] (D1 dpb-staff-preview). The old staff.* preview host
     # now redirects to the live site, so a feature branch gets its own clean
     # preview alias. Remove this entry once it merges to main or is retired.
-    branches: [main, staff, feature/staff-playbooks]
+    #
+    # `feature/claude-connector` is the assistant connector (/mcp). Its preview
+    # holds back every message except sign-in links. See docs/assistant-connector.md.
+    branches: [main, staff, feature/staff-playbooks, feature/claude-connector]
   workflow_dispatch: # lets you trigger a deploy by hand from the Actions tab
 
 env:

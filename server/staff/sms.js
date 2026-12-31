@@ -80,6 +80,11 @@ export async function sendSms(env, db, { to, body, kind, staffId, eventId }) {
     await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "demo_number" });
     return { ok: true, skipped: true };
   }
+  // Test site: hold everything but sign-in links (see messagesHeld in email.js).
+  if (env.STAFF_HOLD_MESSAGES === "1" && kind !== "login_link") {
+    await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "held_test_site" });
+    return { ok: true, skipped: true };
+  }
   if (!smsConfigured(env)) {
     if (env.STAFF_ENV === "local") console.log(`[staff-api] LOCAL text to ${phone}: ${body}`);
     await logSms(db, { to: phone, body, kind, staffId, eventId, status: "skipped", error: "twilio_not_configured" });
