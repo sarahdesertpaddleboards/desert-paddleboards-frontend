@@ -4,7 +4,7 @@ Lets an admin run the staff tool, website content and bookings by asking their o
 Claude or ChatGPT, instead of having it click through the website. It is an MCP server
 inside this site: `https://desertpaddleboards.com/mcp`.
 
-Status: built 31 Dec 2026 on `feature/claude-connector`. **Not deployed.**
+Status: live since 31 Dec 2026. Website editing is off until `GITHUB_CONTENT_TOKEN` is set.
 
 ## Connecting (Sarah, Shellie)
 
