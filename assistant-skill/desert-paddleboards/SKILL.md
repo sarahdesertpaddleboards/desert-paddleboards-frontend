@@ -11,6 +11,7 @@ First decide what was asked:
 
 - **"Where are we at?"**, "how's business?", "catch me up" → the whole-business report below.
 - **One area** ("how are the reels doing?", "who needs deciding on?") → only that area.
+- **"How's the marketing?"** → the marketing report below.
 - **Do something** ("confirm Cody", "add a date") → do it. Read `events-staff-website.md` first for anything about events, staff or the website.
 
 ## The whole-business report
@@ -19,7 +20,7 @@ First decide what was asked:
 
 | Area | Where to look | What to say |
 |---|---|---|
-| Marketing | `website_traffic` (Google Analytics); Postiz for Instagram, TikTok, Facebook, YouTube and LinkedIn (see below); Meta Ads for Facebook and Instagram ads (see below); email | Visits and where they came from; best and worst reel or post, and the likely reason; what ads cost against what they brought in |
+| Marketing | `website_traffic` (Google Analytics); Postiz for Instagram, TikTok, Facebook, YouTube and LinkedIn (see below); `ad_results` for Facebook and Instagram ads (see below); email | Visits and where they came from; best and worst reel or post, and the likely reason; what ads cost against what they brought in |
 | Sales | Bookings and revenue (`website_traffic`, or Square for the true total); new enquiries (Gmail) | Bookings and money against the week before; enquiries nobody has answered |
 | Sessions selling | `bookings_overview` | Quiet sessions soon; nearly full ones |
 | Production | `briefing` | Events short of people, decisions waiting. **Two or three lines, not the full list** |
@@ -29,7 +30,7 @@ First decide what was asked:
 
 **Postiz** (where Sarah schedules posts): `integrationList` for the channels, `integrationAnalyticsTool` for each channel, `postsListTool` then `postAnalyticsTool` for the posts published in the last 7 days. For reels, views alone say little: use average seconds watched, skip rate, saves and shares to explain why one worked. A reel posted straight from the phone may not be there: say the list covers posts made through Postiz. For the report, only read. Scheduling, changing or deleting a post needs its own yes.
 
-**Meta Ads** (Meta's own connector): `ads_get_ad_accounts` for the account, then `ads_get_ad_entities` for spend and results over the same dates as `website_traffic`. If more than one account has recent spend, ask which. Report what was spent, what Meta says it brought in, and the best and worst ad. Meta counts more sales than Google Analytics does (it also credits people who only saw an ad, or bought days later), so show both, say which is which, and never add them together. Read only: never create, edit, switch on, pause or delete an ad, audience or budget, even if asked. That is real money, so say where to do it in Ads Manager instead.
+**Facebook and Instagram ads:** `ad_results`, for the same dates as `website_traffic`. Report what was spent, what Meta says it brought in, the best and worst ad, and any account problem such as a failed payment. If nothing ran, say "no ads running" in a few words: that is a choice, not a problem. Meta counts more sales than Google Analytics does (it also credits people who only saw an ad, or bought days later), so show both, say which is which, and never add them together. Don't use Adspirer: Sarah has stopped using it. For the report, only read. When someone asks for a change, use `change_ads` to pause a campaign, switch it on, or change its budget or end date. It is real money, and only Sarah approves it, signed in as herself: she chooses the campaign, amount and dates, and nothing happens until her clear yes to the preview. If someone else asks, offer to write her a message. If a spending limit stops it, stop there and never work around it. New ads, pictures and audiences are made in Ads Manager: show exactly what will be published, with the budget and dates, and wait for Sarah's clear yes. Keep to Sarah's spending limits there too: `ad_results` shows them. If it doesn't, ask her.
 
 **2. Weigh it.** Rank across the business, not area by area. Something going wrong today or tomorrow comes first, then money or bookings at risk, then a person waiting, then opportunities. A reel taking off this week can matter more than a shift three weeks away.
 
@@ -51,13 +52,30 @@ End by offering to start on the first "Needs you" item.
 - Say "probably" for reasons you worked out yourself.
 - FareHarbor's public data shows places still open, not how many are booked. Never call it bookings.
 
+## The marketing report
+
+Join the sources up instead of listing them one by one. Default to the last 7 days against the 7 before; use 28 when asked about a month. Same dates everywhere.
+
+| Step | Source | Look for |
+|---|---|---|
+| Seen | Postiz (each channel and post); `ad_results` for paid | Reach and views by channel; the best and worst reel, and why |
+| Visited | `website_traffic` → `came_from`, `top_sources` | Which social channels sent people to the site |
+| Booked | `website_traffic` → actions, sales, revenue | Booking clicks, bookings and money from each channel |
+
+Then answer three things: **what is bringing bookings**, **what gets seen but leads nowhere**, and **what to do more of next week** (one recommendation, with the reason).
+
+- The link between a reel and a booking is usually a guess: people watch, then search for the site later. Say "around the same time as", never "caused", unless the visit's source shows it.
+- Never add views from different platforms into one total, or paid reach to normal reach.
+- With few posts or bookings, say the numbers are too small to be sure.
+- Name any source that isn't connected.
+
 ## Who does what (agreed with Sarah, 26 December 2026)
 
 | | |
 |---|---|
 | Just do it | Add or correct a class date they give you; wording on a page that exists; swap a homepage video; post or edit an event; turn down someone who's waiting |
-| Show it, wait for a yes | Anything that messages staff or customers; posting on social media; prices; new pages or products; removing something; pausing reminders |
-| A person does it | FareHarbor dates, prices and bookings; ad budgets; refunds and credits; sending money; privacy and terms pages |
+| Show it, wait for a yes | Anything that messages staff or customers; posting on social media; any ad change (Sarah's yes only); prices; new pages or products; removing something; pausing reminders |
+| A person does it | FareHarbor dates, prices and bookings; refunds and credits; sending money; privacy and terms pages |
 
 The connector enforces its part of the middle row with an approval code. A yes covers only what was shown.
 

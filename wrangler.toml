@@ -17,6 +17,7 @@ pages_build_output_dir = "dist"
 #   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM — shift texts (see docs/staff-tool.md)
 #   GITHUB_CONTENT_TOKEN — lets the assistant connector edit website content (docs/assistant-connector.md)
 #   GOOGLE_ANALYTICS_LOGIN — lets the assistant connector read Google Analytics, view-only (same guide)
+#   META_ADS_LOGIN — lets the assistant connector see Facebook and Instagram ads, and change them within limits (same guide)
 #   SMS_TEST_NUMBERS              — optional; when set, only these numbers get texts
 # Vars: STAFF_EMAIL_FROM, STAFF_EMAIL_REPLY_TO (see [vars]).
 #

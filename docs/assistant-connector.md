@@ -36,6 +36,7 @@ away admin or deactivate them: it stops on their next message.
 | Venues, reminders, sync | `venues` `save_venue` `staff_tool_settings` |
 | Bookings (read-only) | `bookings_overview` `guest_list` |
 | Website visits and sales (read-only) | `website_traffic` |
+| Facebook and Instagram ads | `ad_results`, `change_ads`* |
 | Website (same files as Pages CMS) | `website_content` `change_class_dates` `save_class` `save_shop_product` `change_videos` `undo_website_change` |
 
 Left out on purpose: refunds and credits, admin rights, payout details, sign-in links,
@@ -107,6 +108,28 @@ Google Cloud project `polar-cargo-499509-b6`:
 4. Delete the downloaded JSON and redeploy.
 
 Without it, `website_traffic` says it isn't connected.
+
+**Facebook and Instagram ads** come straight from Meta with a key stored as the `META_ADS_LOGIN`
+secret. (Meta's own ads connector isn't open to this ad account yet.) To set it up or renew it,
+signed in to Facebook as an admin of the business that owns the ad account:
+1. developers.facebook.com → My Apps → Create app, for the Marketing API, under that business.
+2. Business settings → System users → add one with the **Employee** role. Assign it the app, and
+   the Desert Paddleboards ad account with **Manage campaigns**. No other ad account.
+3. Generate a token for that app: expiry **Never**, and tick only **ads_read** and
+   **ads_management**. (With only `ads_read` it can look but never change anything.)
+4. From `desert-paddleboards-frontend/`, run `node scripts/connect-meta-ads.mjs`, paste the token
+   and type the two spending limits Sarah chose and the
+   email Sarah signs in to the staff area with. The helper refuses a key that can do anything beyond ads,
+   checks it works and saves the secret. Redeploy.
+
+Guardrails on `change_ads`: only Sarah can use it, with a preview and her yes every time; no campaign above the campaign limit;
+nothing that could take the calendar month (spent, plus what running ads can still spend) above
+the monthly limit; nothing switched on without an end date; no limit ever blocks a pause. The limits
+and the approver live in the secret, so they can only be changed by running the helper again. They cover changes
+made here, not ones made in Ads Manager, so also set Meta's own **account spending limit** under
+Ads Manager → Billing. That one stops every ad.
+
+Without the key, both tools say ads aren't connected.
 
 **Production**
 1. `pnpm cf d1 migrations apply dpb-staff --remote`
