@@ -22,7 +22,7 @@ export async function onRequestPost(context) {
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
 
   const event = await db.prepare("SELECT * FROM events WHERE id = ?1").bind(id).first();
-  if (!event) throw new HttpError(404, "not_found", "No such shift.");
+  if (!event) throw new HttpError(404, "not_found", "No such event.");
   if (event.status !== "cancelled") {
     await db.prepare("UPDATE events SET status = 'cancelled', updated_at = ?1 WHERE id = ?2").bind(nowIso(), id).run();
   }

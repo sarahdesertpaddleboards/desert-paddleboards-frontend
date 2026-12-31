@@ -23,7 +23,7 @@ export async function onRequestPost(context) {
   }
 
   const row = await getEventWithCounts(db, context.params.id);
-  if (!row) throw new HttpError(404, "not_found", "That shift doesn't exist any more.");
+  if (!row) throw new HttpError(404, "not_found", "That event doesn't exist any more.");
   const event = toPublicEvent(row);
   const existing = await db
     .prepare("SELECT * FROM applications WHERE event_id = ?1 AND staff_id = ?2")
@@ -34,10 +34,10 @@ export async function onRequestPost(context) {
     return json(200, { application: toPublicApplication(existing) });
   }
   if (existing?.status === "declined") {
-    throw new HttpError(409, "declined", "Sarah has picked someone else for this shift.");
+    throw new HttpError(409, "declined", "Sarah has picked someone else for this event.");
   }
-  if (event.status !== "open") throw new HttpError(409, "not_open", "This shift isn't taking names any more.");
-  if (event.isPast) throw new HttpError(409, "past", "This shift has already started.");
+  if (event.status !== "open") throw new HttpError(409, "not_open", "This event isn't taking names any more.");
+  if (event.isPast) throw new HttpError(409, "past", "This event has already started.");
 
   // Role: the one asked for, or the only one with room. "lead" from an older
   // page means event staff; the trailer is Sarah's call at confirm.
@@ -48,8 +48,26 @@ export async function onRequestPost(context) {
     throw new HttpError(400, "role_required", "Pick the role you'd like to work.");
   }
   if (openSpotsFor(event.roles, role) === 0) {
-    throw new HttpError(409, "role_full", `${ROLE_LABELS[role]} is already filled on this shift.`);
+    throw new HttpError(409, "role_full", `${ROLE_LABELS[role]} is already filled on this event.`);
   }
+
+  // Must have read the handbook for this role before putting your name down.
+  // Mirrors requiredBookKeyForRole in src/staff/playbooks.ts (kept in step here
+  // because that file is TS content the Function can't import). Any ticked
+  // version counts server-side; the UI also nudges to re-read a changed book.
+  const requiredBook = role === "artist" ? { key: "talent", title: "Talent" } : { key: "crew", title: "Event Crew" };
+  const hasRead = await db
+    .prepare("SELECT 1 FROM playbook_ack WHERE staff_id = ?1 AND book_key = ?2")
+    .bind(me.id, requiredBook.key)
+    .first();
+  if (!hasRead) {
+    throw new HttpError(
+      412,
+      "handbook_unread",
+      `Please read the ${requiredBook.title} handbook and tick that you've read it, then put your name down.`,
+    );
+  }
+
   const trailer = 0;
 
   const now = nowIso();

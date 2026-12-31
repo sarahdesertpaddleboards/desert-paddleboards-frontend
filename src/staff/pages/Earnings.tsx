@@ -46,8 +46,8 @@ export default function StaffEarnings() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile label="Waiting to be paid" value={e ? money(e.owedCents) : "…"} sub={e ? `${e.owedCount} shift${e.owedCount === 1 ? "" : "s"} worked` : ""} strong className="col-span-2 sm:col-span-1" />
-        <StatTile label="Coming up" value={e ? money(e.upcomingCents) : "…"} sub={e ? `${e.upcomingCount} confirmed shift${e.upcomingCount === 1 ? "" : "s"}` : ""} />
+        <StatTile label="Waiting to be paid" value={e ? money(e.owedCents) : "…"} sub={e ? `${e.owedCount} event${e.owedCount === 1 ? "" : "s"} worked` : ""} strong className="col-span-2 sm:col-span-1" />
+        <StatTile label="Coming up" value={e ? money(e.upcomingCents) : "…"} sub={e ? `${e.upcomingCount} confirmed event${e.upcomingCount === 1 ? "" : "s"}` : ""} />
         <StatTile label={`Paid in ${e?.thisYear ?? ""}`} value={e ? money(e.paidThisYearCents) : "…"} />
       </div>
 
@@ -65,7 +65,7 @@ export default function StaffEarnings() {
           <CardHeader>
             <CardTitle className="text-lg">{g.label}</CardTitle>
             <CardDescription>
-              {g.rows.length} shift{g.rows.length === 1 ? "" : "s"} · {money(g.cents)}
+              {g.rows.length} event{g.rows.length === 1 ? "" : "s"} · {money(g.cents)}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">

@@ -9,8 +9,8 @@ const KIND_LABELS: Record<string, string> = {
   confirmation: "Confirmation",
   invite: "Confirmation + invite",
   reminder: "Reminder (day before)",
-  removed: "Taken off the shift",
-  cancelled: "Shift cancelled",
+  removed: "Taken off the event",
+  cancelled: "Event cancelled",
 };
 
 /** Twilio error codes Sarah is likely to see, in plain words. */
@@ -113,7 +113,7 @@ export default function ShiftMessages({ eventId, applications, version }: { even
       <CardHeader>
         <CardTitle className="text-lg">Messages sent</CardTitle>
         <CardDescription>
-          Every email and text about this shift. Texts change to Delivered when the phone gets them. The day-before reminder goes out
+          Every email and text about this event. Texts change to Delivered when the phone gets them. The day-before reminder goes out
           about 24 hours ahead.
         </CardDescription>
       </CardHeader>
@@ -123,14 +123,14 @@ export default function ShiftMessages({ eventId, applications, version }: { even
         ) : !messages ? (
           <p className="p-4 text-sm text-muted-foreground">Loading…</p>
         ) : !people.length && !strays.length ? (
-          <p className="p-4 text-sm text-muted-foreground">Nothing sent about this shift yet.</p>
+          <p className="p-4 text-sm text-muted-foreground">Nothing sent about this event yet.</p>
         ) : (
           <ul className="divide-y divide-border">
             {people.map((a) => (
               <PersonMessages key={a.staffId} name={a.staff.name || a.staff.email} staff={a.staff} list={byStaff.get(a.staffId) ?? []} />
             ))}
             {strays.map((k) => (
-              <PersonMessages key={k} name="Someone no longer on this shift" list={byStaff.get(k) ?? []} />
+              <PersonMessages key={k} name="Someone no longer on this event" list={byStaff.get(k) ?? []} />
             ))}
           </ul>
         )}

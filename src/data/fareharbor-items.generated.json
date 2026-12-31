@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T11:02:04.373Z",
+  "generatedAt": "2026-12-31T00:23:18.785Z",
   "items": [
     {
       "itemId": 146393,
@@ -66,14 +66,14 @@
       "name": "Santa Paddle HO-HO-Holiday fun",
       "isUnlisted": false,
       "isRetail": false,
-      "venue": "Tempe Town Lake Marina",
+      "venue": "North Shore Beach - Tempe Town Lake",
       "city": "Tempe",
       "state": "AZ",
-      "street": "550 East Tempe Town Lake",
+      "street": "North Shore Beach",
       "postalCode": "85288",
-      "googlePlaceId": "ChIJLQsWwSMJK4cRamqmD0CMlRc",
-      "lat": 33.433873,
-      "lng": -111.932604,
+      "googlePlaceId": "ChIJozDasC8JK4cRESUZ_To4Byk",
+      "lat": 33.434506,
+      "lng": -111.94272,
       "image": "https://cdn.filestackcontent.com/coYTA5HcRnawNqtnDR3K"
     },
     {
@@ -141,14 +141,14 @@
       "name": "Witches Regatta SUP Event",
       "isUnlisted": false,
       "isRetail": false,
-      "venue": "",
-      "city": "",
+      "venue": "Tempe Town Lake Marina",
+      "city": "Tempe",
       "state": "AZ",
-      "street": "",
-      "postalCode": "",
-      "googlePlaceId": "",
-      "lat": null,
-      "lng": null,
+      "street": "550 East Tempe Town Lake",
+      "postalCode": "85288",
+      "googlePlaceId": "ChIJLQsWwSMJK4cRamqmD0CMlRc",
+      "lat": 33.433873,
+      "lng": -111.932604,
       "image": "https://cdn.filestackcontent.com/XrfaGHvPQH6nGcKbu3Yf"
     },
     {
@@ -459,11 +459,11 @@
       "venue": "Hilton Scottsdale Resort and Villas",
       "city": "Scottsdale",
       "state": "AZ",
-      "street": "6333 North Scottsdale Road",
+      "street": "Hilton Villas Gate, Rose Ln east of Scottsdale Rd",
       "postalCode": "85250",
       "googlePlaceId": "ChIJp4PbdRQLK4cRcG0m7TciBko",
-      "lat": 33.53055,
-      "lng": -111.924291,
+      "lat": 33.52775,
+      "lng": -111.92425,
       "image": "https://cdn.filestackcontent.com/9K4RJNY4TIig981WkzfI"
     },
     {

@@ -53,7 +53,7 @@ export function downloadIcs(shift: Shift, role?: string) {
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Shift in 2 hours",
+    "DESCRIPTION:Event in 2 hours",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -61,7 +61,7 @@ export function downloadIcs(shift: Shift, role?: string) {
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "desert-paddleboards-shift.ics";
+  a.download = "desert-paddleboards-event.ics";
   document.body.appendChild(a);
   a.click();
   a.remove();

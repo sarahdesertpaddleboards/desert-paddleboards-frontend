@@ -26,7 +26,7 @@ function description({ event, role, url }) {
   const arrive = event?.start_at
     ? `Arrive by ${clockTime(arrivalMs(event.start_at))} (${ARRIVE_EARLY_MINUTES} min early). Starts ${clockTime(Date.parse(event.start_at))}.`
     : null;
-  return [arrive, role ? `Your role: ${role}` : null, "Desert Paddleboards staff shift.", url ? `Details: ${url}` : null]
+  return [arrive, role ? `Your role: ${role}` : null, "Desert Paddleboards staff event.", url ? `Details: ${url}` : null]
     .filter(Boolean)
     .join("\n");
 }
@@ -65,7 +65,7 @@ export function shiftIcs({ event, address, role, url }) {
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Shift in 2 hours",
+    "DESCRIPTION:Event in 2 hours",
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -91,5 +91,5 @@ export function icsAttachment(args) {
   const bytes = new TextEncoder().encode(shiftIcs(args));
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
-  return { filename: "shift.ics", content: btoa(bin), content_type: "text/calendar; charset=utf-8; method=PUBLISH" };
+  return { filename: "event.ics", content: btoa(bin), content_type: "text/calendar; charset=utf-8; method=PUBLISH" };
 }

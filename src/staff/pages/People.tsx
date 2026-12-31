@@ -5,14 +5,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiError, PAYOUT_METHOD_LABELS, staffApi, type Staff } from "../api";
+import { ApiError, PAYOUT_METHOD_LABELS, staffApi, type PlaybookAck, type Staff } from "../api";
+import { booksForSkills } from "../playbooks";
 import { SKILL_LABELS } from "../roles";
 import { useStaff } from "../StaffContext";
+
+/** How many of a person's role handbooks they've read (current version). */
+function handbookSummary(p: Staff, acks: Record<string, PlaybookAck[]>) {
+  const due = booksForSkills(p.skills);
+  const mine = acks[p.id] ?? [];
+  const read = due.filter((b) => mine.some((a) => a.bookKey === b.key && a.bookVersion === b.version)).length;
+  return { read, total: due.length };
+}
 
 /** Admin roster: invite people, see who has signed up, deactivate / promote. */
 export default function StaffPeople() {
   const { staff: me } = useStaff();
   const [list, setList] = useState<Staff[] | null>(null);
+  const [acks, setAcks] = useState<Record<string, PlaybookAck[]>>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -22,8 +32,9 @@ export default function StaffPeople() {
 
   const load = useCallback(async () => {
     try {
-      const { staff } = await staffApi.admin.listStaff();
+      const [{ staff }, ackRes] = await Promise.all([staffApi.admin.listStaff(), staffApi.admin.playbookAcks()]);
       setList(staff);
+      setAcks(ackRes.acks || {});
     } catch (err) {
       setError(err instanceof ApiError && err.status === 403 ? "Admins only." : "Couldn't load the roster.");
     }
@@ -146,6 +157,16 @@ export default function StaffPeople() {
                     {p.skills.length ? (
                       <p className="mt-0.5 text-xs text-brand-dark">{p.skills.map((k) => SKILL_LABELS[k]).join(" · ")}</p>
                     ) : null}
+                    {p.status === "active"
+                      ? (() => {
+                          const h = handbookSummary(p, acks);
+                          return (
+                            <p className={`mt-0.5 text-xs ${h.read >= h.total ? "text-emerald-700" : "text-amber-700"}`}>
+                              Handbook: {h.read}/{h.total} read
+                            </p>
+                          );
+                        })()
+                      : null}
                     <p className="truncate text-sm text-muted-foreground">
                       {p.email}
                       {p.phone ? ` · ${p.phone}${p.smsOptIn ? " (texts on)" : ""}` : ""}

@@ -18,8 +18,8 @@ export async function onRequestPost(context) {
   const body = await readJson(request);
 
   const ids = [...new Set((Array.isArray(body.applicationIds) ? body.applicationIds : []).map(String))];
-  if (ids.length === 0) throw new HttpError(400, "nothing_selected", "Pick at least one shift to mark paid.");
-  if (ids.length > 100) throw new HttpError(400, "too_many", "Mark up to 100 shifts at a time.");
+  if (ids.length === 0) throw new HttpError(400, "nothing_selected", "Pick at least one event to mark paid.");
+  if (ids.length > 100) throw new HttpError(400, "too_many", "Mark up to 100 events at a time.");
   const note = cleanText(body.note, 200);
   const notify = body.notify !== false;
   const idsJson = JSON.stringify(ids);
@@ -28,9 +28,9 @@ export async function onRequestPost(context) {
     .prepare(`${LEDGER_SELECT} WHERE a.id IN (SELECT value FROM json_each(?1))`)
     .bind(idsJson)
     .all();
-  if (rows.length !== ids.length) throw new HttpError(404, "not_found", "Some of those shifts no longer exist. Refresh and try again.");
+  if (rows.length !== ids.length) throw new HttpError(404, "not_found", "Some of those events no longer exist. Refresh and try again.");
   if (rows.some((r) => r.status !== "confirmed")) {
-    throw new HttpError(409, "not_confirmed", "Only confirmed shifts can be marked paid.");
+    throw new HttpError(409, "not_confirmed", "Only confirmed events can be marked paid.");
   }
   if (rows.some((r) => r.paid_at)) {
     throw new HttpError(409, "already_paid", "Some of those are already marked paid. Refresh and try again.");

@@ -51,7 +51,7 @@ export default function AdminShiftDetail() {
     try {
       setDetail(await staffApi.admin.getEvent(id));
     } catch (err) {
-      setError(errMessage(err, "Couldn't load this shift."));
+      setError(errMessage(err, "Couldn't load this event."));
     }
   }, [id]);
 
@@ -971,7 +971,7 @@ function RemoveControl({
 }
 
 /**
- * "Cancel shift" that opens a small panel: tick to email everyone confirmed
+ * "Cancel event" that opens a small panel: tick to email everyone confirmed
  * (on by default), optional note to include. With alreadyCancelled it only
  * sends the notice for a shift that was cancelled earlier.
  */

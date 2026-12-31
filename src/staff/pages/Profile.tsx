@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Info } from "lucide-react";
+import { BookOpen, Info } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,7 +81,7 @@ export default function StaffProfile() {
           <CardTitle className="text-2xl text-brand-dark">{welcome ? "Welcome! Tell us about you" : "Your profile"}</CardTitle>
           <CardDescription>
             {welcome
-              ? "Two minutes: your name, your mobile (tick the box to get shift updates by text), what you can do, and how you'd like to be paid."
+              ? "Two minutes: your name, your mobile (tick the box to get event updates by text), what you can do, and how you'd like to be paid."
               : "Keep this current so confirmations and payments reach you."}
           </CardDescription>
         </CardHeader>
@@ -169,6 +169,18 @@ export default function StaffProfile() {
                 ))}
               </div>
             </fieldset>
+            <Link
+              to="/staff/handbook"
+              className="flex items-start gap-3 rounded-lg border border-brand/30 bg-brand/5 p-3 text-sm transition-colors hover:border-brand"
+            >
+              <BookOpen className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+              <span>
+                <span className="font-medium text-brand-dark">Read your handbook</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  The full Staff Books for your role — read each one and tick that you've read it.
+                </span>
+              </span>
+            </Link>
             <div className="space-y-2">
               <Label htmlFor="payoutMethod">How would you like to be paid?</Label>
               <select

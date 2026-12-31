@@ -25,7 +25,7 @@ const keyOf = (title: string, startAt: string) => {
 };
 
 /**
- * Post a shift by hand: private events, community pools, anything not on the
+ * Post an event by hand: private events, community pools, anything not on the
  * public calendar. (Calendar sessions in the next 90 days are posted
  * automatically; the list below covers ones further out, or ones a template
  * skips.) Roles start from the matching staffing template.

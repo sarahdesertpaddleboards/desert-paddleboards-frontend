@@ -34,18 +34,19 @@ export default function StaffLayout() {
 }
 
 function Shell({ children, nav, action }: { children: React.ReactNode; nav?: React.ReactNode; action?: React.ReactNode }) {
-  // Phone: logo + log out on the first row, nav full width underneath.
-  // Wider: logo, nav, log out in one row.
+  // Logo + log out share the top row; the nav gets its own full-width row
+  // underneath and wraps freely, so no item can ever hide behind "Log out"
+  // (which happened once the admin nav grew past one line).
   return (
     <>
       <header className="border-b border-border bg-white">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 md:flex-nowrap">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3">
           <Link to="/staff" className="flex shrink-0 items-center gap-2 sm:gap-3">
             <img src="/logo.webp" alt="Desert Paddleboards" className="h-8 w-auto sm:h-9" />
             <span className="hidden text-xs font-bold uppercase tracking-[0.14em] text-brand sm:inline">Staff</span>
           </Link>
-          {action ? <div className="ml-auto md:order-last md:ml-0">{action}</div> : null}
-          {nav ? <div className="w-full min-w-0 md:ml-auto md:w-auto">{nav}</div> : null}
+          {action ? <div className="ml-auto">{action}</div> : null}
+          {nav ? <div className="w-full min-w-0">{nav}</div> : null}
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">{children}</main>
@@ -69,21 +70,39 @@ function Chrome() {
     }
   }, [loading, staff, isPublic, location.pathname, location.search, navigate]);
 
+  const isAdmin = staff?.role === "admin";
   const nav = staff ? (
-    <nav className="-mx-2 flex max-w-full flex-wrap items-center gap-0.5 text-sm md:mx-0 md:flex-nowrap md:gap-1">
-      <NavItem to="/staff" end>
-        Events
-      </NavItem>
-      <NavItem to="/staff/earnings">Earnings</NavItem>
-      <NavItem to="/staff/profile">Profile</NavItem>
-      {staff.role === "admin" ? (
+    <nav className="flex w-full flex-wrap items-center gap-0.5 text-sm md:gap-1">
+      {isAdmin ? (
         <>
+          {/* Admins live in scheduling / people / payments — lead with those. */}
           <NavItem to="/staff/admin/shifts">Schedule</NavItem>
-          <NavItem to="/staff/admin/payroll">Payroll</NavItem>
           <NavItem to="/staff/admin/people">People</NavItem>
+          <NavItem to="/staff/admin/payroll">Payroll</NavItem>
           <NavItem to="/staff/admin/booking-links">Links</NavItem>
+          <NavItem to="/staff/handbook">Handbook</NavItem>
+          <span className="mx-1 hidden h-4 w-px bg-border sm:inline-block" aria-hidden />
+          {/* Their own staff view stays reachable, just secondary. */}
+          <NavItem to="/staff" end muted>
+            My events
+          </NavItem>
+          <NavItem to="/staff/earnings" muted>
+            Earnings
+          </NavItem>
+          <NavItem to="/staff/profile" muted>
+            Profile
+          </NavItem>
         </>
-      ) : null}
+      ) : (
+        <>
+          <NavItem to="/staff" end>
+            Events
+          </NavItem>
+          <NavItem to="/staff/earnings">Earnings</NavItem>
+          <NavItem to="/staff/handbook">Handbook</NavItem>
+          <NavItem to="/staff/profile">Profile</NavItem>
+        </>
+      )}
     </nav>
   ) : null;
 
@@ -111,14 +130,18 @@ function Chrome() {
   );
 }
 
-function NavItem({ to, end, children }: { to: string; end?: boolean; children: React.ReactNode }) {
+function NavItem({ to, end, muted, children }: { to: string; end?: boolean; muted?: boolean; children: React.ReactNode }) {
   return (
     <NavLink
       to={to}
       end={end}
       className={({ isActive }) =>
         `shrink-0 rounded-md px-2 py-1.5 font-medium transition-colors md:px-3 ${
-          isActive ? "bg-brand-dark text-white" : "text-foreground hover:bg-black/5"
+          isActive
+            ? "bg-brand-dark text-white"
+            : muted
+              ? "text-muted-foreground hover:bg-black/5"
+              : "text-foreground hover:bg-black/5"
         }`
       }
     >

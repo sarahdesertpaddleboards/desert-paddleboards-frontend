@@ -21,7 +21,13 @@ on:
     # deploys as a preview (feature-booking-engine.desert-paddleboards.pages.dev)
     # against [env.preview] (D1 dpb-staff-preview). Remove this entry once the
     # pilot merges to main or the branch is retired.
-    branches: [main, staff, feature/booking-engine]
+    #
+    # `feature/staff-playbooks` is the staff handbooks / read-acknowledgement
+    # feature. It deploys as a preview (feature-staff-playbooks.desert-paddleboards.pages.dev)
+    # against [env.preview] (D1 dpb-staff-preview). The old staff.* preview host
+    # now redirects to the live site, so a feature branch gets its own clean
+    # preview alias. Remove this entry once it merges to main or is retired.
+    branches: [main, staff, feature/booking-engine, feature/staff-playbooks]
   workflow_dispatch: # lets you trigger a deploy by hand from the Actions tab
 
 env:

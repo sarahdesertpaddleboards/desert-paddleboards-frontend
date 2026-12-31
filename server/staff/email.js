@@ -178,20 +178,20 @@ function shiftDetails({ event, payCents, role, trailer, calendar }) {
   return {
     pay,
     html: `<table style="border-collapse:collapse;font-size:16px;margin:8px 0 0;">
-        ${row("Shift", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Arrive by", arrive)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
+        ${row("Event", event.title)}${row("Role", roleLine)}${row("When", when)}${row("Arrive by", arrive)}${row("Where", where)}${row("Address", address)}${row("Pay", payLine)}
       </table>${notes}${trailerNote}${calendarLink(calendar)}`,
     text:
-      `Shift: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\nArrive by: ${arrive}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
+      `Event: ${event.title}\n${roleLine ? `Role: ${roleLine}\n` : ""}When: ${when}\nArrive by: ${arrive}\n${where ? `Where: ${where}\n` : ""}${address ? `Address: ${address}\n` : ""}Pay: ${payLine}\n` +
       `${event.notes ? `\n${event.notes}\n` : ""}` +
       `${trailer ? "\nYou're also driving the trailer: picking up the boards, towing them to the event and back.\n" : ""}` +
-      `${calendar ? `\nAdd it to your calendar: ${googleCalendarUrl(calendar)} (or open the attached shift.ics)\n` : ""}`,
+      `${calendar ? `\nAdd it to your calendar: ${googleCalendarUrl(calendar)} (or open the attached event.ics)\n` : ""}`,
   };
 }
 
 /** "Add to calendar" line for confirmation emails (the .ics is attached too). */
 function calendarLink(calendar) {
   if (!calendar) return "";
-  return `<p style="margin:16px 0 0;font-size:14px;">📅 <a href="${escapeHtml(googleCalendarUrl(calendar))}" style="color:${BRAND_TEAL};">Add to Google Calendar</a> · or open the attached <strong>shift.ics</strong> for Apple or Outlook.</p>`;
+  return `<p style="margin:16px 0 0;font-size:14px;">📅 <a href="${escapeHtml(googleCalendarUrl(calendar))}" style="color:${BRAND_TEAL};">Add to Google Calendar</a> · or open the attached <strong>event.ics</strong> for Apple or Outlook.</p>`;
 }
 
 function shortDateOf(event) {
@@ -213,16 +213,16 @@ export function shiftConfirmedEmail({ name, event, payCents, role, trailer, url,
     subject: `You're confirmed: ${event.title}, ${shortDateOf(event)}`,
     html: layout({
       heading: "You're on the roster",
-      bodyHtml: `<p>${hi}</p><p>${escapeHtml(by)} has confirmed you for this shift:</p>${d.html}
+      bodyHtml: `<p>${hi}</p><p>${escapeHtml(by)} has confirmed you for this event:</p>${d.html}
         <p style="margin-top:16px;">Your pay is locked in at <strong>${escapeHtml(d.pay)}</strong>. Sarah will mark it paid in the staff area once it's sent.</p>`,
-      buttonLabel: "View my shifts",
+      buttonLabel: "View my events",
       buttonUrl: url,
       footnote: "Can't make it after all? Reply to this email or text Sarah as soon as you can so she can find cover.",
     }),
     text:
-      `${first ? `Hi ${first},` : "Hi,"}\n\n${by} has confirmed you for this shift:\n\n${d.text}` +
+      `${first ? `Hi ${first},` : "Hi,"}\n\n${by} has confirmed you for this event:\n\n${d.text}` +
       `\nYour pay is locked in at ${d.pay}. Sarah will mark it paid in the staff area once it's sent.\n\n` +
-      `View your shifts: ${url}\n\nCan't make it after all? Reply to this email or text Sarah so she can find cover.`,
+      `View your events: ${url}\n\nCan't make it after all? Reply to this email or text Sarah so she can find cover.`,
   };
 }
 
@@ -240,17 +240,17 @@ export function assignedInviteEmail({ name, event, payCents, role, trailer, url,
     subject: `You're on the team: ${event.title}, ${shortDateOf(event)}`,
     html: layout({
       heading: "Welcome to the team",
-      bodyHtml: `<p>${hi}</p><p>${by} has put you on this Desert Paddleboards shift:</p>${d.html}
+      bodyHtml: `<p>${hi}</p><p>${by} has put you on this Desert Paddleboards event:</p>${d.html}
         <p style="margin-top:16px;">Your pay is locked in at <strong>${escapeHtml(d.pay)}</strong>.</p>
-        <p>Tap the button to set up your staff profile (name, phone, and how you'd like to be paid). That's where you'll see this shift, pick up more, and see when you've been paid.</p>`,
+        <p>Tap the button to set up your staff profile (name, phone, and how you'd like to be paid). That's where you'll see this event, pick up more, and see when you've been paid.</p>`,
       buttonLabel: "Set up my profile",
       buttonUrl: url,
-      footnote: "No passwords: whenever you need to log in, we'll email you a fresh link. This link is valid for 14 days. Can't make the shift? Reply to this email.",
+      footnote: "No passwords: whenever you need to log in, we'll email you a fresh link. This link is valid for 14 days. Can't make the event? Reply to this email.",
     }),
     text:
-      `${first ? `Hi ${first},` : "Hi,"}\n\n${invitedBy ? invitedBy.split(" ")[0] : "Sarah"} has put you on this Desert Paddleboards shift:\n\n${d.text}` +
+      `${first ? `Hi ${first},` : "Hi,"}\n\n${invitedBy ? invitedBy.split(" ")[0] : "Sarah"} has put you on this Desert Paddleboards event:\n\n${d.text}` +
       `\nYour pay is locked in at ${d.pay}.\n\nSet up your staff profile (valid 14 days):\n${url}\n\n` +
-      `No passwords: whenever you need to log in, we'll email you a fresh link. Can't make the shift? Reply to this email.`,
+      `No passwords: whenever you need to log in, we'll email you a fresh link. Can't make the event? Reply to this email.`,
   };
 }
 
@@ -305,14 +305,14 @@ export function removedFromShiftEmail({ name, event, url }) {
   return {
     subject: `Change: you're no longer on ${event.title}, ${shortDateOf(event)}`,
     html: layout({
-      heading: "Shift change",
-      bodyHtml: `<p>${hi}</p><p>Sarah has taken you off this shift, so you don't need to come:</p>
+      heading: "Event change",
+      bodyHtml: `<p>${hi}</p><p>Sarah has taken you off this event, so you don't need to come:</p>
         <p style="margin:12px 0;padding:12px 14px;background:#f4f6f7;border-radius:10px;"><strong>${escapeHtml(event.title)}</strong><br>${escapeHtml(when)}${where ? `<br>${escapeHtml(where)}` : ""}</p>
         <p>If that's a surprise, reply to this email or text Sarah.</p>`,
-      buttonLabel: "View my shifts",
+      buttonLabel: "View my events",
       buttonUrl: url,
     }),
-    text: `${first ? `Hi ${first},` : "Hi,"}\n\nSarah has taken you off this shift, so you don't need to come:\n\n${event.title}\n${when}${where ? `\n${where}` : ""}\n\nIf that's a surprise, reply to this email or text Sarah.\n\nYour shifts: ${url}`,
+    text: `${first ? `Hi ${first},` : "Hi,"}\n\nSarah has taken you off this event, so you don't need to come:\n\n${event.title}\n${when}${where ? `\n${where}` : ""}\n\nIf that's a surprise, reply to this email or text Sarah.\n\nYour events: ${url}`,
   };
 }
 
@@ -328,16 +328,16 @@ export function shiftCancelledEmail({ name, event, note, url }) {
   return {
     subject: `Cancelled: ${event.title}, ${shortDateOf(event)}`,
     html: layout({
-      heading: "Shift cancelled",
+      heading: "Event cancelled",
       bodyHtml: `<p>${hi}</p><p>This event has been cancelled, so you don't need to come:</p>
         <p style="margin:12px 0;padding:12px 14px;background:#f4f6f7;border-radius:10px;"><strong>${escapeHtml(event.title)}</strong><br>${escapeHtml(when)}${where ? `<br>${escapeHtml(where)}` : ""}</p>
         ${noteHtml}<p>Questions? Reply to this email or text Sarah.</p>`,
-      buttonLabel: "View my shifts",
+      buttonLabel: "View my events",
       buttonUrl: url,
     }),
     text:
       `${first ? `Hi ${first},` : "Hi,"}\n\nThis event has been cancelled, so you don't need to come:\n\n${event.title}\n${when}${where ? `\n${where}` : ""}\n` +
-      `${note ? `\nNote from Sarah: ${note}\n` : ""}\nQuestions? Reply to this email or text Sarah.\n\nYour shifts: ${url}`,
+      `${note ? `\nNote from Sarah: ${note}\n` : ""}\nQuestions? Reply to this email or text Sarah.\n\nYour events: ${url}`,
   };
 }
 
@@ -364,13 +364,13 @@ export function shiftReminderEmail({ name, event, role, trailer, inCharge, conta
   return {
     subject: `Reminder: ${event.title}, ${shortDateOf(event)}`,
     html: layout({
-      heading: "Your shift is coming up",
-      bodyHtml: `<p>${hi}</p><p>A reminder that you're working this shift:</p>${html}${leadHtml}`,
-      buttonLabel: "View my shifts",
+      heading: "Your event is coming up",
+      bodyHtml: `<p>${hi}</p><p>A reminder that you're working this event:</p>${html}${leadHtml}`,
+      buttonLabel: "View my events",
       buttonUrl: url,
       footnote: "Can't make it? Text Sarah right away so she can find cover.",
     }),
-    text: `${first ? `Hi ${first},` : "Hi,"}\n\nA reminder that you're working this shift:\n\n${text}${leadText}\nYour shifts: ${url}\n\nCan't make it? Text Sarah right away so she can find cover.`,
+    text: `${first ? `Hi ${first},` : "Hi,"}\n\nA reminder that you're working this event:\n\n${text}${leadText}\nYour events: ${url}\n\nCan't make it? Text Sarah right away so she can find cover.`,
   };
 }
 

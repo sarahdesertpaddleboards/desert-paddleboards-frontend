@@ -22,7 +22,7 @@ export async function onRequestPatch(context) {
   const db = context.env.STAFF_DB;
   const id = context.params.id;
   const existing = await db.prepare("SELECT * FROM events WHERE id = ?1").bind(id).first();
-  if (!existing) throw new HttpError(404, "not_found", "No such shift.");
+  if (!existing) throw new HttpError(404, "not_found", "No such event.");
 
   const body = await readJson(context.request);
   const updates = readEventInput(body, { partial: true });
@@ -90,7 +90,7 @@ export async function onRequestDelete(context) {
     .bind(id)
     .first();
   if (c > 0) {
-    throw new HttpError(409, "has_people", "People have applied or are confirmed. Cancel the shift instead.");
+    throw new HttpError(409, "has_people", "People have applied or are confirmed. Cancel the event instead.");
   }
   // If it was on sale online, don't strand paid customers.
   const sess = await db
@@ -98,7 +98,7 @@ export async function onRequestDelete(context) {
     .bind(id)
     .first();
   if (sess && sess.seats_sold > 0) {
-    throw new HttpError(409, "tickets_sold", "Tickets have sold online for this event. Cancel the shift instead of deleting it.");
+    throw new HttpError(409, "tickets_sold", "Tickets have sold online for this event. Cancel the event instead of deleting it.");
   }
   const ev = await db.prepare("SELECT calendar_key FROM events WHERE id = ?1").bind(id).first();
   const stmts = [

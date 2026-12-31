@@ -47,24 +47,24 @@ export async function onRequestPost(context) {
   const body = await readJson(request);
 
   const row = await getEventWithCounts(db, context.params.id);
-  if (!row) throw new HttpError(404, "not_found", "No such shift.");
+  if (!row) throw new HttpError(404, "not_found", "No such event.");
   const event = toPublicEvent(row);
-  if (event.status === "cancelled") throw new HttpError(409, "cancelled", "This shift is cancelled. Reopen it first.");
+  if (event.status === "cancelled") throw new HttpError(409, "cancelled", "This event is cancelled. Reopen it first.");
 
   // Validate everything before possibly adding a new person to the roster.
   const role = readRole(body.role);
   const slot = event.roles.find((r) => r.role === role);
-  if (!slot) throw new HttpError(400, "role_not_on_shift", `This shift doesn't have a ${ROLE_LABELS[role].toLowerCase()} spot. Edit the shift to add one.`);
+  if (!slot) throw new HttpError(400, "role_not_on_shift", `This event doesn't have a ${ROLE_LABELS[role].toLowerCase()} spot. Edit the event to add one.`);
   const payCents = parsePayCents(body.pay, { required: true });
   const trailer = body.trailer ? 1 : 0;
   if (trailer && !event.trailerOpen) {
-    throw new HttpError(409, "trailer_full", event.trailerNeeded ? "Someone is already driving the trailer." : "This shift doesn't need a trailer driver. Edit the shift first.");
+    throw new HttpError(409, "trailer_full", event.trailerNeeded ? "Someone is already driving the trailer." : "This event doesn't need a trailer driver. Edit the event first.");
   }
   if (slot.confirmed >= slot.needed) {
     throw new HttpError(
       409,
       "full",
-      `All ${slot.needed} ${ROLE_LABELS[role].toLowerCase()} spot${slot.needed === 1 ? " is" : "s are"} filled. Edit the shift to add more.`,
+      `All ${slot.needed} ${ROLE_LABELS[role].toLowerCase()} spot${slot.needed === 1 ? " is" : "s are"} filled. Edit the event to add more.`,
     );
   }
 
